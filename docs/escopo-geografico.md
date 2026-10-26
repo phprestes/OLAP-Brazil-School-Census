@@ -24,7 +24,7 @@ A hierarquia geográfica fica dentro da dimensão `escola` (escola, município, 
 | IBGE | sim | sim | sim | não | API de Localidades; SIDRA 9514 aceita qualquer município |
 | **SAEB (microdados, estrela 8)** | sim | **sim (`ID_UF`)** | **não** | **não** | `ID_MUNICIPIO` e `ID_ESCOLA` são códigos fictícios iniciados em 6 |
 
-Consequência: as estrelas 1 a 7 funcionam para qualquer escopo. A estrela 8 (SAEB) funciona para Brasil, região e qualquer UF, mas não por município nem por escola; o desempenho por escola vem do IDEB (estrela 4).
+Consequência: as estrelas 1 a 7 e 9 funcionam para qualquer escopo. A estrela 8 (SAEB) funciona para Brasil, região e qualquer UF, mas não por município nem por escola; o desempenho por escola vem do IDEB (estrela 4).
 
 ## 3. Como o escopo é aplicado
 

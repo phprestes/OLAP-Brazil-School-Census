@@ -7,7 +7,7 @@
 | [`escopo-geografico.md`](escopo-geografico.md) | como o escopo vai de Brasil a UF e município; o que muda por fonte |
 | [`modelagem.md`](modelagem.md) | processos de negócio, grão, dimensões, fatos, constelação |
 | [`integracao.md`](integracao.md) | chaves, padronização de valores, layouts por ano, valores especiais |
-| [`consultas.md`](consultas.md) | as 9 consultas, cada uma com a decisão que apoia |
+| [`consultas.md`](consultas.md) | as 10 consultas, cada uma com a decisão que apoia |
 | [`viabilidade.md`](viabilidade.md) | verificação do modelo contra os dados, e o que falta confirmar |
 | [`glossario.md`](glossario.md) | termos (TDI, SAEB, IDEB, INSE, Sedap, medalhão…) |
 | [`relatorio/`](relatorio/) | relatório em LaTeX para o Overleaf (`main.tex`, `referencias.bib`) |

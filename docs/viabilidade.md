@@ -15,7 +15,8 @@ Verificação do modelo dimensional ([`modelagem.md`](modelagem.md)) contra o co
 | Estrela 7, população residente | cabe; um ponto no tempo (2022) |
 | Estrela 8, desempenho por perfil (SAEB) | cabe só por UF; nível socioeconômico só em 2021 e 2023 |
 | Dimensões | cabem; Infraestrutura (bugiganga) limitada às flags contínuas |
-| Consultas Q1 a Q9 | cabem, com as ressalvas da seção 4 |
+| Estrela 9, infraestrutura | cabe; medidas contínuas limitadas a salas, alguns equipamentos e transporte |
+| Consultas Q1 a Q10 | cabem, com as ressalvas da seção 4 |
 | Dimensão degenerada | não usada: nenhuma fonte pública traz identificador de transação |
 
 ## 2. Estrelas
@@ -67,6 +68,15 @@ Verificação do modelo dimensional ([`modelagem.md`](modelagem.md)) contra o co
 | conteúdo | percentual de docentes nos grupos 1 a 5 de adequação, por etapa (educação infantil, fundamental total, anos iniciais, anos finais, médio, EJA); `--` quando não há docentes [V] |
 | chave | `CO_ENTIDADE` e `CO_MUNICIPIO`; São Carlos tem 165 linhas de escola em 2024 [V] |
 | definição dos grupos | a descrição de cada grupo deve ser conferida na nota técnica do INEP [P] |
+
+### Estrela 9: infraestrutura, grão escola × ano
+
+| Verificação | Resultado |
+|---|---|
+| medidas numéricas contínuas em 2015–2024 | `QT_SALAS_UTILIZADAS`, `QT_EQUIP_DVD`, `QT_EQUIP_SOM`, `QT_EQUIP_TV`, `QT_EQUIP_MULTIMIDIA`, `QT_TRANSP_PUBLICO` [V] |
+| medidas sem continuidade | `QT_COMPUTADOR` e `QT_FUNCIONARIOS` existem só de 2007 a 2018; `QT_DESKTOP_ALUNO`, `QT_COMP_PORTATIL_ALUNO`, `QT_TABLET_ALUNO` e `QT_PROF_*` só de 2019 em diante [V] |
+| indicadores booleanos | ficam na dimensão `infraestrutura` (bugiganga): 89 de 254 flags existem em todos os anos [V] |
+| exemplo | a escola recebe a chave da combinação de flags do ano; as medidas somam entre escolas |
 
 ### Estrela 6: oferta de etapa (fato sem fato), grão escola × etapa × ano
 
@@ -122,6 +132,7 @@ Flags `IN_INF_CRE`, `IN_INF_PRE`, `IN_FUND_AI`, `IN_FUND_AF`, `IN_MED`, `IN_EJA`
 | Q7 | cabe | estrelas 6 e 7; exige o mapeamento etapa ↔ faixa etária |
 | Q8 | cabe | estrelas 2 e 4 com a dimensão Infraestrutura; comparação descritiva |
 | Q9 | cabe só por UF | estrela 8; nível socioeconômico só em 2021 e 2023 |
+| Q10 | cabe | estrelas 1 e 9; razão calculada depois de somar numerador e denominador |
 
 ## 5. O que falta confirmar
 
@@ -138,4 +149,4 @@ Flags `IN_INF_CRE`, `IN_INF_PRE`, `IN_FUND_AI`, `IN_FUND_AF`, `IN_MED`, `IN_EJA`
 ## 6. Limites que ficam fora do modelo
 
 - **Perfil de cor/raça por etapa e rede no município:** no Censo público, sexo, cor/raça e faixa etária só existem sobre o total da educação básica da escola, sem cruzamento com etapa ou dependência. Tentar contornar usando escolas de uma etapa só cobre pouco: em São Carlos, 2024, apenas 16% das matrículas estaduais dos anos finais estão em escolas só de anos finais (0% das municipais, 5% das privadas) [V]. A desigualdade de aprendizagem por cor/raça é tratada no nível da UF pela estrela 8.
-- **Infraestrutura como fato numérico:** só `QT_SALAS_UTILIZADAS`, alguns equipamentos e transporte são contínuos em 2015–2024; `QT_COMPUTADOR` e `QT_FUNCIONARIOS` existem só de 2007 a 2018 [V]. Por isso a infraestrutura entra como dimensão (bugiganga), não como estrela.
+- **Infraestrutura como fato numérico:** só salas, alguns equipamentos e transporte são contínuos em 2015–2024; `QT_COMPUTADOR` e `QT_FUNCIONARIOS` existem só de 2007 a 2018 [V]. A estrela de infraestrutura (estrela 9) usa só as medidas contínuas; os indicadores booleanos ficam na dimensão bugiganga.

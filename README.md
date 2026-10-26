@@ -4,10 +4,10 @@ Projeto da disciplina SCC0245 (Processamento Analítico de Dados, ICMC/USP): um 
 
 ## O que há aqui
 
-- Modelo dimensional com **8 esquemas estrela** (matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, oferta de etapa, população residente e desempenho por perfil) e uma constelação de fatos.
+- Modelo dimensional com **9 esquemas estrela** (matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, oferta de etapa, população residente, desempenho por perfil e infraestrutura) e uma constelação de fatos.
 - Pipeline em **lakehouse medalhão** (Bronze → Silver → Gold), com Spark e Delta Lake, e camada de consulta em DuckDB.
 - Fontes públicas: microdados do Censo Escolar, Indicadores Educacionais, IDEB por escola e microdados do SAEB (INEP), e dados territoriais e demográficos do IBGE.
-- Nove consultas OLAP (as cinco do enunciado e quatro ampliadas), cada uma ligada a uma decisão de gestão.
+- Dez consultas OLAP (as cinco do enunciado e cinco ampliadas), cada uma ligada a uma decisão de gestão.
 
 ## Documentação
 

@@ -14,7 +14,7 @@ BRONZE   cópia fiel, imutável, tudo como texto + metadados de origem
 SILVER   tabelas limpas e conformadas, escopo nacional, uma linha = um fato da fonte
    │  Spark: chaves artificiais, dimensões desnormalizadas, fatos no grão definido
    ▼
-GOLD     modelo dimensional (8 estrelas + constelação) + agregações pré-calculadas
+GOLD     modelo dimensional (9 estrelas + constelação) + agregações pré-calculadas
    │  DuckDB lê o Gold em modo somente leitura
    ▼
 SERVING  banco DuckDB com views de hierarquia e as consultas OLAP (sql/queries)
@@ -54,7 +54,7 @@ Tabelas nacionais (todas as UFs e municípios), padronizadas e no grão da fonte
 | `indicador_distorcao` | Indicadores | escola × série × ano | despivota séries; `--` vira nulo |
 | `indicador_rendimento` | Indicadores | escola × série × tipo de taxa × ano | aprovação, reprovação, abandono |
 | `censo_oferta_etapa` | Censo | escola × etapa × ano | flags de etapa (“possui uma ou mais matrículas”) |
-| `censo_infraestrutura` | Censo | escola × ano | só flags contínuas em 2015–2024 |
+| `censo_infraestrutura` | Censo | escola × ano | flags contínuas em 2015–2024 (dimensão bugiganga) e medidas contínuas (estrela 9) |
 | `indicador_formacao_docente` | Indicadores (AFD) | escola × etapa × grupo × ano | despivota os grupos 1 a 5 |
 | `indicador_complexidade_gestao` | Indicadores (ICG) | escola × ano | nível 1 a 6 |
 | `ideb_escola` | IDEB | escola × etapa × edição | `ND` e `-` viram nulo |
@@ -67,7 +67,7 @@ Regras da Silver: tipos explícitos; códigos canônicos (cor/raça, dependênci
 ## 4. Gold
 
 - **Dimensões (10):** `tempo`, `escola` (com dependência e hierarquia geográfica), `etapa`, `infraestrutura` (bugiganga), `grupoAdequacao`, `faixaEtaria`, `localizacao`, `unidadeFederacao`, `rede` e `perfilAluno`.
-- **Fatos:** oito estrelas definidas em [`modelagem.md`](modelagem.md), mais as agregações pré-calculadas usadas pelas consultas.
+- **Fatos:** nove estrelas definidas em [`modelagem.md`](modelagem.md), mais as agregações pré-calculadas usadas pelas consultas.
 - Chaves substitutas inteiras em todas as dimensões; o código natural da fonte vira atributo.
 - **Escopo:** a Gold materializa o recorte definido em `config/settings.yaml` (Brasil, UF ou município, mais UFs de comparação). Ver [`escopo-geografico.md`](escopo-geografico.md).
 
@@ -111,7 +111,7 @@ Verificações executadas ao fim de cada camada:
 │   ├── gold/{dims,facts}/    # um módulo por dimensão e por fato
 │   ├── serving/              # carga no DuckDB e views
 │   └── quality/              # verificações e conciliação
-├── sql/{ddl,views,queries}/  # DDL, hierarquias e as consultas Q1 a Q9
+├── sql/{ddl,views,queries}/  # DDL, hierarquias e as consultas Q1 a Q10
 ├── notebooks/
 ├── tests/{unit,integration,fixtures}/
 └── .github/workflows/ci.yml
@@ -142,8 +142,8 @@ Todas as etapas são idempotentes: rodar de novo produz o mesmo resultado.
 | M3 Silver | tabelas padronizadas | unicidade e layouts |
 | M4 Gold núcleo | dimensões `tempo`, `escola`, `etapa` e estrelas 1, 2 e 3 | grão único e FKs íntegras |
 | M5 Serving núcleo | DuckDB, views e consultas Q1 a Q5 (as do enunciado) | todas as consultas rodam e conferem com resultado manual |
-| M6 Gold ampliado | estrelas 4 a 8 e dimensões restantes | grão único e FKs íntegras |
-| M7 Serving ampliado | consultas Q6 a Q9 | rodam e conferem |
+| M6 Gold ampliado | estrelas 4 a 9 e dimensões restantes | grão único e FKs íntegras |
+| M7 Serving ampliado | consultas Q6 a Q10 | rodam e conferem |
 | M8 Entrega | relatório e apresentação | todos os integrantes apresentam |
 
 ## 9. Riscos
@@ -153,6 +153,6 @@ Todas as etapas são idempotentes: rodar de novo produz o mesmo resultado.
 | Layout muda entre anos (Censo em 2025; indicadores em 2015) | `config/layouts/` por ano e teste de esquema na passagem Bronze → Silver |
 | Links do INEP sem padrão | lista explícita em `config/sources.yaml` |
 | Códigos sentinela e ausências codificadas como zero | tratamento na Silver com teste |
-| Escopo crescer | entregar o núcleo (estrelas 1 a 3 e Q1 a Q5) antes das estrelas 4 a 8 |
+| Escopo crescer | entregar o núcleo (estrelas 1 a 3 e Q1 a Q5) antes das estrelas 4 a 9 |
 | IDEB de 2017 e 2023 sem link localizado | começar com 2015, 2019 e 2021 e acrescentar as edições quando o link for localizado |
 | SAEB com máscaras e variáveis que mudam de nome entre edições | restringir ao nível UF e mapear as variáveis por edição em `config/layouts/saeb.yaml` |

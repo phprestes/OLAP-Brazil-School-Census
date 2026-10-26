@@ -1,6 +1,6 @@
 # Consultas OLAP
 
-São 9 consultas, especificadas em linguagem natural e implementadas em `sql/queries/`. As cinco primeiras cobrem o que o enunciado exige (2 *roll-up/drill-down*, 1 *slice and dice*, 1 *pivot*, 1 *drill-across*); as quatro seguintes usam as estrelas adicionais. Cada consulta parte de uma **decisão** que um gestor precisa tomar, e não de um recorte técnico. Todas recebem o território como parâmetro (nível e código), de acordo com [`escopo-geografico.md`](escopo-geografico.md); os exemplos usam São Carlos (código IBGE 3548906) só como ilustração.
+São 10 consultas, especificadas em linguagem natural e implementadas em `sql/queries/`. As cinco primeiras cobrem o que o enunciado exige (2 *roll-up/drill-down*, 1 *slice and dice*, 1 *pivot*, 1 *drill-across*); as cinco seguintes usam as estrelas adicionais. Cada consulta parte de uma **decisão** que um gestor precisa tomar, e não de um recorte técnico. Todas recebem o território como parâmetro (nível e código), de acordo com [`escopo-geografico.md`](escopo-geografico.md); os exemplos usam São Carlos (código IBGE 3548906) só como ilustração.
 
 Definições usadas, do material de aula:
 
@@ -23,6 +23,7 @@ Definições usadas, do material de aula:
 | Q7 | consulta de ausência (fato sem fato) | 6, 7 | localizar desertos de oferta |
 | Q8 | slice and dice com dimensão bugiganga | 2, 4 | orientar investimento em infraestrutura |
 | Q9 | roll-up | 8 | combater desigualdades de aprendizagem |
+| Q10 | drill-across | 1, 9 | dimensionar salas e equipamentos |
 
 ## Q1 — Oferta e demanda de vagas (drill-down e roll-up)
 
@@ -95,6 +96,14 @@ Definições usadas, do material de aula:
 **Operação:** *roll-up* de UF para região e país (hierarquia de `unidadeFederacao`), comparando os grupos de `perfilAluno` em cada nível; vale por UF porque o SAEB mascara escola e município. Rede privada tem poucos alunos por UF na amostra, então suas médias por cor/raça têm pouca precisão.
 
 **Decisão:** onde as desigualdades de aprendizagem são maiores, a que grupos dirigir políticas de equidade e como comparar o estado com os demais.
+
+## Q10 — Capacidade física (drill-across)
+
+**Pergunta:** quantos alunos há por sala utilizada, por equipamento multimídia e por escola, em cada rede e município?
+
+**Operação:** *drill-across* entre a estrela 1 (matrículas, somadas por escola e ano) e a estrela 9 (salas, equipamentos e transporte), que se comparam pelas dimensões em comum `tempo` e `escola`. A razão é calculada depois de somar numerador e denominador no nível pedido.
+
+**Decisão:** onde faltam salas e equipamentos e onde investir em ampliação ou em transporte escolar.
 
 ## Parâmetros
 

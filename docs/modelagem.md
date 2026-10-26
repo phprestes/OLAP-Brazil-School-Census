@@ -2,7 +2,7 @@
 
 Segue o material das aulas (pasta `material/`): processo de quatro passos (processo de negócio, grão, dimensões, fatos), esquema estrela com tabelas de dimensão desnormalizadas e chaves artificiais, constelação de fatos, tabela de fatos sem fatos, dimensão bugiganga, dimensão que muda lentamente e as classes de medidas (aditiva, semiaditiva, não aditiva). O desenho dos esquemas, na notação da disciplina, está no relatório (`docs/relatorio/`).
 
-O modelo tem **8 estrelas** em uma constelação, **10 tabelas de dimensão** e **9 consultas**. O enunciado exige pelo menos 3 assuntos de interesse, 2 estrelas e 5 consultas; as estrelas 1 a 3 formam o núcleo e as demais ampliam as perguntas que o modelo responde.
+O modelo tem **9 estrelas** em uma constelação, **10 tabelas de dimensão** e **10 consultas**. O enunciado exige pelo menos 3 assuntos de interesse, 2 estrelas e 5 consultas; as estrelas 1 a 3 formam o núcleo e as demais ampliam as perguntas que o modelo responde.
 
 ## 1. Assuntos de interesse e grão
 
@@ -16,8 +16,9 @@ O modelo tem **8 estrelas** em uma constelação, **10 tabelas de dimensão** e 
 | 6 | `ofertaEtapa` | Oferta de etapa (fato sem fatos) | Que escola oferta que etapa? | escola × etapa × ano | Censo |
 | 7 | `populacao` | População residente | Quantas pessoas estão na idade de cada etapa? | município × idade × ano do Censo Demográfico | IBGE |
 | 8 | `desempenhoSaeb` | Desempenho por perfil | Quanto a aprendizagem difere por cor/raça e nível socioeconômico? | UF × série × rede (esfera) × perfil × edição | SAEB (microdados) |
+| 9 | `infraestruturaEscola` | Infraestrutura | Que condições físicas cada escola oferece? | escola × ano-censo (retrato anual) | Censo |
 
-O grão é o mais detalhado que cada fonte publica (o material das aulas observa que um DW quase sempre requer o nível mais detalhado). A ideia inicial do projeto era o grão de **matrícula individual**; isso deixou de ser possível porque o INEP deixou de publicar dados individuais para atender à LAI e à LGPD, e o menor grão público do Censo passou a ser a escola. As estrelas 1 a 6 têm grão de escola; a 7, de município; a 8, de UF.
+O grão é o mais detalhado que cada fonte publica (o material das aulas observa que um DW quase sempre requer o nível mais detalhado). A ideia inicial do projeto era o grão de **matrícula individual**; isso deixou de ser possível porque o INEP deixou de publicar dados individuais para atender à LAI e à LGPD, e o menor grão público do Censo passou a ser a escola. As estrelas 1 a 6 e 9 têm grão de escola; a 7, de município; a 8, de UF.
 
 ## 2. Tabelas de dimensão
 
@@ -52,6 +53,7 @@ As tabelas de dimensão são **desnormalizadas** (esquema estrela, não floco de
 | ofertaEtapa | ✓ | ✓ | ✓ | | | | | | | |
 | populacao | ✓ | | | | | ✓ | ✓ | | | |
 | desempenhoSaeb | ✓ | | ✓ | | | | | ✓ | ✓ | ✓ |
+| infraestruturaEscola | ✓ | ✓ | | ✓ | | | | | | |
 
 A chave primária de cada tabela de fatos é a combinação das suas chaves estrangeiras, como no material de aula. Para o *drill-across*, cada estrela é agregada, em separado, ao nível comum (escola, município ou UF; etapa; ano) antes da junção, para não multiplicar linhas.
 
@@ -67,6 +69,7 @@ Usa as classes do material de aula: **aditiva** (soma em todas as dimensões, fu
 | | `qtDocentes` | semiaditiva | SOMA entre escolas e níveis geográficos dentro de uma etapa; **não** entre etapas (um docente atua em mais de uma) nem no tempo |
 | desempenhoEscolar | `notaMatematica`, `notaPortugues`, `notaPadronizada`, `indicadorRendimento`, `ideb` | não aditiva (derivada) | média ponderada por `qtMatriculas` |
 | formacaoDocente | `pcDocentes` | não aditiva (derivada) | média ponderada por `qtDocentes` |
+| infraestruturaEscola | `qtSalasUtilizadas`, `qtEquipDvd`, `qtEquipSom`, `qtEquipTv`, `qtEquipMultimidia`, `qtTransportePublico` | semiaditiva | SOMA entre escolas e níveis geográficos; não no tempo (retrato anual) |
 | ofertaEtapa | `qtOferta` (campo artificial, igual a 1) | aditiva | SOMA = número de escolas que ofertam a etapa; fato sem fatos |
 | populacao | `qtPessoas` | aditiva | SOMA entre idades e municípios (a dimensão `tempo` tem um único valor) |
 | desempenhoSaeb | `proficienciaLp`, `proficienciaMt` | não aditiva (derivada) | média ponderada pelo peso amostral do aluno |
@@ -84,7 +87,7 @@ Usa as classes do material de aula: **aditiva** (soma em todas as dimensões, fu
 |---|---|
 | Chave artificial | todas as dimensões |
 | Esquema estrela com dimensões desnormalizadas | todas as estrelas |
-| Dimensão bugiganga | `infraestrutura`: indicadores booleanos de baixa cardinalidade, fora das tabelas de fatos, ligada às estrelas `rendimentoDistorcao` e `desempenhoEscolar` |
+| Dimensão bugiganga | `infraestrutura`: indicadores booleanos de baixa cardinalidade, fora das tabelas de fatos, ligada às estrelas `rendimentoDistorcao`, `desempenhoEscolar` e `infraestruturaEscola` |
 | Tabela de fatos sem fatos | `ofertaEtapa`, com o campo artificial `qtOferta` |
 | Dimensão que muda lentamente | `escola`, técnica 2 |
 | Dimensão degenerada | não usada: nenhuma fonte pública traz identificador de matrícula, turma ou docente |

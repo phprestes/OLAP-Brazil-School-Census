@@ -11,8 +11,8 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 | Período | 2015–2025 (ano-censo) |
 | Território | configurável: Brasil, qualquer UF ou qualquer município (ver [`escopo-geografico.md`](escopo-geografico.md)); o foco inicial é São Carlos/SP (código IBGE 3548906), com o Estado de São Paulo como comparação |
 | Grão mais fino do Censo | **escola × ano**: nenhuma tabela pública do INEP traz aluno, turma ou docente individuais |
-| Estrelas | 8: matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, oferta de etapa, população residente e desempenho por perfil |
-| Consultas | 9: as 5 exigidas pelo enunciado e 4 que usam as estrelas adicionais |
+| Estrelas | 9: matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, oferta de etapa, população residente, desempenho por perfil e infraestrutura |
+| Consultas | 10: as 5 exigidas pelo enunciado e 5 que usam as estrelas adicionais |
 
 **Mudança em relação à ideia inicial.** O projeto partia da **matrícula individual** (aluno × turma × escola × ano). Isso deixou de ser possível com os dados públicos do INEP: a divulgação de microdados por aluno, turma e docente foi substituída por arquivos ao nível de escola, em atendimento à LAI e à LGPD, e o estudo da UFMG para o INEP mostrou o risco de reidentificação dos dados individuais (ver [`glossario.md`](glossario.md) e o relatório). Por isso o modelo trabalha com contagens por escola. Isso impede análises de trajetória individual; a possibilidade de incluí-las se vierem a ser fornecidas está discutida no relatório.
 
@@ -22,7 +22,7 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 
 | Fonte | Estrelas e dimensões que povoa |
 |---|---|
-| Microdados do Censo Escolar (2.1) | estrelas 1, 3 e 6; dimensões `escola` (dependência incluída) e `infraestrutura` |
+| Microdados do Censo Escolar (2.1) | estrelas 1, 3, 6 e 9; dimensões `escola` (dependência incluída) e `infraestrutura` |
 | Indicadores Educacionais (2.2) | estrelas 2 e 5 (e conferência de alunos por turma) |
 | IDEB por escola (2.3) | estrela 4 |
 | SAEB, microdados (2.4) | estrela 8 |
@@ -181,6 +181,7 @@ Totais por ano e município são comparados com o INEP e com o QEdu.
 | 6 Oferta de etapa | escola × etapa × ano | Censo |
 | 7 População residente | município × idade × ano | IBGE |
 | 8 Desempenho por perfil | UF × série × perfil × rede × edição | SAEB |
+| 9 Infraestrutura | escola × ano | Censo |
 
 Dimensões: `tempo`, `escola`, `etapa`, `infraestrutura` (bugiganga), `grupoAdequacao`, `faixaEtaria`, `localizacao`, `unidadeFederacao`, `rede` e `perfilAluno`. Definições em [`modelagem.md`](modelagem.md).
 
@@ -188,7 +189,7 @@ Dimensões: `tempo`, `escola`, `etapa`, `infraestrutura` (bugiganga), `grupoAdeq
 
 ## 4. Decisões e perguntas
 
-As perguntas vêm de decisões que gestores precisam tomar. As 9 consultas formais estão em [`consultas.md`](consultas.md).
+As perguntas vêm de decisões que gestores precisam tomar. As 10 consultas formais estão em [`consultas.md`](consultas.md).
 
 | Quem decide | Decisão | Pergunta | Consulta |
 |---|---|---|---|
@@ -201,6 +202,7 @@ As perguntas vêm de decisões que gestores precisam tomar. As 9 consultas forma
 | Estado e prefeituras | onde abrir escola ou garantir transporte | Que municípios têm população na idade de uma etapa e nenhuma escola que a ofereça? | **Q7** |
 | Secretarias | onde investir em infraestrutura | Como IDEB e abandono variam com o perfil de infraestrutura? | **Q8** |
 | Estados e nível federal | a que grupos dirigir políticas de equidade | Qual a diferença de aprendizagem por cor/raça e nível socioeconômico em cada UF? | **Q9** |
+| Secretarias | onde ampliar salas e equipamentos | Quantos alunos há por sala e por equipamento em cada rede e município? | **Q10** |
 
 ### 4.1 Limites
 
