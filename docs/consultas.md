@@ -24,19 +24,19 @@ Definições usadas, do material de aula:
 | Q8 | slice and dice com dimensão bugiganga | 2, 4 | orientar investimento em infraestrutura |
 | Q9 | roll-up | 8 | combater desigualdades de aprendizagem |
 
-## Q1 — Oferta e demanda de vagas (roll-up e drill-down)
+## Q1 — Oferta e demanda de vagas (drill-down e roll-up)
 
-**Pergunta:** como as matrículas se distribuem por nível de ensino e etapa no território, e como isso muda ao descer de Brasil para UF, município e escola?
+**Pergunta:** como as matrículas se distribuem por etapa no território, indo do país até a escola e do nível de ensino até a série?
 
-**Operação:** parte do nível agregado (creche, pré-escola, fundamental, médio, EJA…), faz *drill-down* para a etapa detalhada e para a escola; no sentido inverso é *roll-up*. A hierarquia geográfica (Brasil ≺ UF ≺ município ≺ escola) também é percorrida.
+**Operação:** percorre **duas hierarquias**, uma em cada dimensão. (1) Geográfica, dentro de `escola`: país ≺ região ≺ UF ≺ município ≺ escola; o *drill-down* vai do país à UF, ao município e à escola. (2) De etapa, na dimensão `etapa`: Educação Básica ≺ nível ≺ etapa detalhada ≺ série; o *drill-down* vai, por exemplo, do ensino fundamental para anos iniciais e anos finais e depois para cada série. Exemplo, São Carlos, 2024: fundamental 28.258 matrículas, que se abrem em anos iniciais 16.066 e anos finais 12.192. O sentido inverso é *roll-up*.
 
 **Decisão:** quantas vagas e turmas abrir ou fechar em cada etapa; onde a demanda cresce ou encolhe; que escolas concentram cada etapa.
 
-## Q2 — Onde a trajetória escolar falha (roll-up)
+## Q2 — Onde a trajetória escolar falha (roll-up e drill-down)
 
 **Pergunta:** qual a taxa média de distorção idade-série e de abandono por dependência administrativa e etapa, por ano, no território, comparada à da UF e à do país?
 
-**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; as taxas são razões e a média é ponderada pelas matrículas da estrela 1.
+**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1.
 
 **Decisão:** em que etapa e em que rede concentrar a busca ativa, o reforço e a correção de fluxo; verificar se o território está melhor ou pior que a UF e o país.
 
@@ -52,7 +52,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** que parcela das matrículas de cada etapa é atendida por cada rede, e como esse quadro mudou ao longo dos anos?
 
-**Operação:** *pivot* que coloca as etapas em linhas e as dependências em colunas (uma matriz por ano, ou os anos em colunas para uma dependência), com a participação percentual da rede.
+**Operação:** *pivot*, que só **reorienta a visão** dos mesmos dados, sem mudar o nível de agregação nem o filtro: as etapas ficam nas linhas e as dependências nas colunas, e o giro leva as dependências para as linhas e os anos para as colunas. Exemplo, São Carlos, 2024, anos finais: estadual 8.112, municipal 847, privada 3.233. A participação percentual da rede é uma medida derivada exibida na matriz; ela não faz parte do *pivot*.
 
 **Decisão:** repartição de responsabilidades entre município, estado e rede privada (por exemplo, municipalização do fundamental e do infantil), pactuação de transporte e repasses e planejamento de expansão por rede.
 
@@ -80,11 +80,11 @@ Definições usadas, do material de aula:
 
 **Decisão:** onde há necessidade de transporte escolar ou de abrir uma escola, especialmente para creche e ensino médio.
 
-## Q8 — Infraestrutura e resultado (slice and dice com bugiganga)
+## Q8 — Infraestrutura e resultado (slice and dice usando a dimensão bugiganga)
 
 **Pergunta:** como o IDEB e a taxa de abandono variam conforme o perfil de infraestrutura da escola (biblioteca, laboratório, quadra, internet, banda larga, alimentação) em cada rede?
 
-**Operação:** *slice* fixa o território; *dice* restringe rede e etapa e abre pelas combinações da dimensão Infraestrutura (bugiganga).
+**Operação:** a consulta é *slice and dice*; a bugiganga é a **dimensão** `infraestrutura`, que reúne indicadores booleanos da escola (biblioteca, laboratórios, quadra, internet, banda larga, alimentação…) em combinações. *Slice* fixa o território; *dice* restringe rede e etapa e abre o resultado por essas combinações, por exemplo escolas com biblioteca e banda larga contra escolas sem nenhuma das duas.
 
 **Decisão:** onde investir em infraestrutura primeiro; é uma comparação descritiva, não uma prova de causa.
 
