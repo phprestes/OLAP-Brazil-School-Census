@@ -1,0 +1,32 @@
+# Dados nunca entram no repositório (licença CC BY-ND do INEP e volume).
+data/*
+!data/*/
+data/*/*
+!data/*/.gitkeep
+dados/
+
+# Python e Spark
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# LaTeX
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.pdf
+
+# Compilação local do relatório
+docs/relatorio/.build/
+
+# Materiais das aulas e enunciado: não são publicados
+material/
+scc0245projeto1.pdf
