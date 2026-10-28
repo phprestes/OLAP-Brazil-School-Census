@@ -7,12 +7,12 @@
 ## 1. Hierarquia
 
 ```
-Brasil ≺ Região ≺ UF ≺ Município ≺ Escola
+Escola ≺ Município ≺ UF ≺ Região ≺ Brasil
 Município ≺ Microrregião ≺ Mesorregião ≺ UF
 Município ≺ Região geográfica imediata ≺ Região geográfica intermediária ≺ UF
 ```
 
-A hierarquia geográfica fica dentro da dimensão `escola` (escola, município, microrregião, mesorregião, UF, região e país), como a dimensão `filial` do material de aula. Para as estrelas de grão mais grosso há dimensões com os níveis agregados: `localizacao` (a partir do município) e `unidadeFederacao` (a partir da UF). Cada fato aponta para a dimensão do seu grão e sobe a hierarquia por agregação (*roll-up*).
+A ordem vai do nível mais detalhado para o menos detalhado (convenção de [`modelagem.md`](modelagem.md)). A hierarquia geográfica fica dentro da dimensão `escola` (escola, município, microrregião, mesorregião, UF, região e país), como a dimensão `filial` do material de aula. Para as estrelas de grão mais grosso há dimensões com os níveis agregados: `localizacao` (a partir do município) e `unidadeFederacao` (a partir da UF). Cada fato aponta para a dimensão do seu grão e sobe a hierarquia por agregação (*roll-up*).
 
 ## 2. Cobertura por fonte
 

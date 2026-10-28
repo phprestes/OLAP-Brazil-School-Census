@@ -21,7 +21,7 @@ O SAEB **não** se junta ao Censo por escola nem por município: os códigos sã
 | Sexo | colunas feminino/masculino | feminino, masculino |
 | Etapa e série | colunas `QT_MAT_*`, séries dos Indicadores, série do SAEB | tabela de-para única (série ≺ etapa ≺ nível) |
 | Localização da escola | Censo `TP_LOCALIZACAO`; Indicadores `Localização` em texto | urbana, rural |
-| Tempo | ano-censo (maio); ano letivo do rendimento; edição bienal do IDEB e do SAEB; ano do Censo Demográfico | `ano` + `tipo_ano` |
+| Tempo | ano-censo (maio); ano letivo do rendimento; edição bienal do IDEB e do SAEB; ano do Censo Demográfico | uma linha por `ano` na dimensão `tempo`; o significado do ano vem do papel da chave no fato (ano letivo e ano de coleta no rendimento, dimensão com vários papéis) |
 | Faixa etária × etapa | idades simples do IBGE; etapas do Censo | tabela de-para versionada: 0–3 creche, 4–5 pré-escola, 6–10 anos iniciais, 11–14 anos finais, 15–17 médio (o Dicionário de Indicadores usa 4–6 para a pré-escola e 7–14 para o fundamental) |
 | Notas do IDEB | colunas de nota, taxa de aprovação e Ideb por etapa; `ND` e `-` | valores especiais viram nulo; `ID_ESCOLA` = `CO_ENTIDADE` |
 
@@ -32,7 +32,7 @@ O SAEB **não** se junta ao Censo por escola nem por município: os códigos sã
 | Censo | arquivo único até 2024; seis tabelas em 2025 (`Escola`, `Matricula`, `Turma`, `Docente`, `Gestor`, `Curso Tecnico`) | `censo_arquivo_unico.yaml` e `censo_tabelas_2025.yaml`; junção por `CO_ENTIDADE` |
 | Censo | variáveis surgem e somem (ex.: computadores e funcionários só até 2018; desktops por aluno e profissionais por categoria a partir de 2019; acessibilidade a partir de 2019) | consultar a matriz de coleta do dicionário; medidas sem continuidade ficam fora das séries |
 | Indicadores | 2015 usa nomes técnicos próprios (`TDI_FUN`, `TIPOLOCA`, `DEPENDAD`) e `Código da UF`; distorção tem 26 colunas a partir de 2022; rendimento tem colunas vazias que variam | `indicadores_*.yaml` por ano |
-| SAEB (extensão, fora do escopo) | arquivos por série; edições de 2021 e 2023 têm infantil à parte; a cor/raça é `TX_RESP_Q002` em 2019 e `TX_RESP_Q04` em 2021 e 2023 | `saeb.yaml` |
+| SAEB (estrela 8) | arquivos por série; edições de 2021 e 2023 têm infantil à parte; a cor/raça é `TX_RESP_Q002` em 2019 e `TX_RESP_Q04` em 2021 e 2023 | `saeb.yaml` |
 
 ## 4. Valores especiais
 

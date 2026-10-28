@@ -67,8 +67,8 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 |---|---|
 | Origem | `gov.br/inep/.../dados-abertos/indicadores-educacionais` [V] |
 | Usados | taxa de distorção idade-série (TDI) e taxas de rendimento (aprovação, reprovação, abandono), por escola |
-| Também usados | formação docente (AFD), complexidade de gestão (ICG) e média de alunos por turma (ATU, só para conferir o cálculo a partir do Censo) |
-| Não usados | horas-aula (HAD), docentes com curso superior (DSU), regularidade docente (IRD), esforço docente e taxas de transição |
+| Também usados | formação docente (AFD) e média de alunos por turma (ATU, só para conferir o cálculo a partir do Censo) |
+| Não usados | complexidade de gestão (ICG, avaliado e sem consulta que o use), horas-aula (HAD), docentes com curso superior (DSU), regularidade docente (IRD), esforço docente e taxas de transição |
 | Níveis publicados | Brasil/regiões/UFs, municípios e **escolas** [V] |
 | Arquivos conferidos | planilhas `ESCOLAS` de **2015 a 2025**, rendimento e distorção (22 arquivos) [V] |
 | Chaves | `Ano`, `Código do Município` (IBGE, 7 dígitos), `Código da Escola` (= `CO_ENTIDADE`), `Localização` (Urbana/Rural), `Dependência Administrativa` em **texto** [V] |
@@ -91,7 +91,7 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 
 **Formação docente (AFD), 2016–2024 [V]:** uma planilha por ano, por escola, com o percentual de docentes em cada um dos **grupos 1 a 5** de adequação da formação à disciplina que leciona, por etapa (educação infantil, fundamental total, anos iniciais, anos finais, médio e EJA); `--` quando não há docentes. São Carlos tem 165 linhas de escola em 2024. A definição de cada grupo deve ser conferida na nota técnica do INEP [P].
 
-**Complexidade de gestão (ICG), 2016–2024 [V]:** uma coluna com o nível de 1 a 6 por escola (2024: nível 1: 46.245 escolas; nível 2: 55.665; nível 3: 35.352; nível 4: 23.917; nível 5: 14.330; nível 6: 3.777).
+**Complexidade de gestão (ICG), 2016–2024 [V], avaliado e não usado:** uma coluna com o nível de 1 a 6 por escola (2024: nível 1: 46.245 escolas; nível 2: 55.665; nível 3: 35.352; nível 4: 23.917; nível 5: 14.330; nível 6: 3.777).
 
 **Média de alunos por turma (ATU), 2016–2024 [V]:** por escola, etapa e série; serve de teste para o cálculo de alunos por turma a partir do Censo.
 
@@ -173,7 +173,7 @@ Totais por ano e município são comparados com o INEP e com o QEdu.
 
 | Estrela | Grão | Fonte |
 |---|---|---|
-| 1 Matrícula | escola × etapa × ano | Censo |
+| 1 Matrícula | escola × série × ano | Censo |
 | 2 Rendimento e distorção | escola × série × ano letivo | Indicadores |
 | 3 Turmas e docentes | escola × etapa × ano | Censo |
 | 4 Desempenho escolar | escola × etapa × edição | IDEB |

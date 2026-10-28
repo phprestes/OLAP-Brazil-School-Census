@@ -20,11 +20,15 @@ Termos que aparecem na documentação.
 | **Sedap** | Serviço de Acesso a Dados Protegidos do INEP: acesso controlado, para fins institucionais ou científicos, a bases com dados protegidos (por exemplo, dados individuais). |
 | **LAI / LGPD** | Lei de Acesso à Informação (12.527/2011) e Lei Geral de Proteção de Dados Pessoais (13.709/2018); motivam a divulgação dos microdados apenas ao nível de escola. |
 | **Máscara (SAEB)** | Código fictício que substitui os códigos reais de escola e município nos microdados do SAEB. |
+| **SIDRA** | Sistema IBGE de Recuperação Automática: banco de tabelas do IBGE, consultável pelo site ou por API; a tabela 9514 traz a população do Censo 2022 por município e idade simples. |
 | **Medalhão** | Organização em camadas: Bronze (fonte como foi publicada), Silver (dados limpos e padronizados), Gold (modelo para análise). |
 | **Lakehouse** | Arquitetura que combina o armazenamento barato de arquivos de um *data lake* com tabelas transacionais de um *data warehouse*. |
 | **Grão** | O que exatamente uma linha da tabela de fatos representa. |
 | **Dimensão conformada** | Dimensão com a mesma chave, atributos e hierarquia em todas as estrelas que a usam. |
 | **Dimensão degenerada** | Identificador mantido na tabela de fatos, sem tabela de dimensão própria (por exemplo, número da transação). |
-| **Tabela bugiganga (*junk*)** | Dimensão pequena que agrupa várias flags de baixa cardinalidade. |
+| **Dimensão bugiganga (*junk*)** | Dimensão pequena que agrupa várias flags de baixa cardinalidade. |
+| **Dimensão conformada reduzida** | Versão de uma dimensão com só os níveis mais altos da hierarquia, com os mesmos nomes e valores (aqui, `localizacao` e `unidadeFederacao` em relação a `escola`); permite o *drill-across* entre estrelas de grãos diferentes. |
+| **Dimensão com vários papéis** | Uma única tabela de dimensão referenciada mais de uma vez pela tabela de fatos, uma vez por papel (aqui, `tempo` como ano letivo e ano de coleta no rendimento). |
+| **Minidimensão** | Dimensão separada com atributos que mudam com frequência ou são muito analisados (aqui, `infraestrutura` e `perfilAluno`). |
 | **Fato sem fato** | Tabela de fatos sem medida numérica; registra apenas a ocorrência. |
-| **Aditivo, semiaditivo, não aditivo** | Medida que se soma em todas as dimensões; só em algumas (não no tempo); ou em nenhuma (taxas, médias). |
+| **Aditivo, semiaditivo, não aditivo** | Medida que se soma em todas as dimensões; só em algumas (por exemplo, não no tempo ou não entre etapas); ou em nenhuma (taxas, médias). |

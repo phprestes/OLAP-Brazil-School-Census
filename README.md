@@ -19,6 +19,7 @@ Comece por [`docs/README.md`](docs/README.md). Principais documentos:
 | [`docs/dados-e-perguntas.md`](docs/dados-e-perguntas.md) | quais dados são usados e quais perguntas queremos responder |
 | [`docs/escopo-geografico.md`](docs/escopo-geografico.md) | como mudar o escopo entre Brasil, UF e município |
 | [`docs/modelagem.md`](docs/modelagem.md) | processos, grão, dimensões, fatos |
+| [`docs/priorizacao.md`](docs/priorizacao.md) | o que manter se o escopo for enxugado |
 | [`docs/viabilidade.md`](docs/viabilidade.md) | o que a modelagem exige e o que os dados entregam |
 | [`docs/relatorio/`](docs/relatorio/) | relatório (LaTeX, para o Overleaf) |
 

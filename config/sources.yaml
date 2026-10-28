@@ -32,8 +32,6 @@ indicadores_educacionais:
 
   formacao_docente_afd:     # % de docentes por grupo de adequação (1 a 5) e etapa, por escola
     padrao_2016_2024: "{ano}/AFD_{ano}_ESCOLAS.zip"
-  complexidade_gestao_icg:  # nível de complexidade de gestão (1 a 6), por escola
-    padrao_2016_2024: "{ano}/ICG_{ano}_ESCOLAS.zip"
   media_alunos_turma_atu:   # usada para conferir alunos por turma calculado a partir do Censo
     padrao_2016_2024: "{ano}/ATU_{ano}_ESCOLAS.zip"
 

@@ -8,6 +8,7 @@
 | [`modelagem.md`](modelagem.md) | processos de negócio, grão, dimensões, fatos, constelação |
 | [`integracao.md`](integracao.md) | chaves, padronização de valores, layouts por ano, valores especiais |
 | [`consultas.md`](consultas.md) | as 10 consultas, cada uma com a decisão que apoia |
+| [`priorizacao.md`](priorizacao.md) | ranking de estrelas e consultas e cenários de corte do escopo |
 | [`viabilidade.md`](viabilidade.md) | verificação do modelo contra os dados, e o que falta confirmar |
 | [`glossario.md`](glossario.md) | termos (TDI, SAEB, IDEB, INSE, Sedap, medalhão…) |
 | [`relatorio/`](relatorio/) | relatório em LaTeX para o Overleaf (`main.tex`, `referencias.bib`) |
@@ -19,3 +20,4 @@
 - **Estado de verificação** nos documentos de dados: **[V]** conferido na fonte oficial ou no arquivo; **[T]** conferido só em fonte secundária ou de terceiros; **[P]** ainda não verificado.
 - Datas de consulta às fontes estão no apêndice do relatório.
 - Mudanças no modelo devem ser feitas em `modelagem.md` e refletidas no relatório e nas consultas.
+- Hierarquias: `a ≺ b` significa que `a` é mais detalhado que `b` (escola ≺ município ≺ UF).

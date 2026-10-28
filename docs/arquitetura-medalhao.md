@@ -49,14 +49,13 @@ Tabelas nacionais (todas as UFs e municípios), padronizadas e no grão da fonte
 | Tabela | Fonte | Grão | Observações |
 |---|---|---|---|
 | `censo_escola` | Censo | escola × ano | cadastro, localização, endereço |
-| `censo_matricula_etapa` | Censo | escola × etapa/série × ano | despivota `QT_MAT_*`; sentinelas viram nulo |
+| `censo_matricula_etapa` | Censo | escola × série × ano (etapas sem série como membro único) | despivota `QT_MAT_*`; sentinelas viram nulo |
 | `censo_turma_docente_etapa` | Censo | escola × etapa × ano | despivota `QT_TUR_*` e `QT_DOC_*` |
-| `indicador_distorcao` | Indicadores | escola × série × ano | despivota séries; `--` vira nulo |
-| `indicador_rendimento` | Indicadores | escola × série × tipo de taxa × ano | aprovação, reprovação, abandono |
+| `indicador_distorcao` | Indicadores | escola × série × ano letivo | despivota séries; `--` vira nulo |
+| `indicador_rendimento` | Indicadores | escola × série × tipo de taxa × ano letivo | aprovação, reprovação, abandono |
 | `censo_oferta_etapa` | Censo | escola × etapa × ano | flags de etapa (“possui uma ou mais matrículas”) |
 | `censo_infraestrutura` | Censo | escola × ano | flags contínuas em 2015–2024 (dimensão bugiganga) e medidas contínuas (estrela 9) |
 | `indicador_formacao_docente` | Indicadores (AFD) | escola × etapa × grupo × ano | despivota os grupos 1 a 5 |
-| `indicador_complexidade_gestao` | Indicadores (ICG) | escola × ano | nível 1 a 6 |
 | `ideb_escola` | IDEB | escola × etapa × edição | `ND` e `-` viram nulo |
 | `saeb_proficiencia_uf` | SAEB | UF × série × perfil × rede × edição | agregado dos microdados com o peso amostral; nenhum aluno é guardado |
 | `ibge_populacao_idade` | IBGE | município × idade × ano | Censo 2022, idades de 0 a 17 anos |
@@ -106,7 +105,7 @@ Verificações executadas ao fim de cada camada:
 ├── src/censo_dw/
 │   ├── cli.py  config.py  spark.py
 │   ├── common/               # http (TLS), hashing, delta, escopo
-│   ├── bronze/               # um módulo por fonte (Censo, Indicadores, IBGE) + manifesto
+│   ├── bronze/               # um módulo por fonte (Censo, Indicadores, IDEB, SAEB, IBGE) + manifesto
 │   ├── silver/               # um módulo por fonte + mappings/
 │   ├── gold/{dims,facts}/    # um módulo por dimensão e por fato
 │   ├── serving/              # carga no DuckDB e views

@@ -21,7 +21,7 @@ Verificação do modelo dimensional ([`modelagem.md`](modelagem.md)) contra o co
 
 ## 2. Estrelas
 
-### Estrela 1: matrícula, grão escola × etapa × ano
+### Estrela 1: matrícula, grão escola × série × ano
 
 | Verificação | Resultado |
 |---|---|
@@ -30,7 +30,7 @@ Verificação do modelo dimensional ([`modelagem.md`](modelagem.md)) contra o co
 | dependência da escola | `TP_DEPENDENCIA` presente em todos os anos; distribuição 2024: federal 724, estadual 33.254, municipal 128.999, privada 52.568 [V] |
 | exemplo, São Carlos 2024 | 52.453 (educação básica), 11.982 (infantil), 6.332 (creche), 5.650 (pré), 28.258 (fundamental), 16.066 (anos iniciais), 12.192 (anos finais), 9.390 (médio) [V] |
 
-### Estrela 2: rendimento e distorção, grão escola × série × ano
+### Estrela 2: rendimento e distorção, grão escola × série × ano letivo
 
 | Verificação | Resultado |
 |---|---|
@@ -128,10 +128,10 @@ Flags `IN_INF_CRE`, `IN_INF_PRE`, `IN_FUND_AI`, `IN_FUND_AF`, `IN_MED`, `IN_EJA`
 | Q3 | cabe | estrela 3 |
 | Q4 | cabe | estrela 1 |
 | Q5 | cabe | estrelas 2, 4, 5 e 1 em escola × etapa × ano; IDEB só para anos iniciais, finais e médio; 2019 e 2021 são as edições confirmadas |
-| Q6 | cabe | estrelas 1 e 7; matrícula de 2024 contra população de 2022; taxa bruta |
-| Q7 | cabe | estrelas 6 e 7; exige o mapeamento etapa ↔ faixa etária |
+| Q6 | cabe | estrelas 1 e 7; tempo fixado em 2022 nas duas; taxa bruta |
+| Q7 | cabe | estrelas 6 e 7 (ou ausência de linha na estrela 1); exige o mapeamento etapa ↔ faixa etária; no nível de município tende a devolver poucos casos |
 | Q8 | cabe | estrelas 2 e 4 com a dimensão Infraestrutura; comparação descritiva |
-| Q9 | cabe só por UF | estrela 8; nível socioeconômico só em 2021 e 2023 |
+| Q9 | cabe só por UF | estrela 8; nível socioeconômico só em 2021 e 2023; média ponderada pela soma dos pesos da disciplina |
 | Q10 | cabe | estrelas 1 e 9; razão calculada depois de somar numerador e denominador |
 
 ## 5. O que falta confirmar
@@ -145,6 +145,10 @@ Flags `IN_INF_CRE`, `IN_INF_PRE`, `IN_FUND_AI`, `IN_FUND_AF`, `IN_MED`, `IN_EJA`
 | mapeamento de etapas e de faixas etárias | montar a tabela de-para e testar |
 | código sentinela 88888, 99999, 77777 e zeros como ausência | conferir no dicionário e nos dados |
 | indicadores de INSE por escola e taxas de transição | localizar os links; não fazem parte do modelo atual |
+| soma das séries igual ao total da etapa (`QT_MAT_FUND_AF` = soma de `QT_MAT_FUND_AF_6` a `_9`) | conferir em um ano; define se o grão de série não perde matrículas |
+| taxa de escolarização bruta com matrícula de 2022 | recalcular a Q6 com o mesmo ano da população |
+| `TP_SITUACAO_FUNCIONAMENTO` em 2015–2025 | conferir no dicionário; base da alternativa ao fato sem fatos |
+| peso amostral para o *roll-up* do SAEB | conferir no leia-me qual peso usar por disciplina (`PESO_ALUNO_LP`, `PESO_ALUNO_MT`) |
 
 ## 6. Limites que ficam fora do modelo
 

@@ -29,7 +29,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** como as matrículas se distribuem por etapa no território, indo do país até a escola e do nível de ensino até a série?
 
-**Operação:** percorre **duas hierarquias**, uma em cada dimensão. (1) Geográfica, dentro de `escola`: país ≺ região ≺ UF ≺ município ≺ escola; o *drill-down* vai do país à UF, ao município e à escola. (2) De etapa, na dimensão `etapa`: Educação Básica ≺ nível ≺ etapa detalhada ≺ série; o *drill-down* vai, por exemplo, do ensino fundamental para anos iniciais e anos finais e depois para cada série. Exemplo, São Carlos, 2024: fundamental 28.258 matrículas, que se abrem em anos iniciais 16.066 e anos finais 12.192. O sentido inverso é *roll-up*.
+**Operação:** percorre **duas hierarquias**, uma em cada dimensão. (1) Geográfica, dentro de `escola`: escola ≺ município ≺ UF ≺ região ≺ país; o *drill-down* vai do país à UF, ao município e à escola. (2) De etapa, na dimensão `etapa`: série ≺ etapa detalhada ≺ nível ≺ Educação Básica; o *drill-down* vai, por exemplo, do ensino fundamental para anos iniciais e anos finais e depois para cada série. Exemplo, São Carlos, 2024: fundamental 28.258 matrículas, que se abrem em anos iniciais 16.066 e anos finais 12.192. O sentido inverso é *roll-up*.
 
 **Decisão:** quantas vagas e turmas abrir ou fechar em cada etapa; onde a demanda cresce ou encolhe; que escolas concentram cada etapa.
 
@@ -37,7 +37,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** qual a taxa média de distorção idade-série e de abandono por dependência administrativa e etapa, por ano, no território, comparada à da UF e à do país?
 
-**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1.
+**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1, da mesma escola, série e ano letivo (papel `chaveTempoLetivo` da dimensão `tempo`).
 
 **Decisão:** em que etapa e em que rede concentrar a busca ativa, o reforço e a correção de fluxo; verificar se o território está melhor ou pior que a UF e o país.
 
@@ -45,7 +45,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** em um município, quantas turmas e quantos docentes cada rede mantém em cada etapa, ano a ano?
 
-**Operação:** *slice* fixa o município; *dice* restringe etapas (por exemplo, anos finais e médio) e dependências (estadual e municipal) e abre por ano.
+**Operação:** *slice* fixa o município; *dice* restringe etapas (por exemplo, anos finais e médio) e dependências (estadual e municipal) e abre por ano. A soma de `qtDocentes` entre escolas conta vínculos docente-escola, não pessoas; por isso a consulta não soma docentes entre etapas e apresenta o total como vínculos.
 
 **Decisão:** dimensionar contratação de professores, salas e turmas; identificar etapas sem cobertura de docentes; comparar o que cada rede sustenta.
 
@@ -61,7 +61,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** quais escolas combinam IDEB baixo, distorção ou abandono altos e professores sem a formação adequada à disciplina?
 
-**Operação:** *drill-across* entre as estrelas 2 (rendimento e distorção), 4 (desempenho escolar), 5 (formação docente) e 1 (matrículas, para os pesos). Cada estrela é agregada em separado ao nível escola × etapa × ano e depois juntada pelas dimensões Escola, Etapa e Tempo. Vale para as etapas que têm IDEB (anos iniciais, anos finais e médio).
+**Operação:** *drill-across* entre as estrelas 2 (rendimento e distorção), 4 (desempenho escolar), 5 (formação docente) e 1 (matrículas, para os pesos). Cada estrela é agregada em separado ao nível escola × etapa × ano e depois juntada pelas dimensões Escola, Etapa e Tempo. Vale para as etapas que têm IDEB (anos iniciais, anos finais e médio). As medidas de série da estrela 2 são levadas ao nível de etapa por média ponderada pelas matrículas antes da junção.
 
 **Decisão:** lista priorizada de escolas para intervenção (apoio pedagógico, formação continuada de professores, busca ativa, reforço de equipe).
 
@@ -69,15 +69,15 @@ Definições usadas, do material de aula:
 
 **Pergunta:** qual a taxa de escolarização bruta (matrículas da etapa ÷ população na faixa etária de referência) por etapa e município, e onde ela é menor?
 
-**Operação:** *drill-across* entre a estrela 1 (matrículas, subida até município) e a estrela 7 (população do Censo 2022): as medidas são comparadas pela dimensão geográfica em comum (município) e pela ligação entre `etapa` e `faixaEtaria`. Exemplo, São Carlos: creche 59,6%, pré-escola 92,9%, anos iniciais 107,0%, anos finais 105,5%, médio 102,2% (matrículas de 2024 sobre população de 2022; a taxa bruta pode passar de 100%, porque a matrícula inclui alunos com atraso e de outros municípios). Valores acima de 100% não indicam sobra de vagas; só valores abaixo de 100% sugerem cobertura incompleta, e mesmo esses são indicativos, porque nem toda família busca vaga (na creche, por exemplo).
+**Operação:** *drill-across* entre a estrela 1 (matrículas, subida até município) e a estrela 7 (população do Censo 2022): as medidas são comparadas pela dimensão conformada reduzida `localizacao` (os atributos de município de `escola` têm os mesmos valores), pela ligação entre `etapa` e `faixaEtaria` e pela dimensão `tempo`, fixada em 2022 nas duas estrelas, o único ano com população. Exemplo ilustrativo, São Carlos: creche 59,6%, pré-escola 92,9%, anos iniciais 107,0%, anos finais 105,5%, médio 102,2% (matrículas de 2024 sobre população de 2022; o cálculo com a matrícula de 2022 fica para a carga [P]; a taxa bruta pode passar de 100%, porque a matrícula inclui alunos com atraso e de outros municípios). Valores acima de 100% não indicam sobra de vagas; só valores abaixo de 100% sugerem cobertura incompleta, e mesmo esses são indicativos, porque nem toda família busca vaga (na creche, por exemplo).
 
-**Decisão:** onde construir creches e escolas, que municípios priorizar na expansão e como acompanhar as metas de universalização.
+**Decisão:** onde construir creches e escolas, que municípios priorizar na expansão e como acompanhar as metas de atendimento do Plano Nacional de Educação (a taxa bruta é uma aproximação: o PNE mede atendimento com a idade do aluno, que o Censo público não traz).
 
 ## Q7 — Desertos de oferta (fato sem fato)
 
 **Pergunta:** que municípios têm população na idade de uma etapa e nenhuma escola que a ofereça?
 
-**Operação:** consulta de ausência: combina a população por faixa etária (estrela 7) com a estrela de oferta (estrela 6, sem medida) e retém os municípios sem linha de oferta para a etapa de referência. Só uma tabela de fatos sem fato responde a essa pergunta, porque a ausência de oferta não aparece em nenhuma tabela com medida.
+**Operação:** consulta de ausência: combina a população por faixa etária (estrela 7) com a estrela de oferta (estrela 6, sem medida) e retém os municípios sem linha de oferta para a etapa de referência. Como a flag de oferta equivale a haver matrícula na etapa, a mesma resposta sai da ausência de linha na estrela 1; a tabela sem fatos torna a cobertura explícita e a consulta mais simples (ver a ressalva em [`modelagem.md`](modelagem.md), seção 5). No nível de município, a consulta tende a devolver poucos casos; a ausência de oferta dentro do município exige a localização das escolas e a população por setor censitário (extensão).
 
 **Decisão:** onde há necessidade de transporte escolar ou de abrir uma escola, especialmente para creche e ensino médio.
 
@@ -93,7 +93,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** qual a diferença de proficiência em matemática e português entre grupos de cor/raça e de nível socioeconômico em cada UF, e como ela mudou nas edições do SAEB?
 
-**Operação:** *roll-up* de UF para região e país (hierarquia de `unidadeFederacao`), comparando os grupos de `perfilAluno` em cada nível; vale por UF porque o SAEB mascara escola e município. Rede privada tem poucos alunos por UF na amostra, então suas médias por cor/raça têm pouca precisão.
+**Operação:** *roll-up* de UF para região e país (hierarquia de `unidadeFederacao`), comparando os grupos de `perfilAluno` em cada nível; vale por UF porque o SAEB mascara escola e município. A média de cada nível é ponderada por `somaPesosLp` ou `somaPesosMt` (soma dos pesos amostrais da disciplina), e não pelo número de alunos avaliados. Rede privada tem poucos alunos por UF na amostra, então suas médias por cor/raça têm pouca precisão.
 
 **Decisão:** onde as desigualdades de aprendizagem são maiores, a que grupos dirigir políticas de equidade e como comparar o estado com os demais.
 
