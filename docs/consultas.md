@@ -23,13 +23,13 @@ Definições usadas, do material de aula:
 | Q7 | consulta de ausência (fato sem fato) | 6, 7 | localizar desertos de oferta |
 | Q8 | slice and dice com dimensão bugiganga | 2, 4 | orientar investimento em infraestrutura |
 | Q9 | roll-up | 8 | combater desigualdades de aprendizagem |
-| Q10 | drill-across | 1, 9 | dimensionar salas e equipamentos |
+| Q10 | drill-across | 1, 3, 9 | dimensionar salas e equipamentos |
 
 ## Q1 — Oferta e demanda de vagas (drill-down e roll-up)
 
-**Pergunta:** como as matrículas se distribuem por etapa no território, indo do país até a escola e do nível de ensino até a série?
+**Pergunta:** como as matrículas se distribuem por etapa no território, indo do país até a escola e do nível de ensino até a etapa?
 
-**Operação:** percorre **duas hierarquias**, uma em cada dimensão. (1) Geográfica, dentro de `escola`: escola ≺ município ≺ UF ≺ região ≺ país; o *drill-down* vai do país à UF, ao município e à escola. (2) De etapa, na dimensão `etapa`: série ≺ etapa detalhada ≺ nível ≺ Educação Básica; o *drill-down* vai, por exemplo, do ensino fundamental para anos iniciais e anos finais e depois para cada série. Exemplo, São Carlos, 2024: fundamental 28.258 matrículas, que se abrem em anos iniciais 16.066 e anos finais 12.192. O sentido inverso é *roll-up*.
+**Operação:** percorre **duas hierarquias**, uma em cada dimensão. (1) Geográfica, dentro de `escola`: escola ≺ município ≺ UF ≺ região ≺ país; o *drill-down* vai do país à UF, ao município e à escola. (2) De etapa, na dimensão `etapa`: série ≺ etapa detalhada ≺ nível ≺ Educação Básica; o *drill-down* vai, por exemplo, do ensino fundamental para anos iniciais e anos finais; a abertura por série só existe nos arquivos do Censo de 2023 em diante. Exemplo, São Carlos, 2024: fundamental 28.258 matrículas, que se abrem em anos iniciais 16.066 e anos finais 12.192. O sentido inverso é *roll-up*.
 
 **Decisão:** quantas vagas e turmas abrir ou fechar em cada etapa; onde a demanda cresce ou encolhe; que escolas concentram cada etapa.
 
@@ -37,7 +37,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** qual a taxa média de distorção idade-série e de abandono por dependência administrativa e etapa, por ano, no território, comparada à da UF e à do país?
 
-**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1, da mesma escola, série e ano letivo (papel `chaveTempoLetivo` da dimensão `tempo`).
+**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1, da mesma escola, etapa e ano letivo (papel `chaveTempoLetivo` da dimensão `tempo`). Exemplo, São Carlos, anos finais, ano letivo de 2023: abandono de 0,87% na rede estadual, 0,21% na municipal e 0,0% na privada.
 
 **Decisão:** em que etapa e em que rede concentrar a busca ativa, o reforço e a correção de fluxo; verificar se o território está melhor ou pior que a UF e o país.
 
@@ -59,9 +59,9 @@ Definições usadas, do material de aula:
 
 ## Q5 — Priorização de escolas (drill-across)
 
-**Pergunta:** quais escolas combinam IDEB baixo, distorção ou abandono altos e professores sem a formação adequada à disciplina?
+**Pergunta:** quais escolas combinam IDEB baixo, distorção ou abandono altos e muitas disciplinas dadas por professores sem a formação adequada (AFD fora do grupo 1)?
 
-**Operação:** *drill-across* entre as estrelas 2 (rendimento e distorção), 4 (desempenho escolar), 5 (formação docente) e 1 (matrículas, para os pesos). Cada estrela é agregada em separado ao nível escola × etapa × ano e depois juntada pelas dimensões Escola, Etapa e Tempo. Vale para as etapas que têm IDEB (anos iniciais, anos finais e médio). As medidas de série da estrela 2 são levadas ao nível de etapa por média ponderada pelas matrículas antes da junção.
+**Operação:** *drill-across* entre as estrelas 2 (rendimento e distorção), 4 (desempenho escolar), 5 (formação docente) e 1 (matrículas, para os pesos). Cada estrela é agregada em separado ao nível escola × etapa × ano e depois juntada pelas dimensões Escola, Etapa e Tempo. Vale para as etapas que têm IDEB (anos iniciais, anos finais e médio). O IDEB vem do arquivo da edição de 2025, que traz todas as edições. Em São Carlos, 24 escolas de anos finais têm as quatro medidas em 2023.
 
 **Decisão:** lista priorizada de escolas para intervenção (apoio pedagógico, formação continuada de professores, busca ativa, reforço de equipe).
 
@@ -69,7 +69,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** qual a taxa de escolarização bruta (matrículas da etapa ÷ população na faixa etária de referência) por etapa e município, e onde ela é menor?
 
-**Operação:** *drill-across* entre a estrela 1 (matrículas, subida até município) e a estrela 7 (população do Censo 2022): as medidas são comparadas pela dimensão conformada reduzida `localizacao` (os atributos de município de `escola` têm os mesmos valores), pela ligação entre `etapa` e `faixaEtaria` e pela dimensão `tempo`, fixada em 2022 nas duas estrelas, o único ano com população. Exemplo ilustrativo, São Carlos: creche 59,6%, pré-escola 92,9%, anos iniciais 107,0%, anos finais 105,5%, médio 102,2% (matrículas de 2024 sobre população de 2022; o cálculo com a matrícula de 2022 fica para a carga [P]; a taxa bruta pode passar de 100%, porque a matrícula inclui alunos com atraso e de outros municípios). Valores acima de 100% não indicam sobra de vagas; só valores abaixo de 100% sugerem cobertura incompleta, e mesmo esses são indicativos, porque nem toda família busca vaga (na creche, por exemplo).
+**Operação:** *drill-across* entre a estrela 1 (matrículas, subida até município) e a estrela 7 (população do Censo 2022): as medidas são comparadas pela dimensão conformada reduzida `localizacao` (os atributos de município de `escola` têm os mesmos valores), pela ligação entre `etapa` e `faixaEtaria` e pela dimensão `tempo`, fixada em 2022 nas duas estrelas, o único ano com população. Exemplo, São Carlos, 2022: creche 57,3%, pré-escola 90,9%, anos iniciais 105,0%, anos finais 106,0%, médio 105,7% (matrículas e população de 2022; a taxa bruta pode passar de 100%, porque a matrícula inclui alunos com atraso e de outros municípios). Valores acima de 100% não indicam sobra de vagas; só valores abaixo de 100% sugerem cobertura incompleta, e mesmo esses são indicativos, porque nem toda família busca vaga (na creche, por exemplo).
 
 **Decisão:** onde construir creches e escolas, que municípios priorizar na expansão e como acompanhar as metas de atendimento do Plano Nacional de Educação (a taxa bruta é uma aproximação: o PNE mede atendimento com a idade do aluno, que o Censo público não traz).
 
@@ -99,11 +99,11 @@ Definições usadas, do material de aula:
 
 ## Q10 — Capacidade física (drill-across)
 
-**Pergunta:** quantos alunos há por sala utilizada, por equipamento multimídia e por escola, em cada rede e município?
+**Pergunta:** quantas turmas e quantos alunos há por sala utilizada, e quantos alunos por equipamento multimídia, em cada rede e município?
 
-**Operação:** *drill-across* entre a estrela 1 (matrículas, somadas por escola e ano) e a estrela 9 (salas, equipamentos e transporte), que se comparam pelas dimensões em comum `tempo` e `escola`. A razão é calculada depois de somar numerador e denominador no nível pedido.
+**Operação:** *drill-across* entre a estrela 1 (matrículas), a estrela 3 (turmas) e a estrela 9 (salas e equipamentos), que se comparam pelas dimensões em comum `tempo` e `escola`. As razões são calculadas depois de somar numerador e denominador no nível pedido. Uma sala é usada em vários turnos, então matrículas por sala sozinha engana (São Carlos, 2024: 43,9 na rede estadual, 27,2 na municipal, 16,5 na privada); turmas por sala indica quantos turnos a sala sustenta e é a leitura principal.
 
-**Decisão:** onde faltam salas e equipamentos e onde investir em ampliação ou em transporte escolar.
+**Decisão:** onde faltam salas e equipamentos e onde investir em ampliação.
 
 ## Parâmetros
 

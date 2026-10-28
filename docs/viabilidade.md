@@ -6,40 +6,42 @@ Verificação do modelo dimensional ([`modelagem.md`](modelagem.md)) contra o co
 
 | Item | Veredito |
 |---|---|
-| Estrela 1, matrícula | cabe |
+| Estrela 1, matrícula | cabe no grão de etapa; série só de 2023 em diante |
 | Estrela 2, rendimento e distorção | cabe |
 | Estrela 3, turmas e docentes | cabe |
-| Estrela 4, desempenho escolar (IDEB) | cabe; 2015, 2019 e 2021 confirmados |
-| Estrela 5, formação docente | cabe; 2016–2024 |
+| Estrela 4, desempenho escolar (IDEB) | cabe; arquivo de 2025 traz todas as edições de 2005 a 2025 |
+| Estrela 5, formação docente | cabe; 2016–2025 |
 | Estrela 6, oferta de etapa | cabe |
 | Estrela 7, população residente | cabe; um ponto no tempo (2022) |
 | Estrela 8, desempenho por perfil (SAEB) | cabe só por UF; nível socioeconômico só em 2021 e 2023 |
 | Dimensões | cabem; Infraestrutura (bugiganga) limitada às flags contínuas |
-| Estrela 9, infraestrutura | cabe; medidas contínuas limitadas a salas, alguns equipamentos e transporte |
+| Estrela 9, infraestrutura | cabe; medidas contínuas limitadas a salas e alguns equipamentos (transporte só de 2023 em diante) |
 | Consultas Q1 a Q10 | cabem, com as ressalvas da seção 4 |
 | Dimensão degenerada | não usada: nenhuma fonte pública traz identificador de transação |
 
 ## 2. Estrelas
 
-### Estrela 1: matrícula, grão escola × série × ano
+### Estrela 1: matrícula, grão escola × etapa × ano
 
 | Verificação | Resultado |
 |---|---|
-| colunas por etapa e série (`QT_MAT_INF_CRE`, `QT_MAT_INF_PRE`, `QT_MAT_FUND_AI`, `QT_MAT_FUND_AF`, `QT_MAT_MED`, `QT_MAT_PROF`, `QT_MAT_EJA`, `QT_MAT_ESP` e por série) | existem; **78 das 80** colunas `QT_MAT_*` são contínuas de 2015 a 2024 [V] |
+| colunas por etapa (`QT_MAT_INF_CRE`, `QT_MAT_INF_PRE`, `QT_MAT_FUND_AI`, `QT_MAT_FUND_AF`, `QT_MAT_MED`, `QT_MAT_PROF`, `QT_MAT_EJA`, `QT_MAT_ESP`) | presentes nos arquivos de 2015, 2020, 2022, 2023, 2024 e 2025 [V] |
+| colunas por série (`QT_MAT_FUND_AI_1` … `QT_MAT_FUND_AF_9`, `QT_MAT_MED_PROP_1` …) | **só nos arquivos de 2023 em diante**: os de 2015, 2020 e 2022 têm 40 colunas `QT_MAT_*`, só por etapa; os de 2023 e 2024, 78. O dicionário marca as séries como coletadas desde 2007, mas os arquivos publicados não as trazem (o de 2020 local é igual ao do servidor) [V]. Por isso o grão é a etapa |
+| soma das séries | em 2024, a soma das séries é igual ao total da etapa em todas as escolas de São Carlos (anos iniciais 16.066, anos finais 12.192, médio 9.390) [V] |
 | 2025 | tabela de matrícula própria, com as mesmas famílias de colunas (237 colunas `QT_MAT_*`; só as de ensino médio integrado-curso técnico `QT_MAT_MED_CT*` do layout de 2024 não aparecem) [V] |
 | dependência da escola | `TP_DEPENDENCIA` presente em todos os anos; distribuição 2024: federal 724, estadual 33.254, municipal 128.999, privada 52.568 [V] |
 | exemplo, São Carlos 2024 | 52.453 (educação básica), 11.982 (infantil), 6.332 (creche), 5.650 (pré), 28.258 (fundamental), 16.066 (anos iniciais), 12.192 (anos finais), 9.390 (médio) [V] |
 
-### Estrela 2: rendimento e distorção, grão escola × série × ano letivo
+### Estrela 2: rendimento e distorção, grão escola × etapa × ano letivo
 
 | Verificação | Resultado |
 |---|---|
 | arquivos por escola, 2015 a 2025, rendimento e distorção | 22 planilhas lidas; chave `CO_ENTIDADE` e `CO_MUNICIPIO` de 7 dígitos [V] |
-| layout | estável de 2016 a 2025; 2015 tem nomes técnicos e rótulo de dependência diferentes (`TDI_FUN`, `TIPOLOCA`, `DEPENDAD`, `Rede`) [V] |
+| layout | rendimento: nomes técnicos antigos (`Ano`, `TIPOLOCA`, `Dependad`, `tap_*`, `tre_*`, `tab_*`) de 2015 a 2020 e novos (`NU_ANO_CENSO`, `NO_CATEGORIA`, `NO_DEPENDENCIA`, `1_CAT_*`…) de 2021 a 2025; distorção: antigos (`TDI_FUN`, `TDI_F14`, `TIPOLOCA`, `DEPENDAD`) de 2015 a 2018 e novos (`FUN_CAT_0`…) de 2019 a 2025 [V] |
 | linhas de São Carlos | 72 a 82 por ano; na distorção de 2015 há 140, das quais 68 sem nenhum valor (escolas sem fundamental ou médio) e 72 com valor [V] |
-| etapas cobertas | ensino fundamental (anos iniciais, anos finais e séries) e médio; sem creche, pré-escola ou EJA [V] |
+| etapas cobertas | ensino fundamental (total, anos iniciais, anos finais e séries) e médio (total e séries), em todos os anos; sem creche, pré-escola ou EJA [V]. A estrela usa as colunas de etapa |
 | definição | TDI e taxas de rendimento definidos no Dicionário de Indicadores (D.2 e D.5) [V] |
-| ano de referência do rendimento | o dicionário diz que o rendimento do ano letivo só é apurado no Censo do ano seguinte; falta confirmar, em um arquivo, se o ano no nome é o letivo ou o do Censo [P] |
+| ano de referência do rendimento | **o ano do arquivo é o ano letivo**: as taxas de aprovação por série do arquivo de 2021 batem com as do IDEB 2021 em 96 de 96 casos em São Carlos (o arquivo de 2022, em 53) [V]. A coleta ocorre no Censo do ano seguinte |
 
 ### Estrela 3: turmas e docentes, grão escola × etapa × ano
 
@@ -55,25 +57,26 @@ Verificação do modelo dimensional ([`modelagem.md`](modelagem.md)) contra o co
 
 | Verificação | Resultado |
 |---|---|
-| arquivos | 2015 (anos iniciais e finais), 2019 e 2021 (as três etapas) [V]. 2017 e 2023: link não localizado [P] |
-| conteúdo | taxa de aprovação por série, indicador de rendimento (P), nota de matemática, nota de português, nota média padronizada (N) e Ideb observado (N × P) [V] |
+| arquivos | o arquivo da edição de 2025 (`download.inep.gov.br/ideb/resultados/divulgacao_{etapa}_escolas_2025.zip`, publicado em julho de 2026, md5 conferido) traz, por escola, **todas as edições de 2005 a 2025** [V]; resolve as lacunas de 2017 e 2023 |
+| conteúdo | por edição: taxa de aprovação por série, indicador de rendimento (P), nota de matemática, nota de português, nota média padronizada (N) e Ideb observado (N × P); metas projetadas (`VL_PROJECAO_*`) até 2021 [V] |
 | chave | `ID_ESCOLA` coincide com `CO_ENTIDADE` do Censo: em São Carlos, 2021, 29 de 29 escolas de anos iniciais, 28 de 28 de anos finais e 22 de 22 de ensino médio casam [V] |
-| cobertura de valores | anos finais 2021, São Carlos: 24 das 28 escolas com Ideb observado; ensino médio: 8 das 22 (valores `ND` e `-` nas demais) [V] |
+| cobertura de valores | São Carlos, escolas com Ideb observado: anos iniciais 22, 25, 26, 19, 25 e 25 (2015 a 2025); anos finais 20, 17, 22, 24, 24 e 21; ensino médio 0, 9, 18, 8, 19 e 14 (valores `ND` e `-` nas demais) [V]. No arquivo de 2025, 29 de 29 escolas de anos iniciais, 28 de 28 de anos finais e 25 de 26 de médio casam com o Censo 2024 [V] |
 
 ### Estrela 5: formação docente, grão escola × etapa × grupo × ano
 
 | Verificação | Resultado |
 |---|---|
-| arquivos | `AFD_{ano}_ESCOLAS.zip` de 2016 a 2024 [V] |
-| conteúdo | percentual de docentes nos grupos 1 a 5 de adequação, por etapa (educação infantil, fundamental total, anos iniciais, anos finais, médio, EJA); `--` quando não há docentes [V] |
+| arquivos | `AFD_{ano}_ESCOLAS.zip` de 2016 a 2025; o de 2025 foi publicado em fevereiro de 2026 com o mesmo cabeçalho do de 2024 [V] |
+| conteúdo | percentual de **docências** (professor × disciplina × turma) nos grupos 1 a 5 de adequação, por etapa (educação infantil, fundamental total, anos iniciais, anos finais, médio, EJA fundamental, EJA médio); `--` quando não há docentes. Os cinco grupos somam 100% em cada escola e etapa [V] |
 | chave | `CO_ENTIDADE` e `CO_MUNICIPIO`; São Carlos tem 165 linhas de escola em 2024 [V] |
-| definição dos grupos | a descrição de cada grupo deve ser conferida na nota técnica do INEP [P] |
+| definição dos grupos | Nota Técnica INEP nº 020/2014: 1 = licenciatura na disciplina (ou bacharelado com complementação pedagógica); 2 = bacharelado na disciplina sem complementação; 3 = licenciatura em outra área; 4 = outra formação superior; 5 = sem superior completo [V] |
 
 ### Estrela 9: infraestrutura, grão escola × ano
 
 | Verificação | Resultado |
 |---|---|
-| medidas numéricas contínuas em 2015–2024 | `QT_SALAS_UTILIZADAS`, `QT_EQUIP_DVD`, `QT_EQUIP_SOM`, `QT_EQUIP_TV`, `QT_EQUIP_MULTIMIDIA`, `QT_TRANSP_PUBLICO` [V] |
+| medidas numéricas contínuas em 2015–2025 | `QT_SALAS_UTILIZADAS`, `QT_EQUIP_DVD`, `QT_EQUIP_SOM`, `QT_EQUIP_TV`, `QT_EQUIP_MULTIMIDIA` [V]. `QT_TRANSP_PUBLICO` só existe nos arquivos de 2023 em diante [V] e fica fora da estrela |
+| valores extremos | desde 2019 os equipamentos acima do limite vêm com o código 88888 (dicionário); há casos em São Carlos em 2024 [V]; viram nulo |
 | medidas sem continuidade | `QT_COMPUTADOR` e `QT_FUNCIONARIOS` existem só de 2007 a 2018; `QT_DESKTOP_ALUNO`, `QT_COMP_PORTATIL_ALUNO`, `QT_TABLET_ALUNO` e `QT_PROF_*` só de 2019 em diante [V] |
 | indicadores booleanos | ficam na dimensão `infraestrutura` (bugiganga): 89 de 254 flags existem em todos os anos [V] |
 | exemplo | a escola recebe a chave da combinação de flags do ano; as medidas somam entre escolas |
@@ -123,32 +126,28 @@ Flags `IN_INF_CRE`, `IN_INF_PRE`, `IN_FUND_AI`, `IN_FUND_AF`, `IN_MED`, `IN_EJA`
 
 | Consulta | Veredito | Observação |
 |---|---|---|
-| Q1 | cabe | estrela 1 |
+| Q1 | cabe | estrela 1; *drill-down* até a série só de 2023 em diante |
 | Q2 | cabe | estrela 2; creche e pré-escola não têm taxa |
 | Q3 | cabe | estrela 3 |
 | Q4 | cabe | estrela 1 |
-| Q5 | cabe | estrelas 2, 4, 5 e 1 em escola × etapa × ano; IDEB só para anos iniciais, finais e médio; 2019 e 2021 são as edições confirmadas |
-| Q6 | cabe | estrelas 1 e 7; tempo fixado em 2022 nas duas; taxa bruta |
+| Q5 | cabe | estrelas 2, 4, 5 e 1 em escola × etapa × ano; IDEB só para anos iniciais, finais e médio, em todas as edições de 2015 a 2025; em São Carlos, 24 escolas de anos finais têm as quatro medidas em 2023 [V] |
+| Q6 | cabe | estrelas 1 e 7; tempo fixado em 2022 nas duas; taxa bruta; calculada para São Carlos [V] |
 | Q7 | cabe | estrelas 6 e 7 (ou ausência de linha na estrela 1); exige o mapeamento etapa ↔ faixa etária; no nível de município tende a devolver poucos casos |
 | Q8 | cabe | estrelas 2 e 4 com a dimensão Infraestrutura; comparação descritiva |
 | Q9 | cabe só por UF | estrela 8; nível socioeconômico só em 2021 e 2023; média ponderada pela soma dos pesos da disciplina |
-| Q10 | cabe | estrelas 1 e 9; razão calculada depois de somar numerador e denominador |
+| Q10 | cabe | estrelas 1, 3 e 9; matrículas por sala misturam turnos (a rede estadual de São Carlos dá 43,9 em 2024), por isso a consulta mostra também turmas por sala [V] |
 
 ## 5. O que falta confirmar
 
 | Item | Como confirmar |
 |---|---|
-| ano de referência dos arquivos de rendimento | abrir um arquivo e comparar uma escola com o rendimento do ano letivo publicado em outra fonte |
-| IDEB de 2017 e 2023 | localizar os links dos arquivos de resultados por escola |
-| definição dos grupos 1 a 5 do AFD | nota técnica do INEP |
-| layouts do Censo para 2016–2019 e 2021–2023 | dicionários de cada ano |
+| layouts do Censo para 2016–2019 e 2021 | abrir os arquivos (2015, 2020, 2022 a 2025 conferidos) |
 | mapeamento de etapas e de faixas etárias | montar a tabela de-para e testar |
-| código sentinela 88888, 99999, 77777 e zeros como ausência | conferir no dicionário e nos dados |
+| códigos 99999 e 77777 e zeros como ausência | 88888 confirmado nos equipamentos; conferir os demais no dicionário |
 | indicadores de INSE por escola e taxas de transição | localizar os links; não fazem parte do modelo atual |
-| soma das séries igual ao total da etapa (`QT_MAT_FUND_AF` = soma de `QT_MAT_FUND_AF_6` a `_9`) | conferir em um ano; define se o grão de série não perde matrículas |
-| taxa de escolarização bruta com matrícula de 2022 | recalcular a Q6 com o mesmo ano da população |
-| `TP_SITUACAO_FUNCIONAMENTO` em 2015–2025 | conferir no dicionário; base da alternativa ao fato sem fatos |
 | peso amostral para o *roll-up* do SAEB | conferir no leia-me qual peso usar por disciplina (`PESO_ALUNO_LP`, `PESO_ALUNO_MT`) |
+
+Confirmados em 27/10/2026: ano do rendimento (letivo), IDEB de 2017 e 2023 (arquivo de 2025), grupos do AFD (nota técnica), soma das séries, Q6 com matrícula de 2022 e `TP_SITUACAO_FUNCIONAMENTO` (presente de 2015 a 2025).
 
 ## 6. Limites que ficam fora do modelo
 

@@ -49,14 +49,14 @@ Tabelas nacionais (todas as UFs e municípios), padronizadas e no grão da fonte
 | Tabela | Fonte | Grão | Observações |
 |---|---|---|---|
 | `censo_escola` | Censo | escola × ano | cadastro, localização, endereço |
-| `censo_matricula_etapa` | Censo | escola × série × ano (etapas sem série como membro único) | despivota `QT_MAT_*`; sentinelas viram nulo |
+| `censo_matricula_etapa` | Censo | escola × etapa × ano (série guardada de 2023 em diante) | despivota `QT_MAT_*`; sentinelas viram nulo |
 | `censo_turma_docente_etapa` | Censo | escola × etapa × ano | despivota `QT_TUR_*` e `QT_DOC_*` |
-| `indicador_distorcao` | Indicadores | escola × série × ano letivo | despivota séries; `--` vira nulo |
-| `indicador_rendimento` | Indicadores | escola × série × tipo de taxa × ano letivo | aprovação, reprovação, abandono |
+| `indicador_distorcao` | Indicadores | escola × etapa × ano | despivota etapas (e séries); `--` vira nulo |
+| `indicador_rendimento` | Indicadores | escola × etapa × tipo de taxa × ano letivo | aprovação, reprovação, abandono |
 | `censo_oferta_etapa` | Censo | escola × etapa × ano | flags de etapa (“possui uma ou mais matrículas”) |
 | `censo_infraestrutura` | Censo | escola × ano | flags contínuas em 2015–2024 (dimensão bugiganga) e medidas contínuas (estrela 9) |
 | `indicador_formacao_docente` | Indicadores (AFD) | escola × etapa × grupo × ano | despivota os grupos 1 a 5 |
-| `ideb_escola` | IDEB | escola × etapa × edição | `ND` e `-` viram nulo |
+| `ideb_escola` | IDEB | escola × etapa × edição | arquivo de 2025 despivotado por edição (2005–2025); `ND` e `-` viram nulo |
 | `saeb_proficiencia_uf` | SAEB | UF × série × perfil × rede × edição | agregado dos microdados com o peso amostral; nenhum aluno é guardado |
 | `ibge_populacao_idade` | IBGE | município × idade × ano | Censo 2022, idades de 0 a 17 anos |
 | `ibge_localidade` | IBGE | município | hierarquia territorial completa |
@@ -153,5 +153,5 @@ Todas as etapas são idempotentes: rodar de novo produz o mesmo resultado.
 | Links do INEP sem padrão | lista explícita em `config/sources.yaml` |
 | Códigos sentinela e ausências codificadas como zero | tratamento na Silver com teste |
 | Escopo crescer | entregar o núcleo (estrelas 1 a 3 e Q1 a Q5) antes das estrelas 4 a 9 |
-| IDEB de 2017 e 2023 sem link localizado | começar com 2015, 2019 e 2021 e acrescentar as edições quando o link for localizado |
+| IDEB republicado a cada edição | usar o arquivo mais recente (hoje, 2025), que traz todas as edições |
 | SAEB com máscaras e variáveis que mudam de nome entre edições | restringir ao nível UF e mapear as variáveis por edição em `config/layouts/saeb.yaml` |

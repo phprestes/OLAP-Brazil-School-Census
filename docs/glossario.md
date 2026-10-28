@@ -11,7 +11,7 @@ Termos que aparecem na documentação.
 | **Indicadores Educacionais** | Indicadores calculados pelo INEP a partir do Censo, publicados por escola, município, UF e Brasil. |
 | **TDI** | Taxa de Distorção Idade-Série: percentual de alunos de uma série com idade superior à recomendada. O INEP considera 7 anos a idade adequada de ingresso no ensino fundamental; o aluno está em distorção quando completa dois anos ou mais acima da idade adequada da série. Fórmula: matrículas na série com idade acima da recomendada ÷ matrículas totais na série × 100. |
 | **Taxas de rendimento** | Aprovação, reprovação e abandono, como percentual da matrícula total (saldo final da matrícula inicial). O rendimento só é apurado no Censo do ano seguinte. |
-| **AFD** | Indicador de Adequação da Formação Docente: percentual de docentes de cada escola em cinco grupos de adequação da formação à disciplina que lecionam, por etapa. |
+| **AFD** | Indicador de Adequação da Formação Docente (Nota Técnica INEP nº 020/2014): percentual das docências (cada professor em cada disciplina e turma) de cada escola e etapa em cinco grupos de adequação da formação à disciplina; o grupo 1 é a formação adequada. |
 | **ICG** | Indicador de Complexidade de Gestão da Escola: nível de 1 a 6 por escola. |
 | **Taxa de escolarização bruta** | Matrícula total em uma etapa dividida pela população na faixa etária adequada à etapa (item C.3 do Dicionário de Indicadores do INEP); pode passar de 100%. |
 | **SAEB** | Sistema de Avaliação da Educação Básica: provas de língua portuguesa e matemática (e, em algumas séries, ciências) e questionários de contexto, bienal, aplicado a estudantes de escolas públicas e privadas; a participação e a amostragem variam por edição, e os microdados trazem pesos amostrais. |

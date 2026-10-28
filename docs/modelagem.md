@@ -10,8 +10,8 @@ O modelo tem **9 estrelas** em uma constelação, **10 tabelas de dimensão** e 
 
 | # | Tabela de fatos | Assunto | Pergunta de gestão que sustenta | Grão (uma linha) | Fonte |
 |---|---|---|---|---|---|
-| 1 | `matricula` | Matrícula | Quanta oferta existe, em que etapa e rede? | escola × série × ano-censo | Censo |
-| 2 | `rendimentoDistorcao` | Rendimento e distorção | Onde a trajetória escolar falha? | escola × série × ano letivo | Indicadores |
+| 1 | `matricula` | Matrícula | Quanta oferta existe, em que etapa e rede? | escola × etapa × ano-censo | Censo |
+| 2 | `rendimentoDistorcao` | Rendimento e distorção | Onde a trajetória escolar falha? | escola × etapa × ano letivo | Indicadores |
 | 3 | `turmasDocentes` | Turmas e docentes | Qual a capacidade instalada? | escola × etapa × ano-censo | Censo |
 | 4 | `desempenhoEscolar` | Desempenho escolar | Onde se aprende menos? | escola × etapa (anos iniciais, anos finais, médio) × edição bienal | IDEB por escola |
 | 5 | `formacaoDocente` | Formação docente | Os professores têm a formação da disciplina que ensinam? | escola × etapa × grupo de adequação × ano | Indicadores (AFD) |
@@ -22,7 +22,9 @@ O modelo tem **9 estrelas** em uma constelação, **10 tabelas de dimensão** e 
 
 O grão é o mais detalhado que cada fonte publica (o material das aulas observa que um DW quase sempre requer o nível mais detalhado). A ideia inicial do projeto era o grão de **matrícula individual**; isso deixou de ser possível porque o INEP deixou de publicar dados individuais para atender à LAI e à LGPD, e o menor grão público do Censo passou a ser a escola. As estrelas 1 a 6 e 9 têm grão de escola; a 7, de município; a 8, de UF.
 
-**Série e etapa no grão.** As estrelas 1 e 2 têm grão de **série**, porque as fontes publicam a série e a Q1 desce até ela; cada linha aponta para uma série, nunca para o total da etapa, para não contar duas vezes. Creche, pré-escola, EJA, educação profissional e especial não têm série: a dimensão `etapa` tem para elas um único membro, com `serie` igual ao nome da etapa. As estrelas 3, 4, 5 e 6 só existem por etapa na fonte; apontam para o membro “todas as séries” de cada etapa (`serie = (etapa)`). Uma mesma tabela de fatos nunca mistura os dois níveis. Os totais por etapa do INEP (por exemplo `QT_MAT_FUND_AF` e a taxa dos anos finais) servem para conferir a soma ou a média das séries.
+**Etapa, e não série, no grão.** Os arquivos publicados do Censo só trazem matrícula por série a partir de 2023; de 2015 a 2022 há só o total por etapa (ver [`viabilidade.md`](viabilidade.md)). Por isso as estrelas do Censo e dos Indicadores têm grão de **etapa** em todos os anos, e apontam para o membro “todas as séries” de cada etapa na dimensão `etapa` (`serie = (etapa)`). Os Indicadores publicam a taxa por etapa (anos iniciais, anos finais, médio) em todos os anos, o que mantém a estrela 2 no mesmo grão. Só a estrela 8 (SAEB) aponta para séries (5º e 9º ano, 3ª série do médio). Uma mesma tabela de fatos nunca mistura os dois níveis. A matrícula por série de 2023 em diante fica guardada na Silver para análises pontuais.
+
+**Granularidade do tempo.** O nível mais detalhado é o **ano**. O Censo é um retrato em uma data de referência por ano (última quarta-feira de maio), o rendimento é do ano letivo, o IDEB e o SAEB são bienais e a população é de um único ano (2022); nenhuma fonte pública traz data por matrícula, turma ou docente.
 
 ## 2. Tabelas de dimensão
 
@@ -34,7 +36,7 @@ As tabelas de dimensão são **desnormalizadas** (esquema estrela, não floco de
 | `escola` | *where*; muda lentamente (técnica 2) | chaveEscola, coEntidade, nomeEscola, zona (urbana/rural), localidadeDiferenciada, endereco, bairro, distrito, dependencia, esfera, municipio, codMunicipio, microrregiao, mesorregiao, regiaoImediata, regiaoIntermediaria, uf, regiao, pais | escola ≺ município ≺ microrregião ≺ mesorregião ≺ UF ≺ região ≺ país; município ≺ região imediata ≺ região intermediária ≺ UF; dependência ≺ esfera | Censo, IBGE |
 | `etapa` | *what* | chaveEtapa, serie, etapaDetalhada, nivel, faixaEtariaReferencia | série ≺ etapa detalhada ≺ nível ≺ Educação Básica | Censo, Indicadores, IDEB, SAEB |
 | `infraestrutura` | bugiganga e minidimensão | chaveInfraestrutura, temBiblioteca, temLabCiencias, temLabInformatica, temQuadra, temInternet, temBandaLarga, temAlimentacao, temAguaRedePublica, temEnergiaRedePublica, temEsgotoRedePublica | — | Censo |
-| `grupoAdequacao` | *what* | chaveGrupoAdequacao, grupo (1 a 5), descricao | — | Indicadores (AFD) |
+| `grupoAdequacao` | *what* | chaveGrupoAdequacao, grupo (1 a 5), descricao | — | Indicadores (AFD), Nota Técnica 020/2014 |
 | `faixaEtaria` | *who* | chaveFaixaEtaria, idade, faixaEscolar (0–3, 4–5, 6–10, 11–14, 15–17), etapaReferencia | idade ≺ faixa escolar | IBGE |
 | `localizacao` | *where*; conformada reduzida de `escola` | chaveLocalizacao, codMunicipio, municipio, microrregiao, mesorregiao, regiaoImediata, regiaoIntermediaria, uf, regiao, pais | município ≺ microrregião ≺ mesorregião ≺ UF ≺ região ≺ país; município ≺ região imediata ≺ região intermediária ≺ UF | IBGE |
 | `unidadeFederacao` | *where*; conformada reduzida de `escola` | chaveUF, uf, regiao, pais | UF ≺ região ≺ país | IBGE |
@@ -50,7 +52,7 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 | Atributo | Significado | Papel | Povoamento |
 |---|---|---|---|
 | chaveTempo | chave artificial | chave | gerada |
-| ano | ano civil de referência do fato (ano-censo, ano letivo, edição ou Censo Demográfico, conforme o papel) | hierárquico | anos de 2015 a 2025 e 2022 (IBGE) |
+| ano | ano civil de referência do fato (ano-censo, ano letivo, edição ou Censo Demográfico, conforme o papel); é o nível mais detalhado de tempo que as fontes permitem | hierárquico | anos de 2015 a 2025 e 2022 (IBGE) |
 | fase | período em relação à pandemia: pré-pandemia (até 2019), 2020–2021, pós-pandemia (2022 em diante) | hierárquico | regra sobre `ano` |
 | anoAvaliacao | indica se houve aplicação do SAEB e divulgação do IDEB no ano (anos ímpares) | descritivo | regra sobre `ano` |
 
@@ -63,7 +65,7 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 | nomeEscola | nome da escola | descritivo | Censo `NO_ENTIDADE` |
 | zona | zona da escola: urbana ou rural | descritivo | Censo `TP_LOCALIZACAO`; Indicadores `Localização` em texto |
 | localidadeDiferenciada | escola em área de assentamento, terra indígena, comunidade quilombola ou outra área de povos tradicionais | descritivo | Censo `TP_LOCALIZACAO_DIFERENCIADA` |
-| endereco, bairro, distrito | endereço da escola | descritivo | Censo `DS_ENDERECO`, `NO_BAIRRO`, `NO_DISTRITO` |
+| endereco, bairro, distrito | endereço da escola | descritivo | Censo `DS_ENDERECO` e `NO_BAIRRO` (até 2024; ausentes em 2025), `NO_DISTRITO` (só de 2024 em diante) |
 | dependencia | rede administrativa: federal, estadual, municipal ou privada | hierárquico | Censo `TP_DEPENDENCIA` (1–4); texto nos Indicadores e no IDEB |
 | esfera | pública (federal, estadual, municipal) ou privada | hierárquico | regra sobre `dependencia` |
 | municipio, codMunicipio | nome e código IBGE de 7 dígitos do município da escola | hierárquico | Censo `CO_MUNICIPIO`; nome da API do IBGE |
@@ -76,7 +78,7 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 | Atributo | Significado | Papel | Povoamento |
 |---|---|---|---|
 | chaveEtapa | chave artificial | chave | gerada |
-| serie | ano ou série (1º ao 9º ano, 1ª a 4ª série do médio); para etapas sem série, o nome da etapa; para o membro de nível etapa, `(etapa)` | hierárquico | de-para entre colunas `QT_MAT_*` do Censo, séries dos Indicadores, etapas do IDEB e séries do SAEB |
+| serie | ano ou série (5º e 9º ano, 3ª série do médio, usados pelo SAEB); `(etapa)` no membro de nível etapa, usado pelas estrelas do Censo e dos Indicadores | hierárquico | de-para entre colunas de etapa do Censo e dos Indicadores, etapas do IDEB e do AFD e séries do SAEB |
 | etapaDetalhada | creche, pré-escola, anos iniciais, anos finais, ensino médio, EJA, profissional, especial | hierárquico | de-para |
 | nivel | educação infantil, ensino fundamental, ensino médio, EJA, profissional, especial | hierárquico | de-para |
 | faixaEtariaReferencia | faixa de idade adequada à etapa (0–3, 4–5, 6–10, 11–14, 15–17); liga a etapa a `faixaEtaria` | descritivo | de-para versionado |
@@ -93,8 +95,8 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 | Atributo | Significado | Papel | Povoamento |
 |---|---|---|---|
 | chaveGrupoAdequacao | chave artificial | chave | gerada |
-| grupo | grupo de 1 a 5 do indicador AFD (1 = formação superior na área da disciplina que leciona) | descritivo | Indicadores (AFD) |
-| descricao | descrição do grupo | descritivo | nota técnica do AFD [P] |
+| grupo | grupo de 1 a 5 do indicador AFD | descritivo | Indicadores (AFD) |
+| descricao | 1: licenciatura na disciplina ou bacharelado com complementação pedagógica; 2: bacharelado na disciplina sem complementação; 3: licenciatura em outra área; 4: outra formação superior; 5: sem superior completo | descritivo | Nota Técnica INEP nº 020/2014 |
 
 **faixaEtaria**
 
@@ -131,8 +133,8 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 
 | Tabela de fatos | tempo | escola | etapa | infraestrutura | grupoAdequacao | faixaEtaria | localizacao | unidadeFederacao | rede | perfilAluno |
 |---|---|---|---|---|---|---|---|---|---|---|
-| matricula | ✓ | ✓ | ✓ (série) | | | | | | | |
-| rendimentoDistorcao | ✓ ×2 (letivo, coleta) | ✓ | ✓ (série) | ✓ | | | | | | |
+| matricula | ✓ | ✓ | ✓ (etapa) | | | | | | | |
+| rendimentoDistorcao | ✓ ×2 (letivo, coleta) | ✓ | ✓ (etapa) | ✓ | | | | | | |
 | turmasDocentes | ✓ | ✓ | ✓ (etapa) | | | | | | | |
 | desempenhoEscolar | ✓ | ✓ | ✓ (etapa) | ✓ | | | | | | |
 | formacaoDocente | ✓ | ✓ | ✓ (etapa) | | ✓ | | | | | |
@@ -149,13 +151,13 @@ Usa as classes do material de aula: **aditiva** (soma em todas as dimensões, fu
 
 | Tabela de fatos | Medida | Classe | Agregação |
 |---|---|---|---|
-| matricula | `qtMatriculas` | semiaditiva | SOMA entre escolas, séries, etapas e níveis geográficos; **não** no tempo (cada ano é um retrato do estoque de matrículas na data de referência; somar anos conta o mesmo aluno várias vezes) |
-| rendimentoDistorcao | `taxaAprovacao`, `taxaReprovacao`, `taxaAbandono`, `taxaDistorcao` | não aditiva (derivada) | média ponderada por `qtMatriculas` da mesma escola, série e ano (função complexa) |
+| matricula | `qtMatriculas` | semiaditiva | SOMA entre escolas, etapas e níveis geográficos; **não** no tempo (cada ano é um retrato do estoque de matrículas na data de referência; somar anos conta o mesmo aluno várias vezes) |
+| rendimentoDistorcao | `taxaAprovacao`, `taxaReprovacao`, `taxaAbandono`, `taxaDistorcao` | não aditiva (derivada) | média ponderada por `qtMatriculas` da mesma escola, etapa e ano letivo (função complexa) |
 | turmasDocentes | `qtTurmas` | semiaditiva | SOMA entre escolas, etapas e níveis geográficos; não no tempo |
 | | `qtDocentes` | semiaditiva | SOMA entre escolas e níveis geográficos dentro de uma etapa, com a ressalva de que o resultado conta **vínculos docente-escola** (um professor de duas escolas conta duas vezes); **não** entre etapas (um docente atua em mais de uma) nem no tempo |
 | desempenhoEscolar | `notaMatematica`, `notaPortugues`, `notaPadronizada`, `indicadorRendimento`, `ideb` | não aditiva (derivada) | média ponderada por `qtMatriculas`; é uma aproximação (ver abaixo) |
-| formacaoDocente | `pcDocentes` | não aditiva (derivada) | média ponderada por `qtDocentes`; em cada escola, etapa e ano, os cinco grupos somam 100% |
-| infraestruturaEscola | `qtSalasUtilizadas`, `qtEquipDvd`, `qtEquipSom`, `qtEquipTv`, `qtEquipMultimidia`, `qtTransportePublico` | semiaditiva | SOMA entre escolas e níveis geográficos; não no tempo (retrato anual) |
+| formacaoDocente | `pcDocencias` | não aditiva (derivada) | percentual das docências (professor × disciplina × turma) no grupo; os cinco grupos somam 100% em cada escola, etapa e ano. O número de docências não é publicado: a média ponderada usa `qtTurmas` da mesma escola, etapa e ano (estrela 3) como aproximação, porque turmas de uma etapa têm número parecido de disciplinas |
+| infraestruturaEscola | `qtSalasUtilizadas`, `qtEquipDvd`, `qtEquipSom`, `qtEquipTv`, `qtEquipMultimidia` | semiaditiva | SOMA entre escolas e níveis geográficos; não no tempo (retrato anual). O código 88888 (valor extremo, desde 2019) vira nulo. `QT_TRANSP_PUBLICO` fica de fora: só existe nos arquivos de 2023 em diante |
 | ofertaEtapa | `qtOferta` (campo artificial, igual a 1) | semiaditiva | SOMA entre escolas e níveis geográficos, dentro de uma etapa e de um ano = número de escolas que ofertam a etapa; **não** entre etapas (a mesma escola conta uma vez por etapa) nem no tempo; fato sem fatos |
 | populacao | `qtPessoas` | aditiva | SOMA entre idades e municípios (a dimensão `tempo` tem um único valor) |
 | desempenhoSaeb | `proficienciaLp`, `proficienciaMt` | não aditiva (derivada) | média ponderada por `somaPesosLp` e `somaPesosMt`, respectivamente |
@@ -166,7 +168,7 @@ Usa as classes do material de aula: **aditiva** (soma em todas as dimensões, fu
 
 **IDEB agregado é aproximação.** O INEP calcula o IDEB de município, UF e Brasil a partir das notas do SAEB da rede inteira, e não pela média dos IDEBs das escolas; além disso, a média de N × P não é igual ao produto das médias de N e de P. A média ponderada da estrela 4 serve para comparar grupos de escolas; o valor oficial de cada território é o publicado pelo INEP, usado para conferência.
 
-**Razões calculadas nas consultas.** *Alunos por turma* = soma das matrículas ÷ soma das turmas; *alunos por docente* = soma das matrículas ÷ soma dos docentes (vínculos); *taxa de escolarização bruta* = soma das matrículas da etapa ÷ soma da população na faixa etária de referência (C.3 do Dicionário de Indicadores do INEP, que pode passar de 100%). Razões não são aditivas: calculam-se no nível pedido, depois de somar numerador e denominador. O arquivo de média de alunos por turma por escola, publicado pelo INEP, serve de teste para o cálculo a partir do Censo.
+**Razões calculadas nas consultas.** *Alunos por turma* = soma das matrículas ÷ soma das turmas; *alunos por docente* = soma das matrículas ÷ soma dos docentes (vínculos); *turmas por sala* = soma das turmas ÷ soma das salas utilizadas (mostra quantos turnos a sala sustenta); *taxa de escolarização bruta* = soma das matrículas da etapa ÷ soma da população na faixa etária de referência (C.3 do Dicionário de Indicadores do INEP, que pode passar de 100%). Razões não são aditivas: calculam-se no nível pedido, depois de somar numerador e denominador. O arquivo de média de alunos por turma por escola, publicado pelo INEP, serve de teste para o cálculo a partir do Censo.
 
 **Tabelas de fatos finas e longas, sem dados esparsos.** Linhas sem nenhuma medida (por exemplo, escola sem fundamental na estrela 2, valores `--` ou `ND`) ficam na camada Silver com marca de qualidade e não entram na Gold.
 

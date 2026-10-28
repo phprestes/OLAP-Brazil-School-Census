@@ -53,7 +53,7 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 - uma nota de 01/11/2022 informa que as contagens de docentes de 2007 a 2021 tinham um deslocamento de linhas, corrigido em versões republicadas [V].
 
 **O que as tabelas trazem:**
-- **Matrícula:** total (`QT_MAT_BAS`); por etapa e série (`QT_MAT_INF_CRE`, `QT_MAT_FUND_AF_6` a `_9`, `QT_MAT_MED_*`, `QT_MAT_PROF_*`, `QT_MAT_EJA_*`, `QT_MAT_ESP_*`); tempo integral por etapa (`*_INT`); turno por etapa (`*_D`, `*_DM`, `*_DV`, `*_N`) e EAD. Em 2025, a tabela de matrícula descrita no leia-me tem também nacionalidade, deficiência, TEA e altas habilidades [V].
+- **Matrícula:** total (`QT_MAT_BAS`); por etapa (`QT_MAT_INF_CRE`, `QT_MAT_FUND_AI`, `QT_MAT_FUND_AF`, `QT_MAT_MED`, `QT_MAT_PROF`, `QT_MAT_EJA`, `QT_MAT_ESP`) em todos os anos; **por série** (`QT_MAT_FUND_AF_6` a `_9`, `QT_MAT_MED_PROP_1`…) só nos arquivos de 2023 em diante, apesar de o dicionário indicar coleta desde 2007 [V]; tempo integral por etapa (`*_INT`); turno por etapa (`*_D`, `*_DM`, `*_DV`, `*_N`) e EAD. Em 2025, a tabela de matrícula descrita no leia-me tem também nacionalidade, deficiência, TEA e altas habilidades [V].
 - **Escola (2025):** 213 colunas `IN_*` (infraestrutura), 32 `QT_*` e 16 `TP_*`; endereço, bairro, CEP e distrito existem em todos os anos [V].
 - **Cor/raça, sexo e faixa etária:** existem **apenas sobre o total da educação básica** da escola (`QT_MAT_BAS_FEM/_MASC`; `QT_MAT_BAS_ND/_BRANCA/_PRETA/_PARDA/_AMARELA/_INDIGENA`; `QT_MAT_BAS_0_3` … `_18_MAIS`), sem cruzamento com etapa ou dependência. Isso vale para 2007–2024 e para a tabela de 2025 [V]. As consequências estão no relatório e em [`viabilidade.md`](viabilidade.md).
 
@@ -81,15 +81,15 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 
 | Série | Variações entre anos |
 |---|---|
-| Distorção | 2015 usa `Código da UF` e `Rede` (em vez de `Dependência Administrativa`) e nomes técnicos próprios (`TDI_FUN`, `TIPOLOCA`, `DEPENDAD`); 27 colunas de 2015 a 2021 e 26 de 2022 a 2025; o rótulo do nível muda de “Ensino Fundamental de 8 e 9 anos” para “Ensino Fundamental” em 2021 |
-| Rendimento | 63 colunas em 2015–2018 e 2023–2025, 64 em 2019–2020, 84 em 2021–2022; o conjunto de rótulos com conteúdo coincide entre 2019, 2021 e 2025; a diferença de contagem vem de colunas vazias de células mescladas |
+| Distorção | nomes técnicos antigos (`TDI_FUN`, `TDI_F14`, `TIPOLOCA`, `DEPENDAD`) de 2015 a 2018 e novos (`FUN_CAT_0`, `NO_DEPENDENCIA`) de 2019 a 2025; 2015 usa ainda `Código da UF` e `Rede`; 27 colunas de 2015 a 2021 e 26 de 2022 a 2025; o rótulo do nível muda de “Ensino Fundamental de 8 e 9 anos” para “Ensino Fundamental” em 2021 |
+| Rendimento | nomes técnicos antigos (`Ano`, `TIPOLOCA`, `Dependad`, `tap_*`, `tre_*`, `tab_*`) de 2015 a 2020 e novos (`NU_ANO_CENSO`, `1_CAT_*`, `2_CAT_*`, `3_CAT_*`) de 2021 a 2025; 63 colunas em 2015–2018 e 2023–2025, 64 em 2019–2020, 84 em 2021–2022; o conjunto de rótulos com conteúdo coincide entre 2019, 2021 e 2025; a diferença de contagem vem de colunas vazias de células mescladas |
 | Linhas de escolas | São Carlos tem 72 a 82 por ano. Na distorção de 2015 há 140, das quais 68 sem nenhum valor (escolas sem fundamental ou médio) e 72 com valor, em linha com os demais anos |
 
-**Ano de referência do rendimento:** o dicionário diz que o rendimento do ano letivo só é apurado no Censo do ano seguinte; falta confirmar em um arquivo se o ano do nome é o letivo ou o do Censo [P].
+**Ano de referência do rendimento:** o ano do arquivo é o **ano letivo** avaliado, coletado no Censo do ano seguinte: as taxas de aprovação por série do arquivo de 2021 coincidem com as do IDEB 2021 em 96 de 96 casos em São Carlos, e as do arquivo de 2022 em só 53 [V].
 
 **Links, sem padrão único entre anos [V]** (por isso ficam em `config/sources.yaml`): rendimento 2019–2025 `AAAA/tx_rend_escolas_AAAA.zip`; 2018 `TX_REND_ESCOLAS_2018.zip`; 2016–2017 `TAXA_REND_AAAA_ESCOLAS.zip`; 2015 `taxa_rendimento/tx_rendimento_escolas_2015.zip`; distorção 2016–2025 `TDI_AAAA_ESCOLAS.zip`; 2015 `distorcao_idade_serie/tdi_escolas_2015.zip`.
 
-**Formação docente (AFD), 2016–2024 [V]:** uma planilha por ano, por escola, com o percentual de docentes em cada um dos **grupos 1 a 5** de adequação da formação à disciplina que leciona, por etapa (educação infantil, fundamental total, anos iniciais, anos finais, médio e EJA); `--` quando não há docentes. São Carlos tem 165 linhas de escola em 2024. A definição de cada grupo deve ser conferida na nota técnica do INEP [P].
+**Formação docente (AFD), 2016–2025 [V]:** uma planilha por ano, por escola, com o percentual de **docências** (cada professor em cada disciplina e turma) em cada um dos **grupos 1 a 5** de adequação da formação à disciplina, por etapa (educação infantil, fundamental total, anos iniciais, anos finais, médio, EJA fundamental e EJA médio); `--` quando não há docentes. São Carlos tem 165 linhas de escola em 2024 e em 2025. Grupos (Nota Técnica INEP nº 020/2014) [V]: 1, licenciatura na disciplina ou bacharelado com complementação pedagógica; 2, bacharelado na disciplina sem complementação; 3, licenciatura em outra área; 4, outra formação superior; 5, sem superior completo. O grupo 1 é a métrica sugerida para a meta de formação do PNE.
 
 **Complexidade de gestão (ICG), 2016–2024 [V], avaliado e não usado:** uma coluna com o nível de 1 a 6 por escola (2024: nível 1: 46.245 escolas; nível 2: 55.665; nível 3: 35.352; nível 4: 23.917; nível 5: 14.330; nível 6: 3.777).
 
@@ -102,11 +102,11 @@ Legenda de verificação: **[V]** conferido na fonte oficial ou no arquivo; **[T
 | Item | Detalhe |
 |---|---|
 | O que é | resultados do Ideb publicados por escola e etapa, com o código real da escola e do município; é o caminho para usar o desempenho do SAEB no nível da escola, já que os microdados do SAEB têm escola e município mascarados [V] |
-| URL | `https://download.inep.gov.br/educacao_basica/portal_ideb/planilhas_para_download/{ano}/divulgacao_{anos_iniciais\|anos_finais\|ensino_medio}_escolas_{ano}.zip` [V] |
-| Edições confirmadas | 2015 (anos iniciais e finais), 2019 e 2021 (as três etapas); 2017 e 2023: link ainda não localizado [P] |
-| Colunas (2021, anos finais) | `SG_UF`, `CO_MUNICIPIO`, `ID_ESCOLA`, `REDE`, taxa de aprovação por série e indicador de rendimento (P), nota de matemática, nota de português e nota média padronizada (N), `VL_OBSERVADO` (Ideb = N × P) [V] |
+| URL | `https://download.inep.gov.br/ideb/resultados/divulgacao_{anos_iniciais\|anos_finais\|ensino_medio}_escolas_2025.zip` (edição de 2025, publicada em julho de 2026; xlsx, ods e md5) [V]. As edições anteriores ficam em `educacao_basica/portal_ideb/planilhas_para_download/{ano}/` |
+| Edições | o arquivo de 2025 traz, por escola, **todas as edições de 2005 a 2025** (bienais), inclusive 2017 e 2023 [V] |
+| Colunas | `SG_UF`, `CO_MUNICIPIO`, `ID_ESCOLA`, `REDE` e, para cada edição, taxa de aprovação por série, indicador de rendimento (P), nota de matemática, nota de português, nota média padronizada (N) e `VL_OBSERVADO_{ano}` (Ideb = N × P); metas `VL_PROJECAO_{ano}` de 2007 a 2021 [V] |
 | Valores especiais | `ND` (não disponível) e `-` [V] |
-| Tamanho (2021, anos finais) | 46.257 linhas; 28 escolas de São Carlos [V] |
+| Tamanho (2025) | anos finais 48.021 linhas, anos iniciais 66.154, médio 22.185; em São Carlos, 28, 29 e 26 escolas [V] |
 
 O Ideb combina o desempenho no SAEB com o fluxo escolar do Censo (o indicador de rendimento P é o mesmo conceito da aprovação da estrela 2).
 
@@ -173,8 +173,8 @@ Totais por ano e município são comparados com o INEP e com o QEdu.
 
 | Estrela | Grão | Fonte |
 |---|---|---|
-| 1 Matrícula | escola × série × ano | Censo |
-| 2 Rendimento e distorção | escola × série × ano letivo | Indicadores |
+| 1 Matrícula | escola × etapa × ano | Censo |
+| 2 Rendimento e distorção | escola × etapa × ano letivo | Indicadores |
 | 3 Turmas e docentes | escola × etapa × ano | Censo |
 | 4 Desempenho escolar | escola × etapa × edição | IDEB |
 | 5 Formação docente | escola × etapa × grupo × ano | Indicadores (AFD) |

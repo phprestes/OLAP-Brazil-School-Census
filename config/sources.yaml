@@ -31,15 +31,16 @@ indicadores_educacionais:
     padrao_2019_2025: "{ano}/tx_rend_escolas_{ano}.zip"
 
   formacao_docente_afd:     # % de docentes por grupo de adequação (1 a 5) e etapa, por escola
-    padrao_2016_2024: "{ano}/AFD_{ano}_ESCOLAS.zip"
+    padrao_2016_2025: "{ano}/AFD_{ano}_ESCOLAS.zip"
   media_alunos_turma_atu:   # usada para conferir alunos por turma calculado a partir do Censo
     padrao_2016_2024: "{ano}/ATU_{ano}_ESCOLAS.zip"
 
 ideb:                       # resultados por escola, com código real da escola e do município
-  base: educacao_basica/portal_ideb/planilhas_para_download
-  anos_confirmados: [2015, 2019, 2021]   # 2017 e 2023: link ainda não localizado
-  padrao: "{ano}/divulgacao_{etapa}_escolas_{ano}.zip"
-  etapas: [anos_iniciais, anos_finais, ensino_medio]   # 2015 só tem anos_iniciais e anos_finais
+  # O arquivo mais recente traz todas as edições (2005 a 2025) em colunas por edição.
+  base: ideb/resultados
+  edicao_arquivo: 2025
+  padrao: "divulgacao_{etapa}_escolas_{edicao_arquivo}.zip"
+  etapas: [anos_iniciais, anos_finais, ensino_medio]
   valores_especiais: ["ND", "-"]
 
 saeb:                       # microdados por aluno; escola e município são máscaras, só ID_UF é real

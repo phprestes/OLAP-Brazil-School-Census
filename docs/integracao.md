@@ -19,7 +19,7 @@ O SAEB **não** se junta ao Censo por escola nem por município: os códigos sã
 | Dependência | Censo: código 1–4; Indicadores: texto (Estadual, Municipal…; em 2015, coluna `Rede`); SAEB: só pública/privada | `escola.dependencia` (federal, estadual, municipal, privada) e `esfera` (pública, privada); SAEB entra só em `esfera` |
 | Cor/raça | Censo: colunas `QT_MAT_BAS_*`; SAEB: resposta `A`–`F` | não declarada, branca, preta, parda, amarela, indígena; SAEB `F` (não quero declarar) = não declarada; `.` e `*` = nulo. Terceiros relatam troca entre parda e amarela entre INEP e IBGE: testar |
 | Sexo | colunas feminino/masculino | feminino, masculino |
-| Etapa e série | colunas `QT_MAT_*`, séries dos Indicadores, série do SAEB | tabela de-para única (série ≺ etapa ≺ nível) |
+| Etapa e série | colunas `QT_MAT_*` por etapa, colunas de etapa dos Indicadores, etapas do IDEB e do AFD, série do SAEB | tabela de-para única (série ≺ etapa ≺ nível); Censo e Indicadores entram no nível de etapa |
 | Localização da escola | Censo `TP_LOCALIZACAO`; Indicadores `Localização` em texto | urbana, rural |
 | Tempo | ano-censo (maio); ano letivo do rendimento; edição bienal do IDEB e do SAEB; ano do Censo Demográfico | uma linha por `ano` na dimensão `tempo`; o significado do ano vem do papel da chave no fato (ano letivo e ano de coleta no rendimento, dimensão com vários papéis) |
 | Faixa etária × etapa | idades simples do IBGE; etapas do Censo | tabela de-para versionada: 0–3 creche, 4–5 pré-escola, 6–10 anos iniciais, 11–14 anos finais, 15–17 médio (o Dicionário de Indicadores usa 4–6 para a pré-escola e 7–14 para o fundamental) |
@@ -31,7 +31,9 @@ O SAEB **não** se junta ao Censo por escola nem por município: os códigos sã
 |---|---|---|
 | Censo | arquivo único até 2024; seis tabelas em 2025 (`Escola`, `Matricula`, `Turma`, `Docente`, `Gestor`, `Curso Tecnico`) | `censo_arquivo_unico.yaml` e `censo_tabelas_2025.yaml`; junção por `CO_ENTIDADE` |
 | Censo | variáveis surgem e somem (ex.: computadores e funcionários só até 2018; desktops por aluno e profissionais por categoria a partir de 2019; acessibilidade a partir de 2019) | consultar a matriz de coleta do dicionário; medidas sem continuidade ficam fora das séries |
-| Indicadores | 2015 usa nomes técnicos próprios (`TDI_FUN`, `TIPOLOCA`, `DEPENDAD`) e `Código da UF`; distorção tem 26 colunas a partir de 2022; rendimento tem colunas vazias que variam | `indicadores_*.yaml` por ano |
+| Indicadores | rendimento com nomes técnicos antigos (`tap_*`, `TIPOLOCA`, `Dependad`) até 2020 e novos (`1_CAT_*`, `NO_DEPENDENCIA`) a partir de 2021; distorção com nomes antigos (`TDI_FUN`, `DEPENDAD`) até 2018 e novos (`FUN_CAT_0`) a partir de 2019; 2015 usa `Código da UF`; colunas vazias que variam | `indicadores_*.yaml` por ano |
+| Censo, séries | matrícula por série só nos arquivos de 2023 em diante; antes, só por etapa | grão de etapa em todos os anos |
+| IDEB | arquivo da edição de 2025 com todas as edições em colunas (`VL_OBSERVADO_2005` … `_2025`) | despivotar por edição |
 | SAEB (estrela 8) | arquivos por série; edições de 2021 e 2023 têm infantil à parte; a cor/raça é `TX_RESP_Q002` em 2019 e `TX_RESP_Q04` em 2021 e 2023 | `saeb.yaml` |
 
 ## 4. Valores especiais
@@ -45,7 +47,7 @@ O SAEB **não** se junta ao Censo por escola nem por município: os códigos sã
 
 ## 5. Rendimento e defasagem
 
-O INEP define que o rendimento do ano letivo só é apurado no Censo do ano seguinte, porque o Censo ocorre no início do ano letivo e o rendimento fica disponível apenas no encerramento. A Silver registra o ano de referência de cada arquivo de rendimento; o modelo usa um atributo de tipo de ano na dimensão Tempo para alinhar rendimento e matrícula. Confirmar, em um arquivo, se o ano no nome corresponde ao ano letivo avaliado ou ao Censo que o coletou.
+O INEP define que o rendimento do ano letivo só é apurado no Censo do ano seguinte, porque o Censo ocorre no início do ano letivo e o rendimento fica disponível apenas no encerramento. O ano no nome do arquivo de rendimento é o **ano letivo** avaliado: as taxas do arquivo de 2021 coincidem com as do IDEB 2021 [V]. O modelo guarda os dois papéis de `tempo` (ano letivo e ano de coleta, igual ao letivo + 1) e alinha com a matrícula pelo ano letivo.
 
 ## 6. Docentes antes de 2022
 
