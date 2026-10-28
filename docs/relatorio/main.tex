@@ -772,4 +772,79 @@ Q8 & slice and dice com dimensão bugiganga & 2, 4 & orientar investimento em in
 \bibliographystyle{plain}
 \bibliography{referencias}
 
+\subsection*{Bases de dados de referência}
+\addcontentsline{toc}{subsection}{Bases de dados de referência}
+
+Relação das bases de dados, portais de dados abertos e serviços de referência consultados e integrados ao projeto, estruturados conforme as quatro fontes centrais identificadas no estudo de validação (Seção~10 de \emph{relatorio-validacao-censo-escolar.md}):
+
+\subsubsection*{1. Microdados do Censo Escolar (INEP) --- ESCOLAS, TURMAS, MATRÍCULA, DOCENTES}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Microdados do Censo Escolar (INEP -- Dados Abertos):} pacotes anuais de microdados com documentação técnica, notas estatísticas e dicionários de dados em formato XLSX.~\cite{inep_microdados_ce}\\
+  \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados/censo-escolar}
+  \item \textbf{Microdados -- INEP (página geral):} catálogo geral com o conjunto completo de pesquisas e censos educacionais do INEP.~\cite{inep_pagina_microdados}\\
+  \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/microdados}
+  \item \textbf{Estatísticas do Censo Escolar (INEP / Inep Data):} sinopses estatísticas, tabelas analíticas e dados tabulados da educação básica.~\cite{inep_estatisticas_ce}\\
+  \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/inep-data/estatisticas-censo-escolar}
+  \item \textbf{Censo Escolar da Educação Básica 2023 -- Resumo Técnico (INEP):} publicação oficial com panorama nacional de infraestrutura, matrículas e desigualdades regionais.~\cite{inep_resumo_tecnico_2023}\\
+  \url{https://download.inep.gov.br/publicacoes/institucionais/estatisticas_e_indicadores/resumo_tecnico_censo_escolar_2023.pdf}
+  \item \textbf{Microdados públicos do Censo Escolar da Educação Básica (dados.gov.br):} catálogo e metadados no Portal Brasileiro de Dados Abertos.~\cite{dadosgov_microdados_ce}\\
+  \url{https://dados.gov.br/dados/conjuntos-dados/inep-microdados-do-censo-escolar-da-educacao-basica}
+  \item \textbf{Censo Escolar -- WikiLAI / Fiquem Sabendo:} documentação técnica das unidades de investigação, chaves relacionais e granularidades de análise.~\cite{wikilai_ce}\\
+  \url{https://wikilai.fiquemsabendo.com.br/wiki/Censo_Escolar}
+  \item \textbf{Censo Escolar (Microdados) -- Brazil Visible:} documentação técnica de acesso programático e estrutura relacional dos microdados.~\cite{brazilvisible_ce}\\
+  \url{https://brazilvisible.org/docs/apis/educacao/censo-escolar/}
+  \item \textbf{Censo Escolar -- Educação Básica: Metadados (Comitê de Estatísticas Sociais / IBGE):} conceitos estatísticos e classificação metodológica oficial da pesquisa.~\cite{ces_ibge_ce}\\
+  \url{https://ces.ibge.gov.br/base-de-dados/metadados/inep/educacao-basica.html}
+  \item \textbf{Censo Escolar -- Base dos Dados:} espelho tratado no BigQuery com tabelas padronizadas (\cod{id_municipio} IBGE de 7 dígitos e \cod{id_escola}).~\cite{bd_ce}\\
+  \url{https://basedosdados.org/dataset/dae21af4-4b6a-42f4-b94a-4c2061ea9de5}
+  \item \textbf{Explorando o Censo Escolar com a Base dos Dados (DEV Community):} guia técnico sobre particionamento por ano/UF e consultas em grande escala.~\cite{bd_devto}\\
+  \url{https://dev.to/basedosdados/explorando-o-censo-escolar-com-a-base-dos-dados-1a89}
+  \item \textbf{Microdados do Censo Escolar -- Dados Abertos SP:} recorte dos microdados do Censo para estabelecimentos de ensino no estado de São Paulo.~\cite{sp_dados_abertos_ce}\\
+  \url{https://dadosabertos.des.sp.gov.br/dataset/122fb99c-9cb1-4b10-b0f2-6760f61f08da}
+  \item \textbf{Microdados do Censo Escolar -- Dados Abertos da Educação SP (SEDUC-SP):} catálogo da rede estadual paulista para cruzamento e validação cadastral.~\cite{sp_dados_educacao_ce}\\
+  \url{https://dados.educacao.sp.gov.br/dataset/microdados-do-censo-escolar}
+\end{itemize}
+
+\subsubsection*{2. Indicadores Educacionais do INEP (TDI, taxas de rendimento, AFD, ICG, média alunos/turma)}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Indicadores Educacionais (INEP -- Dados Abertos):} repositório com os indicadores de fluxo e formação em nível de escola, município, UF e país.~\cite{inep_indicadores}\\
+  \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais}
+  \item \textbf{Taxas de Distorção Idade-série (TDI -- INEP):} proporção de estudantes com 2 ou mais anos de atraso escolar por escola e série (2006 a 2025).~\cite{inep_tdi}\\
+  \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-distorcao-idade-serie}
+  \item \textbf{Taxas de Rendimento Escolar (INEP):} taxas de aprovação, reprovação e abandono apuradas por escola e etapa de ensino (2007 a 2025).~\cite{inep_rendimento}\\
+  \url{https://www.gov.br/inep/pt-br/acesso-a-informacao/dados-abertos/indicadores-educacionais/taxas-de-rendimento-escolar}
+  \item \textbf{Dicionário de Indicadores Educacionais (INEP):} fórmulas e notas técnicas de cálculo oficiais (distorção idade-série, rendimento escolar e AFD).~\cite{inep_dicionario_ind}\\
+  \url{https://download.inep.gov.br/publicacoes/institucionais/estatisticas_e_indicadores/dicionario_de_indicadores_educacionais_formulas_de_calculo.pdf}
+  \item \textbf{Distorção Idade-Série -- QEdu Conteúdos:} documentação analítica e diretrizes de interpretação pedagógica do indicador de distorção.~\cite{qedu_distorcao}\\
+  \url{https://conteudos.qedu.org.br/academia/distorcao-idade-serie/}
+\end{itemize}
+
+\subsubsection*{3. IDEB / SAEB (INEP)}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Índice de Desenvolvimento da Educação Básica (IDEB -- INEP):} resultados históricos de 2005 a 2025 agregados por escola, rede e município.~\cite{inep_ideb}\\
+  \url{https://www.gov.br/inep/pt-br/areas-de-atuacao/pesquisas-estatisticas-e-indicadores/ideb}
+  \item \textbf{Microdados do Saeb 2023 (INEP):} microdados de desempenho escolar, proficiência dos alunos e questionários contextuais da avaliação censitária.~\cite{saeb_leiame2023}\\
+  \url{https://download.inep.gov.br/microdados/microdados_saeb_2023.zip}
+  \item \textbf{São Carlos: IDEB por escola (QEdu):} série histórica e comparativo dos indicadores de desempenho da rede escolar de São Carlos.~\cite{qedu_sc}\\
+  \url{https://qedu.org.br/municipio/3548906-sao-carlos/ideb/escolas}
+  \item \textbf{Escolas municipais de São Carlos superam média nacional do IDEB (Prefeitura de São Carlos, 2026):} informe oficial sobre o desempenho das EMEBs.~\cite{prefeitura_sc_ideb2026}\\
+  \url{https://saocarlos.sp.gov.br/index.php/noticias-2026/181252-escolas-municipais-de-sao-carlos-superam-media-nacional-do-ideb.html}
+  \item \textbf{IDEB 2025: escolas municipais de São Carlos superam média nacional (São Carlos em Rede):} cobertura jornalística e análise regional dos resultados.~\cite{screde_ideb2025}\\
+  \url{https://saocarlosemrede.com.br/ideb-2025-sao-carlos-escolas-municipais/}
+\end{itemize}
+
+\subsubsection*{4. IBGE --- malha municipal, população por idade/sexo, PIB, estimativas}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+  \item \textbf{Censo Demográfico 2022: população residente por sexo e idade (SIDRA, tabela 9514):} base demográfica do IBGE consultável por API com dados por idade simples e município.~\cite{ibge_sidra9514}\\
+  \url{https://sidra.ibge.gov.br/tabela/9514}
+  \item \textbf{API de Localidades (IBGE):} serviço de dados espaciais com malha e hierarquia de municípios, microrregiões, UFs e regiões.~\cite{ibge_localidades}\\
+  \url{https://servicodados.ibge.gov.br/api/v1/localidades/municipios/3548906}
+  \item \textbf{São Carlos -- Panorama (IBGE Cidades):} indicadores censitários de população, economia, trabalho e rendimento do município de São Carlos.~\cite{ibge_cidades}\\
+  \url{https://cidades.ibge.gov.br/v4/brasil/sp/sao-carlos/panorama}
+  \item \textbf{Secretaria Municipal de Educação de São Carlos (site oficial):} portal com planejamento de vagas, projetos municipais e gestão da rede de ensino.~\cite{sme_sc}\\
+  \url{https://www.educacaosaocarlos.net.br/}
+  \item \textbf{Escolas Municipais de Educação Básica (Prefeitura de São Carlos):} cadastro oficial das unidades municipais (EMEBs, CEMEIs e polos de atendimento).~\cite{prefeitura_sc_emebs}\\
+  \url{https://saocarlos.sp.gov.br/index.php/educacao/115328-endereco-e-telefone-das-emebs.html}
+\end{itemize}
+
 \end{document}
