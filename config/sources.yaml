@@ -30,10 +30,8 @@ indicadores_educacionais:
     "2018": 2018/TX_REND_ESCOLAS_2018.zip
     padrao_2019_2025: "{ano}/tx_rend_escolas_{ano}.zip"
 
-  formacao_docente_afd:     # % de docentes por grupo de adequação (1 a 5) e etapa, por escola
+  formacao_docente_afd:     # % de docências (professor × disciplina × turma) por grupo de adequação (1 a 5) e etapa
     padrao_2016_2025: "{ano}/AFD_{ano}_ESCOLAS.zip"
-  media_alunos_turma_atu:   # usada para conferir alunos por turma calculado a partir do Censo
-    padrao_2016_2024: "{ano}/ATU_{ano}_ESCOLAS.zip"
 
 ideb:                       # resultados por escola, com código real da escola e do município
   # O arquivo mais recente traz todas as edições (2005 a 2025) em colunas por edição.
@@ -42,16 +40,6 @@ ideb:                       # resultados por escola, com código real da escola 
   padrao: "divulgacao_{etapa}_escolas_{edicao_arquivo}.zip"
   etapas: [anos_iniciais, anos_finais, ensino_medio]
   valores_especiais: ["ND", "-"]
-
-saeb:                       # microdados por aluno; escola e município são máscaras, só ID_UF é real
-  base: microdados
-  arquivos:
-    "2019": microdados_saeb_2019.zip
-    "2021": microdados_saeb_2021_ensino_fundamental_e_medio.zip
-    "2023": microdados_saeb_2023.zip
-  series: [5EF, 9EF, 34EM]
-  variavel_cor_raca: {"2019": TX_RESP_Q002, "2021": TX_RESP_Q04, "2023": TX_RESP_Q04}
-  variavel_nse: NU_TIPO_NIVEL_INSE   # 2021 e 2023
 
 ibge:
   localidades_municipios: https://servicodados.ibge.gov.br/api/v1/localidades/municipios

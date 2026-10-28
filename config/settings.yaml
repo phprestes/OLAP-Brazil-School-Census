@@ -12,6 +12,7 @@ escopo:
 
 comparacao:
   ufs: [SP]               # UFs materializadas além do escopo, para comparação
+  brasil: true            # agregados nacionais por etapa, rede e ano, usados na Q2
 
 armazenamento:
   formato_tabelas: delta  # delta | parquet

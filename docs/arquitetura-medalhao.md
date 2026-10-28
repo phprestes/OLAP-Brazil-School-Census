@@ -1,6 +1,6 @@
 # Arquitetura: lakehouse medalhão
 
-Este documento descreve como os dados fluem das fontes até as consultas. Ele substitui o antigo plano de estrutura do repositório.
+Este documento descreve como os dados fluem das fontes até as consultas.
 
 ## 1. Visão geral
 
@@ -14,7 +14,7 @@ BRONZE   cópia fiel, imutável, tudo como texto + metadados de origem
 SILVER   tabelas limpas e conformadas, escopo nacional, uma linha = um fato da fonte
    │  Spark: chaves artificiais, dimensões desnormalizadas, fatos no grão definido
    ▼
-GOLD     modelo dimensional (9 estrelas + constelação) + agregações pré-calculadas
+GOLD     modelo dimensional (7 estrelas + constelação) + agregados de comparação
    │  DuckDB lê o Gold em modo somente leitura
    ▼
 SERVING  banco DuckDB com views de hierarquia e as consultas OLAP (sql/queries)
@@ -48,27 +48,25 @@ Tabelas nacionais (todas as UFs e municípios), padronizadas e no grão da fonte
 
 | Tabela | Fonte | Grão | Observações |
 |---|---|---|---|
-| `censo_escola` | Censo | escola × ano | cadastro, localização, endereço |
+| `censo_escola` | Censo | escola × ano | cadastro (código, nome, zona, dependência, município) |
 | `censo_matricula_etapa` | Censo | escola × etapa × ano (série guardada de 2023 em diante) | despivota `QT_MAT_*`; sentinelas viram nulo |
 | `censo_turma_docente_etapa` | Censo | escola × etapa × ano | despivota `QT_TUR_*` e `QT_DOC_*` |
-| `indicador_distorcao` | Indicadores | escola × etapa × ano | despivota etapas (e séries); `--` vira nulo |
+| `indicador_distorcao` | Indicadores | escola × etapa × ano | despivota etapas; `--` vira nulo |
 | `indicador_rendimento` | Indicadores | escola × etapa × tipo de taxa × ano letivo | aprovação, reprovação, abandono |
-| `censo_oferta_etapa` | Censo | escola × etapa × ano | flags de etapa (“possui uma ou mais matrículas”) |
-| `censo_infraestrutura` | Censo | escola × ano | flags contínuas em 2015–2024 (dimensão bugiganga) e medidas contínuas (estrela 9) |
+| `censo_infraestrutura` | Censo | escola × ano | 10 flags da dimensão bugiganga e salas e equipamentos (estrela 7); 88888 vira nulo |
 | `indicador_formacao_docente` | Indicadores (AFD) | escola × etapa × grupo × ano | despivota os grupos 1 a 5 |
-| `ideb_escola` | IDEB | escola × etapa × edição | arquivo de 2025 despivotado por edição (2005–2025); `ND` e `-` viram nulo |
-| `saeb_proficiencia_uf` | SAEB | UF × série × perfil × rede × edição | agregado dos microdados com o peso amostral; nenhum aluno é guardado |
+| `ideb_escola` | IDEB | escola × etapa × edição | arquivo de 2025 despivotado por edição; a Gold usa 2015 a 2025; `ND` e `-` viram nulo |
 | `ibge_populacao_idade` | IBGE | município × idade × ano | Censo 2022, idades de 0 a 17 anos |
-| `ibge_localidade` | IBGE | município | hierarquia territorial completa |
+| `ibge_localidade` | IBGE | município | nome, UF e região |
 
-Regras da Silver: tipos explícitos; códigos canônicos (cor/raça, dependência, sexo, etapa, município de 7 dígitos); layout por ano em `config/layouts/*.yaml`; colunas `_dq_*` marcam registros com problema em vez de descartá-los em silêncio.
+Regras da Silver: tipos explícitos; códigos canônicos (escola de 8 dígitos, dependência, zona, etapa, município de 7 dígitos); layout por ano em `config/layouts/*.yaml`; colunas `_dq_*` marcam registros com problema em vez de descartá-los em silêncio.
 
 ## 4. Gold
 
-- **Dimensões (10):** `tempo`, `escola` (com dependência e hierarquia geográfica), `etapa`, `infraestrutura` (bugiganga), `grupoAdequacao`, `faixaEtaria`, `localizacao`, `unidadeFederacao`, `rede` e `perfilAluno`.
-- **Fatos:** nove estrelas definidas em [`modelagem.md`](modelagem.md), mais as agregações pré-calculadas usadas pelas consultas.
+- **Dimensões (7):** `tempo`, `escola` (com dependência e hierarquia geográfica), `etapa`, `infraestrutura` (bugiganga), `grupoAdequacao`, `faixaEtaria` e `localizacao`.
+- **Fatos:** sete estrelas definidas em [`modelagem.md`](modelagem.md), mais os agregados de comparação (UFs e Brasil) usados pela Q2.
 - Chaves substitutas inteiras em todas as dimensões; o código natural da fonte vira atributo.
-- **Escopo:** a Gold materializa o recorte definido em `config/settings.yaml` (Brasil, UF ou município, mais UFs de comparação). Ver [`escopo-geografico.md`](escopo-geografico.md).
+- **Escopo:** a Gold materializa o recorte definido em `config/settings.yaml` (Brasil, UF ou município, mais UFs de comparação e agregados nacionais). Ver [`escopo-geografico.md`](escopo-geografico.md).
 
 ## 5. Qualidade
 
@@ -100,17 +98,16 @@ Verificações executadas ao fim de cada camada:
 ├── data/                     # fora do git
 │   ├── bronze/  silver/  gold/  serving/
 ├── docs/                     # esta documentação
-│   ├── relatorio/            # relatório (LaTeX) para o Overleaf
-│   └── historico/            # documentos superados, mantidos por registro
+│   └── relatorio/            # relatório (LaTeX) para o Overleaf
 ├── src/censo_dw/
 │   ├── cli.py  config.py  spark.py
 │   ├── common/               # http (TLS), hashing, delta, escopo
-│   ├── bronze/               # um módulo por fonte (Censo, Indicadores, IDEB, SAEB, IBGE) + manifesto
+│   ├── bronze/               # um módulo por fonte (Censo, Indicadores, IDEB, IBGE) + manifesto
 │   ├── silver/               # um módulo por fonte + mappings/
 │   ├── gold/{dims,facts}/    # um módulo por dimensão e por fato
 │   ├── serving/              # carga no DuckDB e views
 │   └── quality/              # verificações e conciliação
-├── sql/{ddl,views,queries}/  # DDL, hierarquias e as consultas Q1 a Q10
+├── sql/{ddl,views,queries}/  # DDL, hierarquias e as consultas Q1 a Q8
 ├── notebooks/
 ├── tests/{unit,integration,fixtures}/
 └── .github/workflows/ci.yml
@@ -137,21 +134,20 @@ Todas as etapas são idempotentes: rodar de novo produz o mesmo resultado.
 | Marco | Entrega | Aceite |
 |---|---|---|
 | M1 Infraestrutura | Docker, Makefile, `config/`, CI | o container sobe e executa Spark e DuckDB |
-| M2 Bronze | download das fontes (Censo, Indicadores, IDEB, SAEB, IBGE) com manifesto | hashes conferem; todos os anos do período presentes |
+| M2 Bronze | download das fontes (Censo, Indicadores, IDEB, IBGE) com manifesto | hashes conferem; todos os anos do período presentes |
 | M3 Silver | tabelas padronizadas | unicidade e layouts |
 | M4 Gold núcleo | dimensões `tempo`, `escola`, `etapa` e estrelas 1, 2 e 3 | grão único e FKs íntegras |
-| M5 Serving núcleo | DuckDB, views e consultas Q1 a Q5 (as do enunciado) | todas as consultas rodam e conferem com resultado manual |
-| M6 Gold ampliado | estrelas 4 a 9 e dimensões restantes | grão único e FKs íntegras |
-| M7 Serving ampliado | consultas Q6 a Q10 | rodam e conferem |
+| M5 Serving núcleo | DuckDB, views e consultas Q1 a Q4 | todas as consultas rodam e conferem com resultado manual |
+| M6 Gold ampliado | estrelas 4 a 7 e dimensões restantes | grão único e FKs íntegras |
+| M7 Serving ampliado | consultas Q5 a Q8 | rodam e conferem |
 | M8 Entrega | relatório e apresentação | todos os integrantes apresentam |
 
 ## 9. Riscos
 
 | Risco | Mitigação |
 |---|---|
-| Layout muda entre anos (Censo em 2025; indicadores em 2015) | `config/layouts/` por ano e teste de esquema na passagem Bronze → Silver |
+| Layout muda entre anos (Censo em 2025; nomes técnicos dos Indicadores até 2018–2020) | `config/layouts/` por ano e teste de esquema na passagem Bronze → Silver |
 | Links do INEP sem padrão | lista explícita em `config/sources.yaml` |
 | Códigos sentinela e ausências codificadas como zero | tratamento na Silver com teste |
-| Escopo crescer | entregar o núcleo (estrelas 1 a 3 e Q1 a Q5) antes das estrelas 4 a 9 |
+| Escopo crescer | entregar o núcleo (estrelas 1 a 3 e Q1 a Q4) antes das estrelas 4 a 7 |
 | IDEB republicado a cada edição | usar o arquivo mais recente (hoje, 2025), que traz todas as edições |
-| SAEB com máscaras e variáveis que mudam de nome entre edições | restringir ao nível UF e mapear as variáveis por edição em `config/layouts/saeb.yaml` |

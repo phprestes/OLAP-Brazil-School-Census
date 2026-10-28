@@ -4,24 +4,14 @@ Projeto da disciplina SCC0245 (Processamento Analítico de Dados, ICMC/USP): um 
 
 ## O que há aqui
 
-- Modelo dimensional com **9 esquemas estrela** (matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, oferta de etapa, população residente, desempenho por perfil e infraestrutura) e uma constelação de fatos.
-- Pipeline em **lakehouse medalhão** (Bronze → Silver → Gold), com Spark e Delta Lake, e camada de consulta em DuckDB.
-- Fontes públicas: microdados do Censo Escolar, Indicadores Educacionais, IDEB por escola e microdados do SAEB (INEP), e dados territoriais e demográficos do IBGE.
-- Dez consultas OLAP (as cinco do enunciado e cinco ampliadas), cada uma ligada a uma decisão de gestão.
+- Modelo dimensional com **7 esquemas estrela** (matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, população residente e infraestrutura) em uma constelação de fatos.
+- **Oito consultas OLAP**, cada uma ligada a uma decisão de gestão.
+- Fontes públicas: microdados do Censo Escolar, Indicadores Educacionais e IDEB por escola (INEP), e população e localidades do IBGE.
+- Pipeline previsto em **lakehouse medalhão** (Bronze → Silver → Gold), com Spark e Delta Lake, e camada de consulta em DuckDB.
 
 ## Documentação
 
-Comece por [`docs/README.md`](docs/README.md). Principais documentos:
-
-| Documento | Assunto |
-|---|---|
-| [`docs/arquitetura-medalhao.md`](docs/arquitetura-medalhao.md) | camadas, execução, qualidade, estrutura do repositório |
-| [`docs/dados-e-perguntas.md`](docs/dados-e-perguntas.md) | quais dados são usados e quais perguntas queremos responder |
-| [`docs/escopo-geografico.md`](docs/escopo-geografico.md) | como mudar o escopo entre Brasil, UF e município |
-| [`docs/modelagem.md`](docs/modelagem.md) | processos, grão, dimensões, fatos |
-| [`docs/priorizacao.md`](docs/priorizacao.md) | o que manter se o escopo for enxugado |
-| [`docs/viabilidade.md`](docs/viabilidade.md) | o que a modelagem exige e o que os dados entregam |
-| [`docs/relatorio/`](docs/relatorio/) | relatório (LaTeX, para o Overleaf) |
+O entregável é o relatório em [`docs/relatorio/`](docs/relatorio/) (`main.tex` e `referencias.bib`, para o Overleaf). A documentação em `docs/` descreve o mesmo modelo com mais detalhe; o índice está em [`docs/README.md`](docs/README.md).
 
 ## Estrutura
 
@@ -36,7 +26,7 @@ tests/    testes unitários e de integração
 
 ## Como rodar
 
-O código ainda será implementado na Entrega 2. Os comandos previstos estão em [`docs/arquitetura-medalhao.md`](docs/arquitetura-medalhao.md), seção 7.
+O código será implementado na Entrega 2. Os comandos previstos estão em [`docs/arquitetura-medalhao.md`](docs/arquitetura-medalhao.md), seção 7.
 
 ## Dados
 
