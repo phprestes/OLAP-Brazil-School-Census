@@ -65,9 +65,9 @@ Departamento de Ciências de Computação -- SCC\par}
 {\large Disciplina SCC0245 -- Processamento Analítico de Dados\par}
 {\large Docente responsável: Profa. Cristina Dutra de Aguiar\par}
 \vspace{2.5cm}
-{\LARGE\bfseries Primeiro Trabalho Prático\par}
+{\LARGE\bfseries Data Warehouse do Censo Escolar da Educação Básica\par}
 \vspace{0.4cm}
-{\Large Data Warehouse do Censo Escolar da Educação Básica\par}
+{\Large Primeira Entrega\par}
 \vspace{2.5cm}
 \begin{tabular}{ll}
 \textbf{Integrante} & \textbf{Nº USP}\\\midrule
@@ -633,7 +633,7 @@ As hierarquias de atributos são escritas com o operador de ordenação parcial 
 \end{table}
 
 \subsection{Esquema relacional}\label{sec:relacional}
-Como nas aulas, o esquema relacional lista cada tabela com todos os seus atributos. Tabelas de dimensão:
+O esquema relacional lista cada tabela com todos os seus atributos. Tabelas de dimensão:
 \begin{itemize}\small
   \item \texttt{tempo} (\underline{chaveTempo}, ano, tipoAno, fase)
   \item \texttt{escola} (\underline{chaveEscola}, coEntidade, nomeEscola, zona, dependencia, esfera, codMunicipio, municipio, uf, regiao, pais)
@@ -724,7 +724,7 @@ Uma constelação de fatos reúne vários esquemas estrela que compartilham tabe
 \begin{itemize}
   \item \textbf{Chaves artificiais.} Todas as dimensões têm chave primária artificial inteira; o código natural da fonte (por exemplo, \cod{CO_ENTIDADE}) é atributo. A chave primária de cada tabela de fatos é a combinação das suas chaves estrangeiras.
   \item \textbf{Tabela bugiganga.} \texttt{infraestrutura} reúne indicadores booleanos de baixa cardinalidade da escola (biblioteca, laboratórios, quadra, internet, \ldots). Cada combinação distinta vira uma linha, e os fatos guardam uma única chave estrangeira, em vez de uma coluna por indicador.
-  \item \textbf{Dimensão que muda lentamente.} \texttt{escola} usa a técnica~2: uma mudança cadastral gera uma nova tupla com nova chave artificial.
+  \item \textbf{Dimensão que muda lentamente.} \texttt{escola}: uma mudança cadastral gera uma nova tupla com nova chave artificial.
   \item \textbf{Dimensão degenerada.} Não usada: nenhuma fonte pública traz identificador de matrícula, turma ou docente, porque os dados são agregados por escola.
   \item \textbf{Tabela de fatos sem fatos.} Não usada. A candidata natural seria a oferta de etapa por escola, mas o INEP define a oferta como a escola ter matrícula na etapa, o que já aparece como a existência de linha em \texttt{matricula}.
 \end{itemize}}
