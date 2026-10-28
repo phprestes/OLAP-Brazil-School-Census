@@ -1,6 +1,6 @@
 # Modelagem dimensional
 
-Segue o material das aulas (pasta `material/`): processo de quatro passos (processo de negócio, grão, dimensões, fatos), esquema estrela com tabelas de dimensão desnormalizadas e chaves artificiais, constelação de fatos, tabela de fatos sem fatos, dimensão bugiganga, minidimensão, dimensão com vários papéis, dimensão que muda lentamente e as classes de medidas (aditiva, semiaditiva, não aditiva). O desenho dos esquemas, na notação da disciplina, está no relatório (`docs/relatorio/`).
+Segue o material das aulas (pasta `material/`): processo de quatro passos (processo de negócio, grão, dimensões, fatos), esquema estrela com tabelas de dimensão desnormalizadas e chaves artificiais, constelação de fatos, tabela de fatos sem fatos, dimensão bugiganga, minidimensão, dimensão que muda lentamente e as classes de medidas (aditiva, semiaditiva, não aditiva). O desenho dos esquemas, na notação da disciplina, está no relatório (`docs/relatorio/`).
 
 O modelo tem **9 estrelas** em uma constelação, **10 tabelas de dimensão** e **10 consultas**. O enunciado exige pelo menos 3 assuntos de interesse, 2 estrelas e 5 consultas; as estrelas 1 a 3 formam o núcleo e as demais ampliam as perguntas que o modelo responde. Uma ordem de prioridade para enxugar o modelo está em [`priorizacao.md`](priorizacao.md).
 
@@ -32,7 +32,7 @@ As tabelas de dimensão são **desnormalizadas** (esquema estrela, não floco de
 
 | Dimensão | Classe (aulas) | Atributos (PK em primeiro) | Hierarquias (ordem parcial) | Fonte |
 |---|---|---|---|---|
-| `tempo` | *when*; vários papéis na estrela 2 | chaveTempo, ano, fase (pré-pandemia, 2020–2021, pós-pandemia), anoAvaliacao (sim/não) | ano ≺ fase | anos das fontes |
+| `tempo` | *when* | chaveTempo, ano, tipoAno (censo, letivo, edição bienal, censo demográfico), fase (pré-pandemia, 2020–2021, pós-pandemia) | ano ≺ fase | anos das fontes |
 | `escola` | *where*; muda lentamente (técnica 2) | chaveEscola, coEntidade, nomeEscola, zona (urbana/rural), localidadeDiferenciada, endereco, bairro, distrito, dependencia, esfera, municipio, codMunicipio, microrregiao, mesorregiao, regiaoImediata, regiaoIntermediaria, uf, regiao, pais | escola ≺ município ≺ microrregião ≺ mesorregião ≺ UF ≺ região ≺ país; município ≺ região imediata ≺ região intermediária ≺ UF; dependência ≺ esfera | Censo, IBGE |
 | `etapa` | *what* | chaveEtapa, serie, etapaDetalhada, nivel, faixaEtariaReferencia | série ≺ etapa detalhada ≺ nível ≺ Educação Básica | Censo, Indicadores, IDEB, SAEB |
 | `infraestrutura` | bugiganga e minidimensão | chaveInfraestrutura, temBiblioteca, temLabCiencias, temLabInformatica, temQuadra, temInternet, temBandaLarga, temAlimentacao, temAguaRedePublica, temEnergiaRedePublica, temEsgotoRedePublica | — | Censo |
@@ -52,9 +52,9 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 | Atributo | Significado | Papel | Povoamento |
 |---|---|---|---|
 | chaveTempo | chave artificial | chave | gerada |
-| ano | ano civil de referência do fato (ano-censo, ano letivo, edição ou Censo Demográfico, conforme o papel); é o nível mais detalhado de tempo que as fontes permitem | hierárquico | anos de 2015 a 2025 e 2022 (IBGE) |
+| ano | ano civil de referência do fato; é o nível mais detalhado de tempo que as fontes permitem | hierárquico | anos de 2015 a 2025 e 2022 (IBGE) |
+| tipoAno | o que o ano significa para o fato: censo (foto de maio do Censo Escolar), letivo (ano letivo do rendimento), edição bienal (IDEB) ou censo demográfico (IBGE); há uma linha por par (ano, tipoAno) | descritivo | regra fixa pela origem do fato |
 | fase | período em relação à pandemia: pré-pandemia (até 2019), 2020–2021, pós-pandemia (2022 em diante) | hierárquico | regra sobre `ano` |
-| anoAvaliacao | indica se houve aplicação do SAEB e divulgação do IDEB no ano (anos ímpares) | descritivo | regra sobre `ano` |
 
 **escola** (uma linha por escola e por versão cadastral)
 
@@ -123,7 +123,7 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 
 **Dimensões conformadas reduzidas.** `localizacao` e `unidadeFederacao` são versões reduzidas de `escola`: guardam só os níveis a partir do município e da UF, com os mesmos nomes, significados e valores. É por esses atributos que o *drill-across* cruza estrelas de grãos diferentes (por exemplo, `matricula` agregada a município com `populacao`). `dependencia` e `esfera` de `escola` têm os mesmos valores de `esfera` em `rede`. A dimensão `faixaEtaria` se liga a `etapa` pelo par `etapaReferencia` = `faixaEtariaReferencia` (0–3 anos = creche, 4–5 = pré-escola, 6–10 = anos iniciais, 11–14 = anos finais, 15–17 = médio).
 
-**Dimensão com vários papéis.** O rendimento de um ano letivo só é coletado no Censo do ano seguinte. A estrela 2 referencia `tempo` duas vezes: `chaveTempoLetivo` (ano letivo avaliado; é o papel usado para alinhar com a matrícula do mesmo ano) e `chaveTempoColeta` (Censo que coletou o dado). Há uma única tabela física `tempo` e uma visão por papel, como no material de aula.
+**Tipo de ano.** O mesmo número de ano significa coisas diferentes em cada fonte: o Censo é a foto de maio, o rendimento é do ano letivo (coletado no Censo do ano seguinte), o IDEB é a edição bienal e a população é do Censo Demográfico. A dimensão `tempo` tem uma linha por par (`ano`, `tipoAno`), e cada fato aponta para a linha da sua origem. Por isso o *drill-across* entre estrelas junta pelo atributo `ano`, e não pela chave. A alternativa avaliada foi uma linha por ano, com o significado dado pela coluna do fato (dimensão com vários papéis no rendimento: ano letivo e ano de coleta); o grupo optou pelo tipo explícito na dimensão.
 
 **Ano da infraestrutura.** A chave `chaveInfraestrutura` das estrelas 2, 4 e 9 é a combinação de flags da escola no Censo do **mesmo ano** do fato: ano letivo na estrela 2, ano da edição na estrela 4, ano-censo na estrela 9.
 
@@ -134,7 +134,7 @@ O enunciado pede o significado de cada atributo, se ele participa de uma hierarq
 | Tabela de fatos | tempo | escola | etapa | infraestrutura | grupoAdequacao | faixaEtaria | localizacao | unidadeFederacao | rede | perfilAluno |
 |---|---|---|---|---|---|---|---|---|---|---|
 | matricula | ✓ | ✓ | ✓ (etapa) | | | | | | | |
-| rendimentoDistorcao | ✓ ×2 (letivo, coleta) | ✓ | ✓ (etapa) | ✓ | | | | | | |
+| rendimentoDistorcao | ✓ | ✓ | ✓ (etapa) | ✓ | | | | | | |
 | turmasDocentes | ✓ | ✓ | ✓ (etapa) | | | | | | | |
 | desempenhoEscolar | ✓ | ✓ | ✓ (etapa) | ✓ | | | | | | |
 | formacaoDocente | ✓ | ✓ | ✓ (etapa) | | ✓ | | | | | |
@@ -159,7 +159,7 @@ Usa as classes do material de aula: **aditiva** (soma em todas as dimensões, fu
 | formacaoDocente | `pcDocencias` | não aditiva (derivada) | percentual das docências (professor × disciplina × turma) no grupo; os cinco grupos somam 100% em cada escola, etapa e ano. O número de docências não é publicado: a média ponderada usa `qtTurmas` da mesma escola, etapa e ano (estrela 3) como aproximação, porque turmas de uma etapa têm número parecido de disciplinas |
 | infraestruturaEscola | `qtSalasUtilizadas`, `qtEquipDvd`, `qtEquipSom`, `qtEquipTv`, `qtEquipMultimidia` | semiaditiva | SOMA entre escolas e níveis geográficos; não no tempo (retrato anual). O código 88888 (valor extremo, desde 2019) vira nulo. `QT_TRANSP_PUBLICO` fica de fora: só existe nos arquivos de 2023 em diante |
 | ofertaEtapa | `qtOferta` (campo artificial, igual a 1) | semiaditiva | SOMA entre escolas e níveis geográficos, dentro de uma etapa e de um ano = número de escolas que ofertam a etapa; **não** entre etapas (a mesma escola conta uma vez por etapa) nem no tempo; fato sem fatos |
-| populacao | `qtPessoas` | aditiva | SOMA entre idades e municípios (a dimensão `tempo` tem um único valor) |
+| populacao | `qtPessoas` | semiaditiva | SOMA entre idades e municípios; **não** no tempo (a população é um retrato do Censo Demográfico, e somar dois Censos contaria as mesmas pessoas duas vezes). Hoje há um único ano, 2022 |
 | desempenhoSaeb | `proficienciaLp`, `proficienciaMt` | não aditiva (derivada) | média ponderada por `somaPesosLp` e `somaPesosMt`, respectivamente |
 | | `somaPesosLp`, `somaPesosMt` | semiaditiva | soma dos pesos amostrais dos alunos em cada disciplina (estimativa do número de alunos que a amostra representa); SOMA entre perfis, redes e níveis geográficos; não no tempo. São os pesos do *roll-up* da Q9 |
 | | `qtAlunosAvaliados` | semiaditiva | número de alunos na amostra; SOMA entre perfis, redes e níveis geográficos; não no tempo; indica a precisão da média |
@@ -180,10 +180,10 @@ Usa as classes do material de aula: **aditiva** (soma em todas as dimensões, fu
 | Esquema estrela com dimensões desnormalizadas | todas as estrelas |
 | Dimensão bugiganga | `infraestrutura`: indicadores booleanos de baixa cardinalidade, fora das tabelas de fatos, ligada às estrelas `rendimentoDistorcao`, `desempenhoEscolar` e `infraestruturaEscola` |
 | Minidimensão | `infraestrutura` (atributos da escola que mudam com frequência) e `perfilAluno` (atributos do aluno constantemente analisados) |
-| Dimensão com vários papéis | `tempo` na estrela 2: ano letivo e ano de coleta |
 | Tabela de fatos sem fatos | `ofertaEtapa`, com o campo artificial `qtOferta` (ver a ressalva abaixo) |
 | Dimensão que muda lentamente | `escola`, técnica 2 |
 | Dimensão degenerada | não usada: nenhuma fonte pública traz identificador de matrícula, turma ou docente |
+| Dimensão com vários papéis | avaliada para `tempo` e não usada: o tipo de ano fica explícito em `tipoAno` |
 | Particionamento da dimensão, dimensão multivalorada | não necessárias |
 
 **Ressalva sobre `ofertaEtapa`.** As flags de oferta do Censo significam que a escola “possui uma ou mais matrículas” na etapa; logo, a oferta coincide com a existência de linha com `qtMatriculas > 0` na estrela 1. A tabela sem fatos não traz informação nova: ela torna explícita a cobertura (que escola oferta que etapa) e simplifica as consultas de contagem e de ausência (Q7). Uma alternativa que não se deriva da matrícula é registrar a **situação de funcionamento** da escola por ano (em atividade, paralisada, extinta; `TP_SITUACAO_FUNCIONAMENTO` [P]), que inclui escolas sem matrícula. A escolha fica registrada em [`priorizacao.md`](priorizacao.md).

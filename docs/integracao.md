@@ -10,6 +10,8 @@ A integração é necessária quando o mesmo dado vem de fontes diferentes ou de
 | Município | código IBGE de 7 dígitos | Censo (`CO_MUNICIPIO`), Indicadores, IBGE |
 | UF | `ID_UF`/código IBGE de 2 dígitos | todas; única geografia real do SAEB |
 
+`ID_ESCOLA` do IDEB é o mesmo código INEP de `CO_ENTIDADE` (8 dígitos) [V]. As planilhas podem trazê-lo como número; o ETL padroniza para texto de 8 dígitos antes de comparar e procura o código em todas as versões da dimensão `escola`, não só no Censo mais recente: em São Carlos, a única escola de ensino médio do IDEB sem par no Censo de 2024 (SESI 106, 35115228) foi extinta em 2022 e casa com os Censos anteriores.
+
 O SAEB **não** se junta ao Censo por escola nem por município: os códigos são máscaras (fictícios, iniciados em 6).
 
 ## 2. Padronização de valores
@@ -21,7 +23,7 @@ O SAEB **não** se junta ao Censo por escola nem por município: os códigos sã
 | Sexo | colunas feminino/masculino | feminino, masculino |
 | Etapa e série | colunas `QT_MAT_*` por etapa, colunas de etapa dos Indicadores, etapas do IDEB e do AFD, série do SAEB | tabela de-para única (série ≺ etapa ≺ nível); Censo e Indicadores entram no nível de etapa |
 | Localização da escola | Censo `TP_LOCALIZACAO`; Indicadores `Localização` em texto | urbana, rural |
-| Tempo | ano-censo (maio); ano letivo do rendimento; edição bienal do IDEB e do SAEB; ano do Censo Demográfico | uma linha por `ano` na dimensão `tempo`; o significado do ano vem do papel da chave no fato (ano letivo e ano de coleta no rendimento, dimensão com vários papéis) |
+| Tempo | ano-censo (maio); ano letivo do rendimento; edição bienal do IDEB e do SAEB; ano do Censo Demográfico | uma linha por par (`ano`, `tipoAno`) na dimensão `tempo`; cada fato aponta para a linha da sua origem, e estrelas diferentes se juntam pelo atributo `ano` |
 | Faixa etária × etapa | idades simples do IBGE; etapas do Censo | tabela de-para versionada: 0–3 creche, 4–5 pré-escola, 6–10 anos iniciais, 11–14 anos finais, 15–17 médio (o Dicionário de Indicadores usa 4–6 para a pré-escola e 7–14 para o fundamental) |
 | Notas do IDEB | colunas de nota, taxa de aprovação e Ideb por etapa; `ND` e `-` | valores especiais viram nulo; `ID_ESCOLA` = `CO_ENTIDADE` |
 

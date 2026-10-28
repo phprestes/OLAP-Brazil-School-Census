@@ -37,7 +37,7 @@ Definições usadas, do material de aula:
 
 **Pergunta:** qual a taxa média de distorção idade-série e de abandono por dependência administrativa e etapa, por ano, no território, comparada à da UF e à do país?
 
-**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1, da mesma escola, etapa e ano letivo (papel `chaveTempoLetivo` da dimensão `tempo`). Exemplo, São Carlos, anos finais, ano letivo de 2023: abandono de 0,87% na rede estadual, 0,21% na municipal e 0,0% na privada.
+**Operação:** *roll-up* de escola para município, UF, região e país (hierarquia de `escola`), com a abertura por dependência; o sentido inverso (*drill-down*) leva de volta às escolas. As taxas são razões e a média é ponderada pelas matrículas da estrela 1, da mesma escola, etapa e ano (o ano letivo *t* junta com o Censo *t* pelo atributo `ano` da dimensão `tempo`). Exemplo, São Carlos, anos finais, ano letivo de 2023: abandono de 0,87% na rede estadual, 0,21% na municipal e 0,0% na privada.
 
 **Decisão:** em que etapa e em que rede concentrar a busca ativa, o reforço e a correção de fluxo; verificar se o território está melhor ou pior que a UF e o país.
 

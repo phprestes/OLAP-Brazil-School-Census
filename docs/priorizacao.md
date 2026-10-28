@@ -17,7 +17,7 @@ O modelo tem 9 estrelas e 10 consultas; o enunciado exige 2 estrelas, 3 assuntos
 | # | Estrela | Por que fica nessa posição | Recursos das aulas que leva |
 |---|---|---|---|
 | 1 | `matricula` (1) | base de tudo: Q1 e Q4, e pesos de Q2, Q5, Q6 e Q10; fonte estável e já conferida | estrela, hierarquias geográfica e de etapa |
-| 2 | `rendimentoDistorcao` (2) | fluxo escolar (Q2); segunda fonte (Indicadores), com integração real (dependência em texto × código) | dimensão com vários papéis (`tempo`) |
+| 2 | `rendimentoDistorcao` (2) | fluxo escolar (Q2); segunda fonte (Indicadores), com integração real (dependência em texto × código) | tipo de ano explícito em `tempo` |
 | 3 | `populacao` (7) | dá a Q6, a pergunta de maior valor de decisão (cobertura de vagas contra as metas do PNE); fonte pequena e simples | dimensão conformada reduzida (`localizacao`), segunda plataforma (IBGE) |
 | 4 | `turmasDocentes` (3) | capacidade instalada (Q3, o *slice and dice* do núcleo), turmas para a Q10 e peso do AFD; mesma fonte da estrela 1, custo baixo | medida semiaditiva entre etapas e escolas |
 | 5 | `desempenhoEscolar` (4) | aprendizagem por escola; indispensável para a priorização (Q5) e para a Q8; um único arquivo (edição de 2025) traz todas as edições | — |
@@ -51,4 +51,4 @@ Se o grupo quiser manter um fato sem fatos que não seja redundante, a substitut
 | **Recomendado** | 1, 2, 3, 7, 4, 9 | mínimo + Q5 (sem a estrela 5), Q8, Q10 | + IDEB | formação docente, equidade por UF, fato sem fatos |
 | **Completo** | as 9 | as 10 | as 5 | — |
 
-O cenário recomendado mantém todos os operadores, as duas fontes exigidas com integração real, a constelação, a bugiganga, a minidimensão, a dimensão com vários papéis e a dimensão conformada reduzida, e corta o que é mais caro (SAEB) ou redundante (oferta). O fato sem fatos só volta se o grupo adotar `funcionamentoEscola`.
+O cenário recomendado mantém todos os operadores, as duas fontes exigidas com integração real, a constelação, a bugiganga, a minidimensão e a dimensão conformada reduzida, e corta o que é mais caro (SAEB) ou redundante (oferta). O fato sem fatos só volta se o grupo adotar `funcionamentoEscola`.

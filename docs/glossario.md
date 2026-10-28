@@ -28,7 +28,7 @@ Termos que aparecem na documentação.
 | **Dimensão degenerada** | Identificador mantido na tabela de fatos, sem tabela de dimensão própria (por exemplo, número da transação). |
 | **Dimensão bugiganga (*junk*)** | Dimensão pequena que agrupa várias flags de baixa cardinalidade. |
 | **Dimensão conformada reduzida** | Versão de uma dimensão com só os níveis mais altos da hierarquia, com os mesmos nomes e valores (aqui, `localizacao` e `unidadeFederacao` em relação a `escola`); permite o *drill-across* entre estrelas de grãos diferentes. |
-| **Dimensão com vários papéis** | Uma única tabela de dimensão referenciada mais de uma vez pela tabela de fatos, uma vez por papel (aqui, `tempo` como ano letivo e ano de coleta no rendimento). |
+| **Dimensão com vários papéis** | Uma única tabela de dimensão referenciada mais de uma vez pela tabela de fatos, uma vez por papel (avaliada para `tempo` e não usada: o modelo guarda o tipo de ano na própria dimensão). |
 | **Minidimensão** | Dimensão separada com atributos que mudam com frequência ou são muito analisados (aqui, `infraestrutura` e `perfilAluno`). |
 | **Fato sem fato** | Tabela de fatos sem medida numérica; registra apenas a ocorrência. |
 | **Aditivo, semiaditivo, não aditivo** | Medida que se soma em todas as dimensões; só em algumas (por exemplo, não no tempo ou não entre etapas); ou em nenhuma (taxas, médias). |
