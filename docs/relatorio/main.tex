@@ -617,14 +617,14 @@ As hierarquias de atributos são escritas com o operador de ordenação parcial 
 
 \begin{table}[H]
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}L{2.2cm}XL{5.4cm}@{}}
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}>{\raggedright\arraybackslash}XL{5.2cm}@{}}
 \toprule
 \textbf{Dimensão} & \textbf{Atributos} & \textbf{Hierarquias} \\\midrule
 \texttt{tempo} & \texttt{chaveTempo} (PK), \texttt{ano}, \texttt{tipoAno}, \texttt{fase} & \texttt{ano} $\prec$ \texttt{fase}. \texttt{tipoAno} é descritivo. \\\addlinespace
 \texttt{escola} & \texttt{chaveEscola} (PK), \texttt{coEntidade}, \texttt{nomeEscola}, \texttt{zona}, \texttt{dependencia}, \texttt{esfera}, \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & \texttt{coEntidade} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}; \texttt{coEntidade} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. \texttt{nomeEscola} é descritivo e \texttt{zona} é classificatório. \\\addlinespace
 \texttt{etapa} & \texttt{chaveEtapa} (PK), \texttt{etapaDetalhada}, \texttt{nivel}, \texttt{faixaEtariaReferencia} & \texttt{etapaDetalhada} $\prec$ \texttt{nivel}. \texttt{faixaEtariaReferencia} é descritivo e depende de \texttt{etapaDetalhada}. \\\addlinespace
-\texttt{infraestrutura} & \texttt{chaveInfraestrutura} (PK), \texttt{temBiblioteca},\texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica} & Nenhuma. Os atributos são indicadores booleanos independentes e apenas descritivos (dimensão bugiganga). \\\addlinespace
-\texttt{grupo\-Adequacao} & \texttt{chaveGrupoAdequacao} (PK), \texttt{grupo}, \texttt{descricao} & Nenhuma. \texttt{descricao} depende de \texttt{grupo}. \\\addlinespace
+\texttt{infraestrutura} & \texttt{chaveInfraestrutura} (PK), \texttt{temBiblioteca}, \texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica} & Nenhuma. Os atributos são indicadores booleanos independentes e apenas descritivos (dimensão bugiganga). \\\addlinespace
+\texttt{grupoAdequacao} & \texttt{chaveGrupoAdequacao} (PK), \texttt{grupo}, \texttt{descricao} & Nenhuma. \texttt{descricao} depende de \texttt{grupo}. \\\addlinespace
 \texttt{faixaEtaria} & \texttt{chaveFaixaEtaria} (PK), \texttt{idade}, \texttt{faixaEscolar}, \texttt{etapaReferencia} & \texttt{idade} $\prec$ \texttt{faixaEscolar}. \texttt{etapaReferencia} é descritivo. \\\addlinespace
 \texttt{localizacao} & \texttt{chaveLocalizacao} (PK), \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. \\
 \bottomrule
