@@ -21,17 +21,20 @@
 \setlength{\parskip}{0.3em}
 \setlist{itemsep=0.15em,topsep=0.3em}
 \renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% nomes de atributos em camelCase não hifenizam; sem isto, estouram a margem
+\setlength{\emergencystretch}{3em}
+\sloppy
 
 % ---------- marcadores de rascunho ----------
-% \rascunhofalse antes da entrega: esconde rótulos de verificação e pendências
+% \rascunhotrue mostra pendências e rótulos de verificação; \rascunhofalse os esconde
 \newif\ifrascunho
-\rascunhotrue
+\rascunhofalse
 \newcommand{\pend}[1]{\ifrascunho\textcolor{red!70!black}{\textbf{[PENDENTE: #1]}}\fi}
 \newcommand{\cod}[1]{\texttt{\detokenize{#1}}}
-% rótulos de verificação da fonte
-\newcommand{\vok}{\ifrascunho\textcolor{green!40!black}{\textbf{[V]}}\fi}   % conferido na fonte oficial ou no arquivo
-\newcommand{\vter}{\ifrascunho\textcolor{orange!80!black}{\textbf{[T]}}\fi}  % fonte secundária/terceiros
-\newcommand{\vpen}{\ifrascunho\textcolor{red!70!black}{\textbf{[P]}}\fi}     % ainda não verificado
+\newcommand{\vok}{\ifrascunho\textcolor{green!40!black}{\textbf{[V]}}\fi}
+\newcommand{\vter}{\ifrascunho\textcolor{orange!80!black}{\textbf{[T]}}\fi}
+\newcommand{\vpen}{\ifrascunho\textcolor{red!70!black}{\textbf{[P]}}\fi}
 
 % ---------- notação das aulas: tabelas de dimensão (brancas) e de fatos (verdes) ----------
 \tikzset{
@@ -41,29 +44,13 @@
 }
 \newcommand{\dimtab}[4]{\node[tbl] (#1) at (#2) {#4}; \node[tnome,above=1pt of #1] {#3};}
 \newcommand{\facttab}[5]{\node[ftbl] (#1) at (#2) {#4\\[2pt]{\color{blue!70!black}#5}}; \node[tnome,above=1pt of #1] {#3};}
-\newcommand{\Tdim}{chaveTempo (PK)\\ano\\fase\\anoAvaliacao}
-\newcommand{\Edim}{chaveEscola (PK)\\coEntidade\\nomeEscola\\zona\\dependencia\\esfera\\municipio\\microrregiao\\mesorregiao\\uf\\regiao\\pais\\\ldots}
-\newcommand{\Xdim}{chaveEtapa (PK)\\serie\\etapaDetalhada\\nivel\\faixaEtariaReferencia}
+\newcommand{\Tdim}{chaveTempo (PK)\\ano\\tipoAno\\fase}
+\newcommand{\Edim}{chaveEscola (PK)\\coEntidade\\nomeEscola\\zona\\dependencia\\esfera\\codMunicipio\\municipio\\uf\\regiao\\pais}
+\newcommand{\Xdim}{chaveEtapa (PK)\\etapaDetalhada\\nivel\\faixaEtariaReferencia}
 \newcommand{\Idim}{chaveInfraestrutura (PK)\\temBiblioteca\\temLabInformatica\\temQuadra\\temInternet\\temBandaLarga\\\ldots}
-
-% ---------- esquema estrela (rascunho TikZ) ----------
-% \estrela{n}{título do fato}{dim1,dim2,...}{medidas}
-\tikzset{
-  fato/.style={draw,thick,rectangle,fill=gray!15,align=center,inner sep=5pt,text width=3.6cm,font=\small},
-  dimn/.style={draw,rectangle,align=center,inner sep=4pt,text width=2.3cm,font=\footnotesize},
-  lig/.style={thick}
-}
-\newcommand{\estrela}[4]{%
-\begin{center}
-\begin{tikzpicture}
-  \node[fato] (f) {\textbf{#2}\\[2pt]\rule{3cm}{0.4pt}\\[2pt]#4};
-  \foreach \d [count=\i] in {#3} {
-    \pgfmathsetmacro{\ang}{90-360/#1*(\i-1)}
-    \node[dimn] (d\i) at (\ang:4.2cm) {\d};
-    \draw[lig] (f) -- (d\i);
-  }
-\end{tikzpicture}
-\end{center}}
+\newcommand{\Gdim}{chaveGrupoAdequacao (PK)\\grupo\\descricao}
+\newcommand{\Adim}{chaveFaixaEtaria (PK)\\idade\\faixaEscolar\\etapaReferencia}
+\newcommand{\Ldim}{chaveLocalizacao (PK)\\codMunicipio\\municipio\\uf\\regiao\\pais}
 
 \begin{document}
 
@@ -74,22 +61,23 @@
 Instituto de Ciências Matemáticas e de Computação -- ICMC\\
 Departamento de Ciências de Computação -- SCC\par}
 \vspace{0.6cm}
-{\large Curso: \pend{nome do curso}\par}
+{\large Curso: Ciências de Computação \par}
 {\large Disciplina SCC0245 -- Processamento Analítico de Dados\par}
 {\large Docente responsável: Profa. Cristina Dutra de Aguiar\par}
 \vspace{2.5cm}
 {\LARGE\bfseries Primeiro Trabalho Prático\par}
 \vspace{0.4cm}
-{\Large Data Warehouse do Censo Escolar da Educação Básica:\\ escolas, municípios e estados brasileiros\par}
+{\Large Data Warehouse do Censo Escolar da Educação Básica\par}
 \vspace{2.5cm}
 \begin{tabular}{ll}
 \textbf{Integrante} & \textbf{Nº USP}\\\midrule
-\pend{Nome 1} & \pend{NUSP}\\
-\pend{Nome 2} & \pend{NUSP}\\
-\pend{Nome 3} & \pend{NUSP}\\
+Larissa Pires Moreira Rocha Duarte  & 15522358\\
+Laura Pazini Medeiros  & 15468452\\
+Luysa de Souza Gonçalves & 15474077\\
+Pedro Henrique de Sousa Prestes & 15507819
 \end{tabular}
 \vfill
-São Carlos, \pend{data de entrega}
+São Carlos, 29/10/2026
 \end{titlepage}
 
 \tableofcontents
@@ -98,304 +86,341 @@ São Carlos, \pend{data de entrega}
 % ======================== RESUMO ========================
 \section*{Resumo}
 \addcontentsline{toc}{section}{Resumo}
-Este trabalho modela um \emph{data warehouse} sobre a educação básica brasileira, configurável para o Brasil, qualquer estado ou qualquer município, com foco inicial em São Carlos/SP. Usa cinco fontes públicas: os microdados do Censo Escolar, os Indicadores Educacionais, os resultados do IDEB por escola e os microdados do SAEB (INEP), e dados territoriais e demográficos do IBGE. São definidos nove esquemas estrela (matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, oferta de etapa, população residente, desempenho por perfil do aluno e infraestrutura) que compartilham dimensões conformadas e formam uma constelação de fatos, e dez consultas analíticas, cada uma ligada a uma decisão de gestão pública. A implementação segue um \emph{lakehouse} em camadas Bronze, Silver e Gold. A análise das fontes mostrou que os microdados públicos do Censo Escolar são publicados \textbf{no nível de escola}, e não de matrícula individual, e que os microdados do SAEB mascaram escola e município; esses fatos determinaram a granularidade dos fatos e o alcance das consultas (Seção~\ref{sec:fontes}). Uma seção própria discute o que mudaria se dados individuais fossem fornecidos (Apêndice~\ref{sec:individual}).
+Este trabalho modela um \emph{data warehouse} sobre a educação básica brasileira, configurável para o Brasil, qualquer estado ou qualquer município, com foco inicial em São Carlos/SP. Usa quatro fontes públicas: os microdados do Censo Escolar, os Indicadores Educacionais e os resultados do IDEB por escola, publicados pelo INEP, e os dados territoriais e demográficos do IBGE. São definidos sete esquemas estrela (matrícula, rendimento e distorção, turmas e docentes, desempenho escolar, formação docente, população residente e infraestrutura) que compartilham dimensões conformadas e formam uma constelação de fatos, e oito consultas analíticas, cada uma ligada a uma decisão de gestão pública. A análise das fontes mostrou que os microdados públicos do Censo Escolar são publicados \textbf{no nível de escola}, e não de matrícula individual, e que a matrícula por série só existe nos arquivos a partir de 2023; esses fatos determinaram a granularidade dos fatos e o alcance das consultas (Seção~\ref{sec:fontes}).
 
 % ======================== 1. DESCRIÇÃO DO PROBLEMA ========================
 \section{Descrição do Problema}
 
 \subsection{Tema geral e justificativa}
-O tema é o \textbf{acompanhamento da oferta, do fluxo e das condições da educação básica} a partir do Censo Escolar. O Censo é o principal levantamento estatístico da educação básica brasileira, realizado anualmente pelo INEP com todas as escolas públicas e privadas, em dois momentos: a Matrícula Inicial (escolas, gestores, turmas, alunos e docentes) e a Situação do Aluno, ao final do ano letivo~\cite{bd_ce}. Seus resultados alimentam indicadores e planos de política educacional, o que torna o tema relevante para gestão pública.
+O tema é o \textbf{acompanhamento da oferta, do fluxo, do rendimento e das condições da educação básica} a partir do Censo Escolar. O Censo é o principal levantamento estatístico da educação básica brasileira, realizado anualmente pelo INEP com todas as escolas públicas e privadas~\cite{bd_ce}.
 
-O tema é adequado a um \emph{data warehouse} por três motivos: (i)~os dados são publicados em série anual com estrutura documentada; (ii)~as perguntas de gestão são naturalmente dimensionais (quantas matrículas, por etapa, rede, escola e ano; como evolui a distorção idade-série); e (iii)~existem fontes complementares com chaves comuns (código INEP da escola, código IBGE do município), o que permite integração real. Há precedente acadêmico de \emph{data warehouse} sobre indicadores do INEP para gestores municipais~\cite{ufsm_dw} e um projeto aberto recente com arquitetura dimensional sobre as mesmas fontes~\cite{azupdados}; o diferencial deste trabalho é a constelação de fatos com infraestrutura, fluxo, oferta e desempenho e o escopo configurável do nacional ao municipal.
+Este projeto justifica-se pela sua direta utilidade na modernização da gestão pública e no apoio à formulação de políticas educacionais em nível municipal, com foco prioritário em São Carlos. Partindo de problemas concretos da gestão local --- como o planejamento da oferta de vagas na educação infantil, o dimensionamento de turmas e professores, o monitoramento da distorção idade-série e o combate às taxas de abandono escolar ---, o trabalho explora a integração de dados públicos heterogêneos (microdados do Censo Escolar, Indicadores Educacionais do INEP, resultados do IDEB e bases territoriais e demográficas do IBGE).
 
-\subsection{Escopo geográfico}\label{sec:escopo}
-O modelo foi pensado para qualquer território: Brasil, região, UF, município e escola formam a hierarquia, e o recorte é uma configuração do pipeline, não uma limitação dos dados. As demais fontes publicam o país inteiro: o arquivo de escola do Censo de 2024 tem 215.545 linhas, 27 UFs e 5.570 municípios \vok; os Indicadores por escola cobrem todo o país; e a API do IBGE lista os municípios. A exceção é o SAEB, cuja geografia real só chega à UF; por isso sua estrela é de grão de UF, e o desempenho por escola vem do IDEB (Seção~\ref{sec:ideb}). Os exemplos deste relatório usam São Carlos (código IBGE 3548906) e o Estado de São Paulo apenas como ilustração; a camada Bronze e a Silver são sempre nacionais e a Gold materializa o recorte configurado (Apêndice~\ref{sec:impl}).
+Ao consolidar essas informações em um modelo dimensional cruzado, o \emph{data warehouse} transforma dados brutos em evidências analíticas. Isso permite que gestores públicos, como a Secretaria Municipal de Educação (SME), avaliem a relação entre a cobertura de vagas, a infraestrutura das escolas, a formação dos professores, o fluxo dos alunos e a qualidade do aprendizado. Dessa forma, o projeto fornece os subsídios necessários para decisões estratégicas, como a priorização de escolas para programas de busca ativa escolar e a alocação eficiente de investimentos, promovendo a transparência, embasando a avaliação contínua de políticas públicas e melhorando a prestação de serviços ao cidadão são-carlense.
 
-\subsection{Contexto: o município de São Carlos}
-São Carlos tem código IBGE 3548906, pertence à microrregião de São Carlos, mesorregião de Araraquara, região geográfica imediata de São Carlos e intermediária de Araraquara~\cite{ibge_localidades}. O IBGE aponta 254.857 habitantes no Censo 2022 e estimativa de 266.427 para 2025~\cite{ibge_cidades}. O município reúne redes municipal, estadual, federal e privada, de modo que o recorte permite comparar redes sob a mesma geografia. Nos anos finais do ensino fundamental, os microdados do Censo registram 12.192 matrículas em 2024, das quais 8.112 na rede estadual, 847 na municipal e 3.233 na privada. O portal QEdu~\cite{qedu_sc} disponibiliza indicadores por escola que servem de referência para conferir os resultados.
+O tema é adequado a um \emph{data warehouse} porque os dados são publicados em série anual com estrutura documentada, as perguntas de gestão são naturalmente dimensionais (quantas matrículas, por etapa, rede, escola e ano; como evolui a distorção idade-série), e existem fontes complementares com chaves comuns (código INEP da escola, código IBGE do município), permitindo integração real. Embora os exemplos usem São Carlos (código IBGE 3548906), todas as fontes cobrem o país inteiro, e o território analisado é um parâmetro das consultas.
 
 \subsection{Decisões que o modelo apoia}\label{sec:decisoes}
-Em vez de partir dos recortes que os dados permitem, o modelo parte das decisões que prefeituras, governos estaduais e o nível federal precisam tomar na educação básica:
+O modelo foi estruturado a partir de problemas concretos da gestão educacional, em especial no âmbito municipal, fornecendo evidências analíticas para as seguintes decisões estratégicas:
 \begin{itemize}
-  \item \textbf{Planejar vagas}: quantas vagas e turmas abrir ou fechar, em que etapa e onde (oferta e demanda);
-  \item \textbf{Medir a cobertura de vagas}: onde a matrícula é menor em relação à população na idade da etapa, o que se liga às metas de atendimento do Plano Nacional de Educação~\cite{pne2026};
-  \item \textbf{Localizar desertos de oferta}: municípios com crianças e jovens na idade de uma etapa e nenhuma escola que a ofereça;
-  \item \textbf{Focar a política de fluxo}: em que etapa e rede concentrar a busca ativa e o reforço, a partir da distorção idade-série e do abandono;
-  \item \textbf{Dimensionar capacidade}: quantas turmas e quantos professores cada rede mantém, e se os professores têm a formação da disciplina que ensinam;
-  \item \textbf{Repartir responsabilidades entre redes}: quem atende cada etapa e como isso mudou;
-  \item \textbf{Dimensionar salas e equipamentos}: onde faltam salas, equipamentos e transporte escolar;
-  \item \textbf{Priorizar escolas e investimentos}: onde intervir primeiro, combinando aprendizagem, fluxo, formação docente e infraestrutura;
-  \item \textbf{Combater desigualdades de aprendizagem}: onde a diferença entre grupos de cor/raça e de nível socioeconômico é maior.
+  \item \textbf{Planejar a oferta de vagas e turmas}: saber quantas matrículas cada etapa tem em cada território e escola, e onde a matrícula é baixa em relação à população na idade da etapa (particularmente na creche e na pré-escola), para decidir onde abrir vagas e turmas. A cobertura da creche é meta do Plano Nacional de Educação~\cite{pne2026}.
+  \item \textbf{Repartir responsabilidades entre redes}: saber que parcela de cada etapa é atendida pelas redes municipal, estadual e privada, e como isso muda ao longo dos anos.
+  \item \textbf{Dimensionar professores e salas}: quantas turmas e docentes cada rede mantém em cada etapa, e quantas turmas cada sala de aula sustenta.
+  \item \textbf{Direcionar políticas de correção de fluxo escolar}: mapear as escolas e etapas de ensino que concentram as maiores taxas de abandono e de distorção idade-série, permitindo priorizar ações de busca ativa escolar e programas de reforço pedagógico.
+  \item \textbf{Priorizar escolas para intervenção}: identificar as escolas que combinam IDEB baixo, fluxo ruim e muitas disciplinas dadas por professores sem a formação adequada.
+  \item \textbf{Alocar investimentos em infraestrutura de forma eficiente}: cruzar a disponibilidade de recursos físicos e tecnológicos (acesso à internet, bibliotecas, espaços esportivos) com as taxas de abandono e o IDEB, decidindo onde as intervenções estruturais são mais urgentes.
 \end{itemize}
 Cada consulta da Seção~\ref{sec:consultas} corresponde a uma dessas decisões.
 
-\subsection{Fontes de dados}\label{sec:fontes}
-O enunciado exige pelo menos duas fontes. As fontes foram analisadas nos portais oficiais e nos arquivos que publicam, incluindo dicionários e leia-me. Os rótulos indicam o grau de verificação: \vok~conferido na fonte oficial ou no arquivo; \vter~conferido apenas em fonte secundária ou de terceiros; \vpen~ainda não conferido. O registro das consultas está no Apêndice~\ref{ap:registro}.
-
-\begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.5cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Fonte} & \textbf{Grão publicado} & \textbf{Papel no modelo} \\\midrule
-1. Microdados do Censo Escolar (INEP) & escola $\times$ ano & tabelas de fatos \texttt{matricula}, \texttt{turmasDocentes}, \texttt{ofertaEtapa} e \texttt{infraestruturaEscola}; dimensões \texttt{escola} e \texttt{infraestrutura} \\
-2. Indicadores Educacionais (INEP) & escola $\times$ etapa (e série) $\times$ ano & estrelas 2 e 5 \\
-3. IDEB por escola (INEP) & escola $\times$ etapa $\times$ edição & estrela 4 \\
-4. SAEB, microdados (INEP) & aluno (escola e município mascarados) & estrela 8, nível UF \\
-5. IBGE & município; município $\times$ idade & \texttt{populacao}; dimensões \texttt{localizacao}, \texttt{unidadeFederacao}, \texttt{faixaEtaria} e a hierarquia geográfica de \texttt{escola} \\
-\bottomrule
-\end{tabularx}
-\caption{Fontes, grão publicado e papel no modelo.}
-\end{table}
-
-\subsubsection{Fonte 1: Microdados do Censo Escolar (INEP)}
-Um arquivo ZIP por ano, de 1995 a 2025, sob licença Creative Commons Atribuição-SemDerivações 3.0 (CC BY-ND 3.0); o padrão de URL é \url{https://download.inep.gov.br/dados_abertos/microdados_censo_escolar_AAAA.zip}, com a exceção de 2025, cujo nome termina com sublinhado~\cite{inep_microdados_ce} \vok.
-
-\paragraph{Descoberta que determina o modelo.} A ideia inicial do projeto era modelar a \textbf{matrícula individual} (aluno $\times$ turma $\times$ escola $\times$ ano). Isso deixou de ser possível com os dados públicos do INEP: a divulgação de microdados por aluno, turma e docente foi interrompida e substituída por arquivos ao nível de escola, por incompatibilidade com a LGPD, como o próprio INEP registra e como mostra o estudo da UFMG sobre o risco de reidentificação (Apêndice~\ref{sec:individual}). O leia-me de cada pacote informa que, em atendimento à Lei de Acesso à Informação e à LGPD, os microdados \emph{passam a ser estruturados ao nível de estabelecimento de ensino}~\cite{inep_leiame,inep_manual2024} \vok. O leia-me de 2015 também descreve um único arquivo ao nível de escolas, ou seja, os anos anteriores foram republicados no formato novo \vok. Na composição dos pacotes:
-\begin{itemize}
-  \item \textbf{2015 a 2024}: um único CSV \cod{microdados_ed_basica_AAAA.csv} (190 a 225~MB), com dicionário XLSX, questionários, leia-me e \emph{md5}; em 2023 e 2024 há também \cod{suplemento_cursos_tecnicos} \vok.
-  \item \textbf{2025}: o layout muda. O pacote traz seis tabelas: Escola (290 colunas), Matrícula (263), Turma (218), Docente (184), Gestor Escolar (88) e Curso Técnico (49, o antigo suplemento) \vok. Todas continuam ao nível de escola: a tabela de matrícula tem colunas \cod{QT_MAT_*}, não registros de aluno.
-  \item \textbf{Chave}: \cod{CO_ENTIDADE} (código INEP da escola) em todas as tabelas; o leia-me de 2025 mostra a junção entre as tabelas e a agregação por Brasil, região, UF e município \vok.
-  \item \textbf{Matrícula}: total (\cod{QT_MAT_BAS}), por etapa em todos os anos (por exemplo \cod{QT_MAT_INF_CRE}, \cod{QT_MAT_FUND_AF}, \cod{QT_MAT_MED}) e por série (\cod{QT_MAT_FUND_AF_6} a \cod{_9}) só nos arquivos de 2023 em diante, embora o dicionário indique coleta desde 2007 (os arquivos de 2015, 2020 e 2022 têm 40 colunas \cod{QT_MAT_*}; os de 2023 e 2024, 78), tempo integral por etapa (\cod{*_INT}) e turno por etapa (\cod{*_D}, \cod{*_DM}, \cod{*_DV}, \cod{*_N}) \vok.
-  \item \textbf{Perfil}: os dicionários de 2024 e de 2025 mostram que sexo, cor/raça e faixa etária existem \textbf{apenas sobre o total da educação básica} (\cod{QT_MAT_BAS_FEM}, \cod{QT_MAT_BAS_BRANCA}, \cod{QT_MAT_BAS_0_3} etc.), sem cruzamento com etapa ou dependência, em todos os anos de 2007 a 2024 e na tabela de 2025 \vok.
-  \item \textbf{Escola}: a tabela de 2025 tem 213 colunas \cod{IN_*} (infraestrutura), 32 \cod{QT_*} e 16 \cod{TP_*}; endereço, bairro, CEP e distrito existem em todos os anos \vok.
-  \item \textbf{Oferta de etapa}: as flags \cod{IN_INF_CRE}, \cod{IN_INF_PRE}, \cod{IN_FUND_AI}, \cod{IN_FUND_AF}, \cod{IN_MED} e \cod{IN_EJA} indicam que a escola ``possui uma ou mais matrículas'' na etapa \vok.
-  \item \textbf{Docentes}: o INEP informa, em nota de 01/11/2022, que as contagens de docentes dos microdados de 2007 a 2021 tinham um deslocamento de linhas, corrigido em versões republicadas~\cite{inep_nota_docentes} \vok.
-\end{itemize}
-Cuidados relatados por terceiros: códigos sentinela 88888, 99999 e 77777 em colunas \cod{QT_*} e ausência gravada como 0 até 2021 e como nulo depois~\cite{azupdados} \vter. Dados individuais ficam restritos ao Serviço de Acesso a Dados Protegidos (Sedap)~\cite{inep_sedap}; a mudança de divulgação foi noticiada em 2022~\cite{folhape2022,iede2022} \vter.
-
-\subsubsection{Fonte 2: Indicadores Educacionais (INEP)}\label{sec:indicadores}
-Indicadores calculados pelo INEP a partir do Censo, publicados em níveis Brasil/regiões/UFs, municípios e \textbf{escolas}~\cite{inep_indicadores}. Usamos as taxas de distorção idade-série (TDI)~\cite{inep_tdi} e de rendimento (aprovação, reprovação e abandono)~\cite{inep_rendimento}. Suas definições constam do Dicionário de Indicadores Educacionais~\cite{inep_dicionario_ind}: a TDI é o percentual de alunos de uma série com idade superior à recomendada (item D.2), e as taxas de rendimento são percentuais da matrícula total (item D.5) \vok. Foram analisadas as 22 planilhas \cod{ESCOLAS} de 2015 a 2025 \vok:
-\begin{itemize}
-  \item cada arquivo tem uma planilha, título de três linhas, rótulos em dois níveis, uma linha de nomes técnicos (\cod{NU_ANO_CENSO}, \cod{CO_MUNICIPIO}, \cod{CO_ENTIDADE}, \cod{NO_DEPENDENCIA}\ldots) e uma linha por escola;
-  \item o formato é \textbf{largo}: a distorção tem colunas \cod{FUN_CAT_0}, \cod{FUN_AI_CAT_0}, \cod{FUN_AF_CAT_0}, \cod{FUN_01\ldots09_CAT_0}, \cod{MED_CAT_0}, \cod{MED_01\ldots04_CAT_0}; o rendimento tem três blocos (aprovação \cod{1_CAT_*}, reprovação \cod{2_CAT_*}, abandono \cod{3_CAT_*}) com total, anos iniciais, anos finais, séries e não seriado;
-  \item valores em porcentagem; célula sem dado vem como \cod{--}; a dependência vem em \textbf{texto}, não em código;
-  \item o layout é estável de 2016 a 2025, com diferenças: em 2015 a coluna de dependência chama-se \emph{Rede}, há \emph{Código da UF} e os nomes técnicos são outros (\cod{TDI_FUN}, \cod{TIPOLOCA}, \cod{DEPENDAD}); a distorção passa de 27 para 26 colunas em 2022; o rendimento tem 63, 64 ou 84 colunas conforme o ano, por colunas vazias de células mescladas;
-  \item São Carlos tem de 72 a 82 linhas de escola por ano; a distorção de 2015 tem 140, das quais 68 sem nenhum valor (escolas sem fundamental ou médio) e 72 com valor, em linha com os demais anos.
-\end{itemize}
-Além de rendimento e distorção, usamos a \textbf{adequação da formação docente} (AFD), por escola, de 2016 a 2025 \vok. A unidade do indicador é a \emph{docência}, cada professor em cada disciplina e turma; o AFD dá o percentual das docências da escola, por etapa (educação infantil, fundamental, anos iniciais, anos finais, médio, EJA fundamental e EJA médio), em cada um de cinco grupos~\cite{inep_afd2014} \vok: (1)~licenciatura na disciplina ou bacharelado com complementação pedagógica; (2)~bacharelado na disciplina sem complementação; (3)~licenciatura em outra área; (4)~outra formação superior; (5)~sem superior completo. Os cinco grupos somam 100\% em cada escola e etapa. A complexidade de gestão (ICG) foi avaliada e não é usada, porque nenhuma consulta depende dela. A média de alunos por turma, também por escola, serve para conferir o cálculo a partir do Censo.
-
-Os links não seguem um padrão único entre anos (por exemplo \cod{tx_rend_escolas_AAAA.zip}, \cod{TX_REND_ESCOLAS_2018.zip}, \cod{TAXA_REND_2017_ESCOLAS.zip}) e devem ser listados \vok. Os nomes técnicos mudam: o rendimento usa nomes antigos (\cod{tap_*}, \cod{TIPOLOCA}) até 2020 e novos (\cod{1_CAT_*}, \cod{NO_DEPENDENCIA}) a partir de 2021; a distorção, até 2018 e a partir de 2019 \vok. O rendimento do ano letivo só é apurado no Censo do ano seguinte, e o ano no nome do arquivo é o \textbf{ano letivo}: as taxas de aprovação por série do arquivo de 2021 coincidem com as do IDEB 2021 em 96 de 96 casos em São Carlos, e as do arquivo de 2022 em só 53 \vok.
-
-\subsubsection{Fonte 3: IDEB por escola (INEP)}\label{sec:ideb}
-O Ideb combina o desempenho no SAEB com o fluxo escolar do Censo e vai de 0 a 10~\cite{inep_ideb}. O INEP publica os resultados por escola e etapa, com o código real da escola e do município, o que dá o desempenho do SAEB no nível da escola, ao contrário dos microdados do SAEB, que mascaram esses códigos \vok. O arquivo da edição de 2025, publicado em julho de 2026 (\url{https://download.inep.gov.br/ideb/resultados/}), traz por escola \textbf{todas as edições de 2005 a 2025}, uma coluna por edição \vok. Para cada edição há a taxa de aprovação por série, o indicador de rendimento (P), as notas de matemática e de português, a nota média padronizada (N) e o Ideb observado (N $\times$ P), além das metas projetadas até 2021; `ND' e `-' marcam ausência. O arquivo de anos finais tem 48.021 linhas; em São Carlos, 28 escolas, com Ideb observado em 17 a 24 delas, conforme a edição. O código da escola coincide com o do Censo de 2024: 29 de 29 escolas de anos iniciais, 28 de 28 de anos finais e 25 de 26 de ensino médio \vok.
-
-\subsubsection{Fonte 4: SAEB, microdados (INEP)}\label{sec:saeb}
-Microdados bienais do Sistema de Avaliação da Educação Básica, em ZIP por edição (2019: 635~MB; 2021: 664~MB; 2023: 694~MB)~\cite{saeb_leiame2023} \vok. As três edições têm a mesma estrutura \vok:
-\begin{itemize}
-  \item uma linha por \textbf{aluno} avaliado, em arquivos por série (5º e 9º ano do fundamental, 3º/4º ano do médio), mais tabelas de escola, professor, diretor, secretário municipal e itens;
-  \item variáveis úteis: cor ou raça respondida pelo aluno (\cod{TX_RESP_Q002} em 2019; \cod{TX_RESP_Q04} em 2021 e 2023: A branca, B preta, C parda, D amarela, E indígena, F não quero declarar), \cod{ID_SERIE}, \cod{IN_PUBLICA} (pública ou privada, sem separar estadual e municipal), proficiências em língua portuguesa e matemática, pesos do aluno e \cod{ID_UF}; nas edições de 2021 e 2023 há também \cod{NU_TIPO_NIVEL_INSE}, o grupo de nível socioeconômico do aluno (1 a 8);
-  \item \textbf{os códigos de escola e de município são máscaras} nas três edições: o dicionário e o leia-me os descrevem como códigos fictícios, iniciados em 6, usados por causa da LGPD. Conferido nos dados de 2023: o código 3548906 não existe em \cod{ID_MUNICIPIO}, e nenhuma das 177 escolas de São Carlos do Censo 2024 aparece em \cod{ID_ESCOLA}.
-\end{itemize}
-Logo, os microdados do SAEB \textbf{não permitem isolar um município nem juntar escolas ao Censo}; só \cod{ID_UF} é real. Servem à estrela 8, no \textbf{nível da UF}, com média ponderada pelo peso do aluno. Um teste com o 9º ano de São Paulo (proficiência média em matemática, rede pública, branca/preta/parda) deu 271,4/249,3/262,8 em 2019, 267,9/247,1/259,0 em 2021 e 265,4/244,3/254,4 em 2023. A rede privada tem cerca de mil alunos na amostra paulista, então suas médias por cor/raça têm pouca precisão.
-
-\subsubsection{Fonte 5: IBGE (territorial e demográfica)}
-(a)~A API de Localidades lista os 5.571 municípios com sua hierarquia (para São Carlos: microrregião 35025, mesorregião 3505, região imediata 350037, região intermediária 3509, UF 35, Sudeste)~\cite{ibge_localidades} \vok; (b)~a tabela 9514 do SIDRA traz a população do Censo 2022 por município e idade simples (0 a 100 anos ou mais); São Carlos: 254.857 habitantes~\cite{ibge_sidra9514} \vok. A população por idade vem do SIDRA (Sistema IBGE de Recuperação Automática, o banco de tabelas do IBGE, consultável pelo site ou por API), tabela 9514 (Censo 2022): uma chamada por UF devolve as idades de 0 a 17 anos de todos os municípios (São Paulo: 645 municípios $\times$ 18 idades), dentro do limite de 50.000 valores por chamada \vok. Em São Carlos: 10.626 pessoas de 0 a 3 anos, 6.082 de 4 e 5, 15.013 de 6 a 10, 11.558 de 11 a 14 e 9.187 de 15 a 17. O Dicionário de Indicadores define a \textbf{taxa de escolarização bruta} (item C.3) como a matrícula total em um nível dividida pela população na faixa etária adequada, e diz que pode passar de 100\%~\cite{inep_dicionario_ind} \vok. Em São Carlos, com matrículas e população de 2022, ela dá 57,3\% na creche, 90,9\% na pré-escola, 105,0\% nos anos iniciais, 106,0\% nos anos finais e 105,7\% no médio \vok; os valores acima de 100\% vêm de alunos com atraso e de outros municípios. A taxa líquida não é possível, porque o Censo público não traz a idade dos alunos por etapa; a população vale para um único ano (2022).
-
-\subsubsection{Fontes avaliadas e não adotadas}
-\begin{itemize}
-  \item \textbf{SEDUC-SP}: o portal de dados abertos da Secretaria da Educação tem microdados por aluno da rede estadual (2004 a 2026), com cor/raça, série, rendimento e bairro e CEP de residência. Foi avaliada e \textbf{excluída por decisão do grupo}, por dois motivos. (i)~\emph{Escopo pequeno}: cobre só a rede estadual de um único estado; o modelo foi desenhado para funcionar em qualquer território e em todas as redes, e uma estrela alimentada por uma fonte que existe para uma rede de uma UF não se generaliza (outras UFs têm portais e layouts próprios, e exigiria um mapeamento próprio entre o código de escola da SEDUC e o do INEP). (ii)~\emph{Risco de desanonimização}: o arquivo mantém identificador de aluno, mês e ano de nascimento, sexo, cor/raça, escola e CEP, os mesmos quase-identificadores que, no estudo da UFMG para o INEP, reidentificaram até 29,64\% dos alvos com três atributos e até 75,51\% com dez~\cite{inep_nt5_2021}; o conjunto deve ser tratado como dado pessoal, o que exigiria ambiente restrito e supressão de células pequenas.
-  \item \textbf{SME-SP}: é a rede municipal da capital, não de um município qualquer; não resolve as consultas deste trabalho.
-  \item \textbf{Painéis do INEP} (Oracle BI e Power BI): a página informa consulta por município, rede, etapa e cor/raça~\cite{inep_microdados_ce} \vok, mas o cruzamento e a exportação não foram testados \vpen.
-  \item \textbf{Base dos Dados (BigQuery)}: espelho tratado; o artigo de apresentação cita cobertura de 2009 a 2020~\cite{bd_devto} e a página declara 2007--2025~\cite{bd_ce}; só conferência \vter.
-  \item \textbf{Arquivo de INSE por escola e taxas de transição}: link não localizado \vpen.
-  \item \textbf{Sedap}: exige solicitação formal; ver Apêndice~\ref{sec:individual}.
-\end{itemize}
-
-\subsubsection{Volume}
-Referências de terceiros: 47.088.922 matrículas e 179.286 escolas com matrícula em 2024, reconciliadas com os totais do INEP~\cite{azupdados} \vter; 46,018 milhões de matrículas em 178,76 mil escolas em 2025, segundo cobertura jornalística \vter. Como o grão do Censo é escola $\times$ ano, cada arquivo anual tem cerca de 2$\times10^5$ linhas, e as tabelas de fatos, após o despivotamento por etapa, têm dezenas de milhões de linhas para o Brasil \pend{medir após carregar um ano}. O SAEB acrescenta mais de 2 milhões de linhas por série avaliada e edição, que são agregadas na carga. O volume vem da série temporal, das quebras e dos arquivos do SAEB, não do grão do Censo.
-
 \subsection{Processos de negócio, grão, dimensões e fatos}
+
+\subsubsection{Processos de negócio}
+
+Neste trabalho, optou-se por modelar sete processos de negócio que, em conjunto, permitem um diagnóstico da situação educacional de um território, avaliando demanda, oferta, capacidade, eficiência e qualidade:
+\begin{enumerate}
+    \item \textbf{Matrícula:} mede o volume de atendimento, permitindo identificar a demanda absorvida por etapa de ensino, rede e escola.
+    \item \textbf{Rendimento e distorção:} mede a eficiência do fluxo escolar, evidenciando gargalos como retenção (reprovação), abandono escolar e alunos com idade superior à recomendada para a série (distorção idade-série).
+    \item \textbf{Turmas e docentes:} mede a capacidade instalada de ensino: quantas turmas e quantos professores cada escola mantém em cada etapa.
+    \item \textbf{Desempenho escolar:} mede a qualidade da aprendizagem pelos resultados do IDEB, que combinam as notas do SAEB com a aprovação.
+    \item \textbf{Formação docente:} mede se as disciplinas são dadas por professores com a formação adequada, segundo o indicador de adequação da formação docente (AFD) do INEP.
+    \item \textbf{População residente:} mede a demanda potencial: quantas pessoas há em cada município na idade de cada etapa, segundo o Censo Demográfico 2022.
+    \item \textbf{Infraestrutura:} mede as condições físicas da escola: salas de aula utilizadas e equipamentos.
+\end{enumerate}
+
+Para cada um destes processos, foi definida uma tabela de fatos com o seu respectivo grão, o nível mais detalhado de informação disponível nas fontes públicas, conforme a Tabela~\ref{tab:processos}.
 
 \begin{table}[H]
 \centering\footnotesize
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}L{2.9cm}L{3.0cm}L{3.3cm}X@{}}
 \toprule
 \textbf{Processo (tabela de fatos)} & \textbf{Grão} & \textbf{Dimensões} & \textbf{Fatos} \\\midrule
 1. Matrícula (\texttt{matricula}) & escola $\times$ etapa $\times$ ano-censo & \texttt{tempo}, \texttt{escola}, \texttt{etapa} & \texttt{qtMatriculas} \\
-2. Rendimento e distorção (\texttt{rendimento\allowbreak Distorcao}) & escola $\times$ etapa $\times$ ano letivo & \texttt{tempo} (letivo e coleta), \texttt{escola}, \texttt{etapa}, \texttt{infraestrutura} & \texttt{taxaAprovacao}, \texttt{taxaReprovacao}, \texttt{taxaAbandono}, \texttt{taxaDistorcao} \\
+2. Rendimento e distorção (\texttt{rendimento\allowbreak Distorcao}) & escola $\times$ etapa $\times$ ano letivo & \texttt{tempo}, \texttt{escola}, \texttt{etapa}, \texttt{infraestrutura} & \texttt{taxaAprovacao}, \texttt{taxaReprovacao}, \texttt{taxaAbandono}, \texttt{taxaDistorcao} \\
 3. Turmas e docentes (\texttt{turmas\allowbreak Docentes}) & escola $\times$ etapa $\times$ ano-censo & \texttt{tempo}, \texttt{escola}, \texttt{etapa} & \texttt{qtTurmas}, \texttt{qtDocentes} \\
-4. Desempenho escolar (\texttt{desempenho\allowbreak Escolar}) & escola $\times$ etapa (anos iniciais, anos finais, médio) $\times$ edição bienal & \texttt{tempo}, \texttt{escola}, \texttt{etapa}, \texttt{infraestrutura} & \texttt{notaMatematica}, \texttt{notaPortugues}, \texttt{notaPadronizada}, \texttt{indicadorRendimento}, \texttt{ideb} \\
+4. Desempenho escolar (\texttt{desempenho\allowbreak Escolar}) & escola $\times$ etapa $\times$ edição bienal & \texttt{tempo}, \texttt{escola}, \texttt{etapa}, \texttt{infraestrutura} & \texttt{notaMatematica}, \texttt{notaPortugues}, \texttt{notaPadronizada}, \texttt{indicadorRendimento}, \texttt{ideb} \\
 5. Formação docente (\texttt{formacao\allowbreak Docente}) & escola $\times$ etapa $\times$ grupo de adequação $\times$ ano & \texttt{tempo}, \texttt{escola}, \texttt{etapa}, \texttt{grupoAdequacao} & \texttt{pcDocencias} \\
-6. Oferta de etapa (\texttt{ofertaEtapa}, sem fatos) & escola $\times$ etapa $\times$ ano & \texttt{tempo}, \texttt{escola}, \texttt{etapa} & \texttt{qtOferta} (campo artificial) \\
-7. População residente (\texttt{populacao}) & município $\times$ idade $\times$ ano do Censo Demográfico & \texttt{tempo}, \texttt{localizacao}, \texttt{faixaEtaria} & \texttt{qtPessoas} \\
-8. Desempenho por perfil (\texttt{desempenho\allowbreak Saeb}) & \textbf{UF} $\times$ série $\times$ rede $\times$ perfil $\times$ edição & \texttt{tempo}, \texttt{unidadeFederacao}, \texttt{etapa}, \texttt{rede}, \texttt{perfilAluno} & \texttt{proficienciaLp}, \texttt{proficienciaMt}, \texttt{somaPesosLp}, \texttt{somaPesosMt}, \texttt{qtAlunosAvaliados} \\
-9. Infraestrutura (\texttt{infraestrutura\allowbreak Escola}) & escola $\times$ ano-censo (retrato anual) & \texttt{tempo}, \texttt{escola}, \texttt{infraestrutura} & \texttt{qtSalasUtilizadas}, \texttt{qtEquipDvd}, \texttt{qtEquipSom}, \texttt{qtEquipTv}, \texttt{qtEquipMultimidia} \\
+6. População residente (\texttt{populacao}) & município $\times$ idade $\times$ ano do Censo Demográfico & \texttt{tempo}, \texttt{localizacao}, \texttt{faixaEtaria} & \texttt{qtPessoas} \\
+7. Infraestrutura (\texttt{infraestrutura\allowbreak Escola}) & escola $\times$ ano-censo & \texttt{tempo}, \texttt{escola}, \texttt{infraestrutura} & \texttt{qtSalasUtilizadas}, \texttt{qtEquipDvd}, \texttt{qtEquipSom}, \texttt{qtEquipTv}, \texttt{qtEquipMultimidia} \\
 \bottomrule
 \end{tabularx}
-\caption{Processos de negócio, grão, dimensões e fatos. Os processos 1 a 3 formam o núcleo; o grão é o mais detalhado que cada fonte publica. A dimensão \texttt{infraestrutura} (bugiganga) reúne os indicadores booleanos das escolas e é usada pelos processos 2, 4 e 9.}
+\caption{Processos de negócio, grão, dimensões e fatos.}\label{tab:processos}
 \end{table}
 
-As estrelas 1 a 6 e 9 têm grão de escola; a 7, de município; e a 8, de UF. Todas se ligam pela hierarquia geográfica (escola $\prec$ município $\prec$ UF $\prec$ região $\prec$ país), que fica dentro de \texttt{escola} e é repetida, nos níveis agregados, em \texttt{localizacao} e \texttt{unidadeFederacao}. Em todo o texto, $a \prec b$ significa que $a$ é mais detalhado que $b$.
+\paragraph{Por que o grão é a escola e a etapa.} A ideia inicial era o grão de matrícula individual (aluno $\times$ turma $\times$ escola $\times$ ano). Isso não é possível com dados públicos: o INEP publica os microdados do Censo ao nível de escola, em atendimento à Lei de Acesso à Informação e à LGPD~\cite{inep_leiame}, depois que um estudo mostrou o risco de reidentificação dos dados individuais~\cite{inep_nt5_2021}. Além disso, os arquivos publicados só trazem matrícula por série a partir de 2023; de 2015 a 2022 há apenas o total por etapa. Para manter um grão uniforme em toda a série histórica, as estrelas do Censo e dos Indicadores usam a \textbf{etapa} (creche, pré-escola, anos iniciais, anos finais, ensino médio, EJA).
 
-\paragraph{Etapa, e não série, no grão.} Os arquivos publicados do Censo só trazem matrícula por série a partir de 2023; de 2015 a 2022 há apenas o total por etapa \vok. Por isso as estrelas do Censo e dos Indicadores têm grão de \textbf{etapa} em todos os anos e apontam para o membro ``todas as séries'' de cada etapa da dimensão \texttt{etapa}; os Indicadores publicam a taxa por etapa em todos os anos. Só a Estrela~8 (SAEB) aponta para séries. Uma mesma tabela de fatos nunca mistura os dois níveis.
+\paragraph{Granularidade do tempo.} O nível mais detalhado de tempo é o \textbf{ano}. O Censo é um retrato em uma data de referência anual (a última quarta-feira de maio), o rendimento é do ano letivo, o IDEB é bienal e a população é de 2022; nenhuma fonte pública traz data por matrícula, turma ou docente.
 
-\paragraph{Granularidade do tempo.} O nível mais detalhado de tempo é o \textbf{ano}. O Censo é um retrato em uma data de referência anual (a última quarta-feira de maio), o rendimento é do ano letivo, o IDEB e o SAEB são bienais e a população é de 2022; nenhuma fonte pública traz data por matrícula, turma ou docente.
+\subsubsection{Dimensões: atributos e relacionamentos}
+Para garantir a contextualização dos dados, foram definidas sete dimensões. A seguir, detalha-se o significado de cada dimensão, seus atributos descritivos e como estes se relacionam (formando hierarquias ou agindo como meros descritores). A notação $A \prec B$ indica que $B$ é um nível de agregação de $A$.
 
-\paragraph{O problema de ter cor/raça e sexo apenas sobre o total da escola.} No arquivo da escola, sexo, cor/raça e faixa etária só existem sobre o total da educação básica; não é possível obter cor/raça por etapa por escola. Isso traz problemas: (i)~o total mistura creche, fundamental, médio e EJA, então ``X\% de alunos pretos na escola'' não diz quanto há nos anos finais, e duas escolas com a mesma composição por etapa podem parecer diferentes só porque ofertam etapas distintas (efeito de composição, ou paradoxo de Simpson); (ii)~não há cruzamento com etapa, turno ou tempo integral, nem de sexo com cor/raça; (iii)~o cruzamento com dependência só é possível somando escolas, e sempre sobre o total; (iv)~contornar usando escolas de uma etapa só cobre pouco: em São Carlos, 2024, apenas 16\% das matrículas estaduais dos anos finais estão em escolas só de anos finais (0\% nas municipais e 5\% nas privadas) \vok; (v)~a restrição é deliberada: um estudo da UFMG para o INEP mostrou que, no Censo da Educação Básica de 2019, três quase-identificadores (mês e ano de nascimento e escola) reidentificavam até 29,64\% dos alvos, e dez (incluindo sexo, cor/raça, escola e dependência) até 75,51\%~\cite{inep_nt5_2021} \vok. Por isso o perfil de cor/raça entra no modelo pela aprendizagem, no nível da UF (estrela 8), e não pela matrícula.
+\begin{itemize}
+  \item \textbf{\texttt{tempo}}: representa a referência temporal do fato (\emph{when}).
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{ano} (ano civil de referência), \texttt{tipoAno} (diferencia se o ano é de um Censo Escolar, de um calendário letivo, de uma edição bienal do IDEB ou do Censo Demográfico) e \texttt{fase} (indicador contextual: pré-pandemia até 2019, pandemia em 2020 e 2021, pós-pandemia a partir de 2022).
+      \item \textit{Relacionamentos:} forma a hierarquia simples \texttt{ano} $\prec$ \texttt{fase}. O atributo \texttt{tipoAno} é descritivo e apoia a integração: há uma linha por par (\texttt{ano}, \texttt{tipoAno}).
+  \end{itemize}
 
-\subsubsection{Dimensões}
+  \item \textbf{\texttt{escola}}: representa o estabelecimento de ensino onde o fato ocorre (\emph{where}).
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{coEntidade} (código único do INEP), \texttt{nomeEscola}, \texttt{zona} (urbana ou rural), \texttt{dependencia} (federal, estadual, municipal, privada), \texttt{esfera} (pública, privada), \texttt{codMunicipio} (código IBGE de 7 dígitos), \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais}.
+      \item \textit{Relacionamentos:} forma uma hierarquia administrativa, \texttt{escola} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}, e uma hierarquia geográfica, \texttt{escola} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. Os atributos \texttt{coEntidade} e \texttt{nomeEscola} são identificadores e descritivos; \texttt{zona} é classificatório. É uma dimensão que muda lentamente (técnica~2).
+  \end{itemize}
 
-Todas as tabelas de dimensão têm \textbf{chave artificial} (\texttt{chave}\ldots) e são desnormalizadas, como na dimensão \texttt{filial} das aulas, que traz cidade, estado, região e país na mesma tabela. Atributos como nome, endereço e bairro apenas descrevem; os atributos geográficos e de rede formam hierarquias (ordem parcial $\prec$).
+  \item \textbf{\texttt{etapa}}: representa o estágio educacional (\emph{what}).
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{etapaDetalhada} (creche, pré-escola, anos iniciais, anos finais, ensino médio, EJA fundamental, EJA médio), \texttt{nivel} (educação infantil, ensino fundamental, ensino médio, EJA) e \texttt{faixaEtariaReferencia} (faixa de idade adequada à etapa: 0--3, 4--5, 6--10, 11--14 e 15--17 anos).
+      \item \textit{Relacionamentos:} forma a hierarquia \texttt{etapaDetalhada} $\prec$ \texttt{nivel} $\prec$ Educação Básica. \texttt{faixaEtariaReferencia} é descritivo e liga a etapa à dimensão \texttt{faixaEtaria}.
+  \end{itemize}
 
-\paragraph{tempo.} Um registro por ano. Atributos: \texttt{ano}, \texttt{fase} (pré-pandemia, 2020--2021, pós-pandemia) e \texttt{anoAvaliacao} (se houve SAEB e IDEB no ano). Hierarquia: \texttt{ano} $\prec$ \texttt{fase}. O significado do ano (ano-censo, ano letivo, edição ou Censo Demográfico) vem do papel da chave no fato. No rendimento, que só é coletado no Censo do ano seguinte, \texttt{tempo} é uma \textbf{dimensão com vários papéis}: \texttt{chaveTempoLetivo} (ano letivo avaliado, usado para alinhar com a matrícula) e \texttt{chaveTempoColeta} (Censo que coletou o dado), com uma visão para cada papel, como nas aulas.
+  \item \textbf{\texttt{infraestrutura} (dimensão bugiganga)}: agrupa indicadores booleanos de baixa cardinalidade sobre as condições físicas da escola no ano.
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{temBiblioteca}, \texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica}.
+      \item \textit{Relacionamentos:} nenhum. São atributos puramente descritivos. Cada linha é uma combinação distinta de valores; essa solução evita o inchaço das tabelas de fatos com dezenas de colunas booleanas.
+  \end{itemize}
 
-\paragraph{escola.} Uma linha por escola (e por versão cadastral). Atributos descritivos: \texttt{coEntidade} (código INEP, chave natural), \texttt{nomeEscola}, \texttt{endereco}, \texttt{bairro}, \texttt{distrito}, \texttt{localidadeDiferenciada}; atributos classificatórios: \texttt{zona} (urbana ou rural), \texttt{dependencia}, \texttt{esfera}, e a hierarquia geográfica \texttt{municipio}, \texttt{microrregiao}, \texttt{mesorregiao}, \texttt{regiaoImediata}, \texttt{regiaoIntermediaria}, \texttt{uf}, \texttt{regiao}, \texttt{pais}. Hierarquias: escola $\prec$ município $\prec$ microrregião $\prec$ mesorregião $\prec$ UF $\prec$ região $\prec$ país; município $\prec$ região imediata $\prec$ região intermediária $\prec$ UF; dependência $\prec$ esfera. Fonte: Censo (escola, dependência) e IBGE (hierarquia) \vok. O Censo lista 5.570 municípios e a API do IBGE 5.571; a dimensão registra a diferença. É uma \emph{dimensão que muda lentamente}: usa a \textbf{técnica~2} das aulas (nova tupla, com nova chave artificial, quando um atributo cadastral muda).
+  \item \textbf{\texttt{grupoAdequacao}}: representa a adequação da formação do professor à disciplina que leciona, segundo a Nota Técnica INEP nº 020/2014~\cite{inep_afd2014}.
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{grupo} (1 a 5) e \texttt{descricao}: (1)~licenciatura na disciplina ou bacharelado com complementação pedagógica; (2)~bacharelado na disciplina sem complementação; (3)~licenciatura em outra área; (4)~outra formação superior; (5)~sem curso superior completo.
+      \item \textit{Relacionamentos:} nenhum; \texttt{descricao} depende de \texttt{grupo}.
+  \end{itemize}
 
-\paragraph{etapa.} Atributos: \texttt{serie}, \texttt{etapaDetalhada} (creche, pré-escola, anos iniciais, anos finais, ensino médio, EJA, profissional e especial), \texttt{nivel} e \texttt{faixaEtariaReferencia}. Hierarquia: série $\prec$ etapa detalhada $\prec$ nível $\prec$ Educação Básica. Cada etapa tem também um membro ``todas as séries'', usado pelas estrelas de grão de etapa. Compartilhada por Censo, Indicadores, IDEB e SAEB \pend{montar a tabela de-para entre as quatro fontes}.
+  \item \textbf{\texttt{faixaEtaria}}: representa a idade da população residente (\emph{who}).
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{idade} (0 a 17 anos), \texttt{faixaEscolar} (0--3, 4--5, 6--10, 11--14, 15--17) e \texttt{etapaReferencia} (etapa adequada à faixa).
+      \item \textit{Relacionamentos:} forma a hierarquia \texttt{idade} $\prec$ \texttt{faixaEscolar}. \texttt{etapaReferencia} é descritivo e tem os mesmos valores de \texttt{etapa.faixaEtariaReferencia}.
+  \end{itemize}
 
-\paragraph{infraestrutura (bugiganga).} Atributos booleanos de baixa cardinalidade: \texttt{temBiblioteca}, \texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica}. Dos 254 indicadores \cod{IN_*} do dicionário, \textbf{89 existem em todos os anos de 2015 a 2024} \vok; só essas flags entram. Cada linha é uma combinação distinta de valores, e as tabelas de fatos guardam apenas a chave estrangeira, em vez de dezenas de colunas (solução da dimensão bugiganga das aulas). Como esses atributos mudam com frequência, ficar fora de \texttt{escola} também é a solução de \textbf{minidimensão} das aulas para dimensão que muda rapidamente. A chave usada em cada fato é a combinação da escola no Censo do mesmo ano do fato (ano letivo na Estrela~2, ano da edição na Estrela~4, ano-censo na Estrela~9).
+  \item \textbf{\texttt{localizacao}}: representa o município de residência da população (\emph{where}).
+  \begin{itemize}
+      \item \textit{Atributos:} \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais}.
+      \item \textit{Relacionamentos:} forma a hierarquia \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. Os atributos têm os mesmos nomes, significados e valores dos níveis correspondentes de \texttt{escola}: \texttt{localizacao} é uma versão reduzida da hierarquia geográfica de \texttt{escola}, a partir do município, usada pela estrela de grão municipal.
+  \end{itemize}
+\end{itemize}
 
-\paragraph{grupoAdequacao.} Os grupos 1 a 5 do indicador de adequação da formação docente (AFD) e a descrição de cada um.
+\subsubsection{Fatos: classificação e obtenção}
+As medidas quantitativas variam em comportamento (aditividade) dependendo do processo analisado. Usa-se a classificação das aulas: \emph{aditiva} (soma em todas as dimensões), \emph{semiaditiva} (soma em algumas dimensões) e \emph{não aditiva} (AVG, MAX, MIN, COUNT ou outra função complexa).
 
-\paragraph{faixaEtaria.} Atributos: \texttt{idade} (0 a 17 anos), \texttt{faixaEscolar} (0--3, 4--5, 6--10, 11--14, 15--17) e \texttt{etapaReferencia}. Hierarquia: idade $\prec$ faixa escolar. Liga a população do IBGE à matrícula do Censo pelo par \texttt{etapaReferencia} = \texttt{faixaEtariaReferencia}.
-
-\paragraph{localizacao e unidadeFederacao.} Níveis agregados da hierarquia geográfica de \texttt{escola}, para as estrelas de grão de município e de UF. \texttt{localizacao}: \texttt{codMunicipio}, \texttt{municipio}, \texttt{microrregiao}, \texttt{mesorregiao}, \texttt{regiaoImediata}, \texttt{regiaoIntermediaria}, \texttt{uf}, \texttt{regiao}, \texttt{pais}. \texttt{unidadeFederacao}: \texttt{uf}, \texttt{regiao}, \texttt{pais}. São \textbf{dimensões conformadas reduzidas}: os atributos têm o mesmo nome, significado e valores que em \texttt{escola}, e é por eles que se cruzam estrelas de grãos diferentes.
-
-\paragraph{rede.} \texttt{esfera} (pública ou privada), o único nível de rede que o SAEB distingue; tem os mesmos valores de \texttt{escola.esfera}.
-
-\paragraph{perfilAluno.} \texttt{corRaca} (branca, preta, parda, amarela, indígena, não declarada) e \texttt{nivelSocioeconomico} (grupos 1 a 8), do questionário do SAEB; \emph{não quero declarar} equivale a \emph{não declarada}; em 2019 o nível socioeconômico é ``não disponível''. É uma \textbf{minidimensão}: atributos de baixa cardinalidade, constantemente analisados, separados em tabela própria.
-
-\subsubsection{Dicionário de atributos}\label{sec:dicionario}
-Para cada atributo, a tabela dá o significado, o papel e a origem. \emph{Chave}: chave artificial; \emph{natural}: código da fonte guardado como atributo; \emph{hierárquico}: nível de uma hierarquia; \emph{descritivo}: apenas descreve, sem se relacionar com outros atributos.
-
-{\footnotesize
-\begin{longtable}{@{}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.6cm}@{}}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{2.9cm}L{3.3cm}L{2.1cm}X@{}}
 \toprule
-\textbf{Atributo} & \textbf{Significado} & \textbf{Papel} & \textbf{Povoamento} \\\midrule\endhead
-\multicolumn{4}{@{}l}{\textit{tempo}} \\
-chaveTempo & chave artificial & chave & gerada \\
-ano & ano de referência do fato, conforme o papel & hierárquico & anos das fontes \\
-fase & pré-pandemia (até 2019), 2020--2021, pós-pandemia & hierárquico & regra sobre \texttt{ano} \\
-anoAvaliacao & houve SAEB e IDEB no ano (anos ímpares) & descritivo & regra sobre \texttt{ano} \\\midrule
-\multicolumn{4}{@{}l}{\textit{escola}} \\
-chaveEscola & chave artificial; nova a cada versão cadastral & chave & gerada \\
-coEntidade & código INEP da escola & natural & Censo \cod{CO_ENTIDADE} \\
-nomeEscola & nome da escola & descritivo & Censo \cod{NO_ENTIDADE} \\
-zona & urbana ou rural & descritivo & Censo \cod{TP_LOCALIZACAO}; texto nos Indicadores \\
-localidadeDiferenciada & assentamento, terra indígena, quilombo ou outra área de povos tradicionais & descritivo & Censo \cod{TP_LOCALIZACAO_DIFERENCIADA} \\
-endereco, bairro, distrito & endereço da escola & descritivo & Censo \cod{DS_ENDERECO}, \cod{NO_BAIRRO}, \cod{NO_DISTRITO} \\
-dependencia & federal, estadual, municipal ou privada & hierárquico & Censo \cod{TP_DEPENDENCIA}; texto nos Indicadores e no IDEB \\
-esfera & pública ou privada & hierárquico & regra sobre \texttt{dependencia} \\
-municipio, codMunicipio & nome e código IBGE (7 dígitos) do município & hierárquico & Censo \cod{CO_MUNICIPIO}; nome do IBGE \\
-microrregiao, mesorregiao & divisão regional do IBGE de 1989 & hierárquico & API de Localidades \\
-regiaoImediata, regiaoIntermediaria & divisão regional do IBGE de 2017 & hierárquico & API de Localidades \\
-uf, regiao, pais & UF, grande região, Brasil & hierárquico & API de Localidades \\\midrule
-\multicolumn{4}{@{}l}{\textit{etapa}} \\
-chaveEtapa & chave artificial & chave & gerada \\
-serie & série avaliada pelo SAEB (5º e 9º ano, 3ª série do médio); ``todas'' no membro de etapa, usado pelas estrelas do Censo e dos Indicadores & hierárquico & de-para entre Censo, Indicadores, IDEB, AFD e SAEB \\
-etapaDetalhada & creche, pré-escola, anos iniciais, anos finais, médio, EJA, profissional, especial & hierárquico & de-para \\
-nivel & educação infantil, fundamental, médio, EJA, profissional, especial & hierárquico & de-para \\
-faixaEtariaReferencia & faixa de idade adequada à etapa & descritivo & de-para versionado \\\midrule
-\multicolumn{4}{@{}l}{\textit{infraestrutura}} \\
-chaveInfraestrutura & chave da combinação de flags & chave & gerada \\
-temBiblioteca \ldots{} temEsgotoRedePublica & a escola tem o recurso no ano & descritivo & flags \cod{IN_*} contínuas em 2015--2024 \\\midrule
-\multicolumn{4}{@{}l}{\textit{grupoAdequacao}} \\
-chaveGrupoAdequacao & chave artificial & chave & gerada \\
-grupo & grupo 1 a 5 do AFD (1 = formação na área da disciplina) & descritivo & Indicadores (AFD) \\
-descricao & descrição do grupo (ver Fonte~2) & descritivo & Nota Técnica INEP 020/2014 \\\midrule
-\multicolumn{4}{@{}l}{\textit{faixaEtaria}} \\
-chaveFaixaEtaria & chave artificial & chave & gerada \\
-idade & idade simples, 0 a 17 anos & hierárquico & SIDRA 9514 \\
-faixaEscolar & 0--3, 4--5, 6--10, 11--14, 15--17 & hierárquico & de-para versionado \\
-etapaReferencia & etapa adequada à faixa & descritivo & de-para versionado \\\midrule
-\multicolumn{4}{@{}l}{\textit{localizacao} e \textit{unidadeFederacao}} \\
-chaveLocalizacao, chaveUF & chaves artificiais & chave & geradas \\
-demais & mesmos atributos geográficos de \texttt{escola} & hierárquico & API de Localidades \\\midrule
-\multicolumn{4}{@{}l}{\textit{rede}} \\
-chaveRede & chave artificial & chave & gerada \\
-esfera & pública ou privada & descritivo & SAEB \cod{IN_PUBLICA} \\\midrule
-\multicolumn{4}{@{}l}{\textit{perfilAluno}} \\
-chavePerfil & chave artificial & chave & gerada \\
-corRaca & cor ou raça declarada pelo aluno & descritivo & SAEB \cod{TX_RESP_Q002} (2019), \cod{TX_RESP_Q04} (2021, 2023) \\
-nivelSocioeconomico & grupo 1 a 8 do INSE do aluno & descritivo & SAEB \cod{NU_TIPO_NIVEL_INSE} (2021, 2023) \\
+\textbf{Tabela de fatos} & \textbf{Medida} & \textbf{Classe} & \textbf{Agregação} \\\midrule
+matricula & \texttt{qtMatriculas} & semiaditiva & SOMA entre escolas, municípios e etapas; não se soma no tempo (cada Censo anual é um retrato do estoque de matrículas, e somar anos contaria o mesmo aluno várias vezes). \\\midrule
+rendimento\-Distorcao & \texttt{taxaAprovacao}, \texttt{taxaReprovacao}, \texttt{taxaAbandono}, \texttt{taxaDistorcao} & não aditiva (derivada) & Média ponderada pela quantidade de matrículas. \\\midrule
+turmasDocentes & \texttt{qtTurmas} & semiaditiva & SOMA entre escolas, municípios e etapas; não no tempo. \\
+ & \texttt{qtDocentes} & semiaditiva & SOMA entre escolas e municípios dentro de uma etapa, contando vínculos professor-escola; não entre etapas (um professor atua em mais de uma) nem no tempo. \\\midrule
+desempenho\-Escolar & \texttt{notaMatematica}, \texttt{notaPortugues}, \texttt{notaPadronizada}, \texttt{indicadorRendimento}, \texttt{ideb} & não aditiva (derivada) & Média ponderada pela quantidade de matrículas. \\\midrule
+formacao\-Docente & \texttt{pcDocencias} & não aditiva (derivada) & Média ponderada pela quantidade de turmas. \\\midrule
+populacao & \texttt{qtPessoas} & aditiva & SOMA em todas as dimensões (\texttt{tempo} tem um único valor, 2022). \\\midrule
+infraestrutura\-Escola & \texttt{qtSalasUtilizadas}, \texttt{qtEquipDvd}, \texttt{qtEquipSom}, \texttt{qtEquipTv}, \texttt{qtEquipMultimidia} & semiaditiva & SOMA entre escolas e municípios; não no tempo. \\
 \bottomrule
+\end{tabularx}
+\caption{Medidas, classe de aditividade e função de agregação respectiva.}\label{tab:fatos}
+\end{table}
+
+\paragraph{Explicação dos fatos derivados (não aditivos).} Os fatos de rendimento, desempenho e formação docente são taxas (percentuais) ou índices calculados (como o IDEB, que vai de 0 a 10). Pela sua natureza de razão ou escala, não podem ser somados ao agregar dados de várias escolas ou municípios: a soma das taxas de duas escolas não gera a taxa do município. Eles são obtidos já calculados nos arquivos do INEP, e qualquer consolidação de nível superior (\emph{roll-up}) usa uma função complexa de média ponderada pelo denominador adequado: matrículas da Estrela~1 para as taxas e notas, turmas da Estrela~3 para a formação docente. O IDEB agregado dessa forma é uma aproximação analítica: o INEP calcula o IDEB de redes e municípios a partir das notas da rede inteira, e a média de $N \times P$ não é o produto das médias.
+
+\paragraph{\texttt{pcDocencias}.} O AFD não conta professores, e sim \emph{docências}: cada professor em cada disciplina e turma. \texttt{pcDocencias} é o percentual das docências da escola, na etapa, que caem no grupo; os cinco grupos somam 100\%. Como o número de docências não é publicado, a média ponderada usa as turmas da etapa como aproximação, porque turmas da mesma etapa têm número parecido de disciplinas.
+
+\paragraph{Razões calculadas nas consultas.} \emph{Taxa de escolarização bruta} (matrículas da etapa $\div$ população na faixa etária de referência, item C.3 do Dicionário de Indicadores~\cite{inep_dicionario_ind}), \emph{turmas por sala}, \emph{alunos por sala} e \emph{alunos por projetor} não são guardadas, porque razões não são aditivas: calculam-se no nível pedido, depois de somar numerador e denominador.
+
+\subsubsection{Povoamento e integração de dados}\label{sec:povoamento}
+
+Esta subseção descreve, para cada atributo das tabelas de dimensão e para cada fato, (i)~de qual(is) fonte(s) o dado é obtido, (ii)~se é necessária integração e (iii)~como ela é realizada. As fontes são identificadas como na Seção~\ref{sec:fontes}: \textbf{F1} (microdados do Censo Escolar), \textbf{F2} (Indicadores Educacionais: rendimento, distorção e AFD), \textbf{F3} (IDEB por escola) e \textbf{F4} (IBGE: SIDRA e API de Localidades). Os nomes entre parênteses são os de colunas dos arquivos originais. As dimensões são povoadas antes dos fatos, porque cada fato precisa das chaves artificiais das dimensões.
+
+\paragraph{Conflitos de integração identificados.} Os conflitos abaixo seguem a classificação vista em aula e determinam as transformações das tabelas desta subseção.
+\begin{itemize}
+  \item \textbf{Conflito de nome (sinônimos)}: o código da escola é \cod{CO_ENTIDADE} em F1 e F2 e \cod{ID_ESCOLA} em F3; a dependência administrativa é \cod{TP_DEPENDENCIA} em F1, \cod{NO_DEPENDENCIA} em F2 (\cod{Dependad} nos arquivos antigos) e \cod{REDE} em F3; a zona é \cod{TP_LOCALIZACAO} em F1 e \cod{NO_CATEGORIA} (\cod{TIPOLOCA} nos arquivos antigos) em F2.
+  \item \textbf{Conflito estrutural}: F1 e F2 publicam formato \emph{largo} (uma coluna por etapa, uma linha por escola), e F3 publica uma coluna por edição (\cod{VL_OBSERVADO_2005} a \cod{VL_OBSERVADO_2025}), enquanto o modelo guarda uma linha por escola, etapa e ano. É necessário despivotar as colunas e associar cada uma às dimensões \texttt{etapa} e \texttt{tempo}.
+  \item \textbf{Conflito semântico}: o \emph{ano} significa coisas diferentes em cada fonte (ano-censo em F1, ano letivo em F2, edição bienal em F3, ano do Censo Demográfico em F4); a idade da população (F4) e a etapa da matrícula (F1) medem a mesma demanda em unidades diferentes.
+  \item \textbf{Conflito de valores de atributos}: dependência em código em F1 (1 a 4) e em texto em F2 e F3; zona em código em F1 e em texto em F2; nome, município e dependência da mesma escola podem divergir entre fontes. Usa-se a estratégia de \emph{evitar o conflito}: a confiabilidade de cada provedor é definida antes de olhar os dados. Para atributos cadastrais da escola, a ordem é F1, depois F2 e F3; para nomes de municípios, UF e região, F4.
+  \item \textbf{Conflito de layout entre anos}: F1 é um arquivo único até 2024 e seis tabelas em 2025; em F2, o rendimento usa nomes técnicos antigos até 2020 e a distorção até 2018. Nos arquivos antigos de rendimento, os nomes técnicos não correspondem às séries (por exemplo, \cod{tap_F04} são os anos finais e \cod{tap_F58} o 1º ano); o mapeamento usa os rótulos legíveis da planilha, e não os nomes técnicos.
+\end{itemize}
+
+\paragraph{Regras comuns de qualidade.} As células \cod{--} de F2 e os valores \cod{ND} e \cod{-} de F3 viram \texttt{NULL}. O código 88888 (valor extremo marcado pelo INEP nas quantidades de equipamentos desde 2019) vira \texttt{NULL}. Valores 0 e nulos de matrícula significam que a escola não atende a etapa e não geram linha de fato. Taxas são guardadas em porcentagem (0 a 100), como publicadas, e o IDEB e as notas, na escala do INEP.
+
+% ---------------------------------------------------------------- tempo
+{\footnotesize
+\begin{longtable}{@{}L{2.9cm}L{4.0cm}L{1.7cm}L{5.4cm}@{}}
+\caption{Povoamento da dimensão \texttt{tempo}.}\label{tab:pov_tempo}\\
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endfirsthead
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endhead
+\bottomrule\endlastfoot
+\texttt{chaveTempo} & Gerado pelo ETL & Não & Chave primária artificial (sequência numérica inteira) gerada durante a carga. \\\addlinespace
+\texttt{ano} & F1 e F2 (\cod{NU_ANO_CENSO}; \cod{Ano} nos arquivos antigos de F2); F3 (ano no nome da coluna); F4 (período 2022) & Sim & As quatro fontes expressam o tempo de formas diferentes. O ETL gera um calendário único (2015 a 2025) e a dimensão recebe uma linha por par (\texttt{ano}, \texttt{tipoAno}); cada fato aponta para a linha da sua origem. No rendimento, o ano do arquivo é o \textbf{ano letivo}: as taxas de aprovação por série do arquivo de 2021 coincidem com as do IDEB 2021 em todas as escolas de anos finais de São Carlos. \\\addlinespace
+\texttt{tipoAno} & Gerado pelo ETL & Não & Regra fixa pela origem do fato: ``censo'' (F1: \texttt{matricula}, \texttt{turmasDocentes}, \texttt{infraestruturaEscola}, e F2: \texttt{formacaoDocente}), ``letivo'' (F2: \texttt{rendimentoDistorcao}), ``edição bienal'' (F3: \texttt{desempenhoEscolar}) e ``censo demográfico'' (F4: \texttt{populacao}). \\\addlinespace
+\texttt{fase} & Gerado pelo ETL, a partir de \texttt{ano} & Não & Até 2019, ``pré-pandemia''; 2020 e 2021, ``pandemia''; a partir de 2022, ``pós-pandemia''. \\
 \end{longtable}
 }
 
-\subsubsection{Fatos}
+% ---------------------------------------------------------------- escola
+{\footnotesize
+\begin{longtable}{@{}L{2.9cm}L{4.0cm}L{1.7cm}L{5.4cm}@{}}
+\caption{Povoamento da dimensão \texttt{escola}.}\label{tab:pov_escola}\\
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endfirsthead
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endhead
+\bottomrule\endlastfoot
+\texttt{chaveEscola} & Gerado pelo ETL & Não & Chave primária artificial gerada durante a carga; nova chave a cada versão cadastral. \\\addlinespace
+\texttt{coEntidade} & F1 e F2 (\cod{CO_ENTIDADE}); F3 (\cod{ID_ESCOLA}) & Sim & Chave natural comum, com nomes de coluna diferentes. O código é padronizado para o mesmo tipo e formato nas três fontes e a escola é identificada pela igualdade do código. Sem correspondência em F1, o registro é desconsiderado. Em São Carlos, as escolas do arquivo do IDEB casam com o Censo de 2024 (29 de 29 nos anos iniciais, 28 de 28 nos anos finais, 25 de 26 no médio). \\\addlinespace
+\texttt{nomeEscola} & F1 (\cod{NO_ENTIDADE}); também presente em F2 e F3 & Sim & Em caso de grafia divergente prevalece F1. O nome é normalizado (caixa alta e remoção de espaços repetidos). \\\addlinespace
+\texttt{zona} & F1 (\cod{TP_LOCALIZACAO}, código); F2 (\cod{NO_CATEGORIA}, texto) & Sim & F1 traz 1 (urbana) ou 2 (rural); F2 traz ``Urbana'' ou ``Rural''. Um de-para converte para o rótulo canônico; em divergência, F1 prevalece. \\\addlinespace
+\texttt{dependencia} & F1 (\cod{TP_DEPENDENCIA}); F2 (\cod{NO_DEPENDENCIA}, texto); F3 (\cod{REDE}, texto) & Sim & F1 traz código (1 federal, 2 estadual, 3 municipal, 4 privada) e F2 e F3 trazem texto. Um de-para converte o texto para o código canônico de F1, e a dimensão guarda o código e o rótulo. \\\addlinespace
+\texttt{esfera} & Derivado de \texttt{dependencia} & Não & Federal, estadual e municipal $\rightarrow$ ``pública''; privada $\rightarrow$ ``privada''. \\\addlinespace
+\texttt{codMunicipio} & F1 (\cod{CO_MUNICIPIO}); F2 (\cod{CO_MUNICIPIO}); F3 (\cod{CO_MUNICIPIO}) & Sim & Código IBGE de 7 dígitos nas três fontes. Os códigos de F2 e F3 são comparados com os de F1; em divergência, F1 prevalece. \\\addlinespace
+\texttt{municipio}, \texttt{uf}, \texttt{regiao} & F4 (API de Localidades), pelo código do município & Sim & Os nomes são lidos de F4 pelo código, a mesma fonte usada em \texttt{localizacao}, para que os valores sejam iguais nas duas dimensões. \\\addlinespace
+\texttt{pais} & Constante & Não & ``Brasil''. \\
+\end{longtable}
+}
 
-Usamos as classes de medidas das aulas: \textbf{aditiva} (soma em todas as dimensões, função SOMA), \textbf{semiaditiva} (soma em algumas dimensões) e \textbf{não aditiva} (AVG, MAX, MIN, COUNT ou outra função complexa).
+\noindent Como a escola é uma dimensão que muda lentamente, uma mudança cadastral (por exemplo, de dependência ou de zona) gera, pela técnica~2 vista em aula, uma nova tupla com nova chave artificial. Cada fato aponta para a versão da escola vigente no seu ano.
+
+% ---------------------------------------------------------------- etapa
+{\footnotesize
+\begin{longtable}{@{}L{2.9cm}L{4.0cm}L{1.7cm}L{5.4cm}@{}}
+\caption{Povoamento da dimensão \texttt{etapa}.}\label{tab:pov_etapa}\\
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endfirsthead
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endhead
+\bottomrule\endlastfoot
+\texttt{chaveEtapa} & Gerado pelo ETL & Não & Chave primária artificial gerada durante a carga. \\\addlinespace
+\texttt{etapaDetalhada} & F1 (colunas \cod{QT_MAT_*}, \cod{QT_TUR_*}, \cod{QT_DOC_*}); F2 (colunas por etapa); F3 (um arquivo por etapa) & Sim & Nenhuma fonte tem uma coluna de etapa: o nome da coluna ou do arquivo é que a codifica. Uma tabela de-para (Tabela~\ref{tab:depara_etapa}) associa cada coluna e arquivo a (\texttt{etapaDetalhada}, \texttt{nivel}). \\\addlinespace
+\texttt{nivel} & Mesmo de-para & Sim & Educação infantil, ensino fundamental, ensino médio e EJA. \\\addlinespace
+\texttt{faixaEtaria\-Referencia} & Definição do grupo, com base no item C.3 do Dicionário de Indicadores & Sim & 0--3 (creche), 4--5 (pré-escola), 6--10 (anos iniciais), 11--14 (anos finais), 15--17 (médio). O dicionário usa 4--6 e 7--14; o modelo separa anos iniciais e finais e registra a escolha. \\
+\end{longtable}
+}
+
+{\footnotesize
+\begin{longtable}{@{}L{2.2cm}L{3.0cm}L{4.4cm}L{2.0cm}L{2.3cm}@{}}
+\caption{De-para de etapas entre as fontes.}\label{tab:depara_etapa}\\
+\toprule \textbf{Etapa detalhada} & \textbf{F1 (Censo)} & \textbf{F2 (rendimento, distorção)} & \textbf{F2 (AFD)} & \textbf{F3 (IDEB)} \\\midrule\endfirsthead
+\toprule \textbf{Etapa detalhada} & \textbf{F1 (Censo)} & \textbf{F2 (rendimento, distorção)} & \textbf{F2 (AFD)} & \textbf{F3 (IDEB)} \\\midrule\endhead
+\bottomrule\endlastfoot
+Creche & \cod{QT_MAT_INF_CRE}, \cod{QT_TUR_INF_CRE}, \cod{QT_DOC_INF_CRE} & --- & --- & --- \\\addlinespace
+Pré-escola & \cod{QT_MAT_INF_PRE} e equivalentes & --- & --- & --- \\\addlinespace
+Anos iniciais & \cod{QT_MAT_FUND_AI} e equivalentes & \cod{1_CAT_FUN_AI} (\cod{tap_F14} até 2020); \cod{FUN_AI_CAT_0} (\cod{TDI_F14} até 2018) & \cod{FUN_AI_CAT_1} a \cod{_5} & arquivo \cod{anos_iniciais} \\\addlinespace
+Anos finais & \cod{QT_MAT_FUND_AF} e equivalentes & \cod{1_CAT_FUN_AF} (\cod{tap_F04} até 2020); \cod{FUN_AF_CAT_0} (\cod{TDI_F58} até 2018) & \cod{FUN_AF_CAT_1} a \cod{_5} & arquivo \cod{anos_finais} \\\addlinespace
+Ensino médio & \cod{QT_MAT_MED} e equivalentes & \cod{1_CAT_MED} (\cod{tap_MED}); \cod{MED_CAT_0} (\cod{TDI_MED}) & \cod{MED_CAT_1} a \cod{_5} & arquivo \cod{ensino_medio} \\\addlinespace
+EJA fundamental & \cod{QT_MAT_EJA_FUND} e equivalentes & --- & \cod{EJA_FUN_CAT_*} & --- \\\addlinespace
+EJA médio & \cod{QT_MAT_EJA_MED} e equivalentes & --- & \cod{EJA_MED_CAT_*} & --- \\
+\end{longtable}
+}
+
+\noindent Os blocos de reprovação e abandono do rendimento seguem o mesmo padrão (\cod{2_CAT_*}, \cod{3_CAT_*}; \cod{tre_*}, \cod{tab_*} nos arquivos antigos). Educação profissional e educação especial ficam fora da estrela de matrícula: a especial em classes comuns e parte da profissional (integrada ao médio) já estão contadas nas etapas regulares, de modo que somá-las contaria o mesmo aluno duas vezes. O AFD publica a educação infantil sem separar creche e pré-escola, por isso essa linha fica fora de \texttt{formacaoDocente}.
+
+% ---------------------------------------------------------------- infraestrutura
+{\footnotesize
+\begin{longtable}{@{}L{3.2cm}L{4.7cm}L{1.7cm}L{4.4cm}@{}}
+\caption{Povoamento da dimensão \texttt{infraestrutura} (bugiganga).}\label{tab:pov_infra}\\
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endfirsthead
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endhead
+\bottomrule\endlastfoot
+\texttt{chaveInfraestrutura} & Gerado pelo ETL & Não & Chave primária artificial, uma por combinação distinta de valores. \\\addlinespace
+\texttt{temBiblioteca} & F1 (\cod{IN_BIBLIOTECA}) & Não & Fonte única. O indicador 1/0 vira verdadeiro/falso, e o nulo vira ``não informado''. \\\addlinespace
+\texttt{temLabCiencias} & F1 (\cod{IN_LABORATORIO_CIENCIAS}) & Não & Mesma regra. \\\addlinespace
+\texttt{temLab\-Informatica} & F1 (\cod{IN_LABORATORIO_INFORMATICA}) & Não & Mesma regra. \\\addlinespace
+\texttt{temQuadra} & F1 (\cod{IN_QUADRA_ESPORTES}) & Não & Mesma regra. \\\addlinespace
+\texttt{temInternet} & F1 (\cod{IN_INTERNET}) & Não & Mesma regra. \\\addlinespace
+\texttt{temBandaLarga} & F1 (\cod{IN_BANDA_LARGA}) & Não & Mesma regra; ``não se aplica'' para escolas sem internet. \\\addlinespace
+\texttt{temAlimentacao} & F1 (\cod{IN_ALIMENTACAO}) & Não & Mesma regra. \\\addlinespace
+\texttt{temAgua\-RedePublica}, \texttt{temEnergia\-RedePublica}, \texttt{temEsgoto\-RedePublica} & F1 (\cod{IN_AGUA_REDE_PUBLICA}, \cod{IN_ENERGIA_REDE_PUBLICA}, \cod{IN_ESGOTO_REDE_PUBLICA}) & Não & Mesma regra. \\
+\end{longtable}
+}
+
+\noindent Só entram indicadores presentes em todos os anos do período. A chave usada em cada fato é a da combinação de indicadores da escola no Censo do mesmo ano do fato.
+
+% ---------------------------------------------------------------- grupoAdequacao, faixaEtaria, localizacao
+{\footnotesize
+\begin{longtable}{@{}L{2.9cm}L{4.0cm}L{1.7cm}L{5.4cm}@{}}
+\caption{Povoamento das dimensões \texttt{grupoAdequacao}, \texttt{faixaEtaria} e \texttt{localizacao}.}\label{tab:pov_outras}\\
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endfirsthead
+\toprule \textbf{Atributo} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endhead
+\bottomrule\endlastfoot
+\multicolumn{4}{@{}l}{\textit{grupoAdequacao}} \\
+\texttt{chaveGrupo\-Adequacao} & Gerado pelo ETL & Não & Chave primária artificial. \\\addlinespace
+\texttt{grupo} & F2, AFD (sufixo \cod{_CAT_1} a \cod{_CAT_5} das colunas) & Não & O número do grupo é extraído do nome da coluna. \\\addlinespace
+\texttt{descricao} & Nota Técnica INEP nº 020/2014 & Não & Texto fixo de cada grupo (Seção~\ref{sec:fontes}). \\\midrule
+\multicolumn{4}{@{}l}{\textit{faixaEtaria}} \\
+\texttt{chaveFaixaEtaria} & Gerado pelo ETL & Não & Chave primária artificial. \\\addlinespace
+\texttt{idade} & F4, SIDRA 9514 (classificação de idade) & Sim & O SIDRA devolve a idade como texto (``Menos de 1 ano'', ``1 ano'', \ldots); o ETL converte para inteiro (0 a 17). \\\addlinespace
+\texttt{faixaEscolar}, \texttt{etapaReferencia} & Definição do grupo & Sim & Mesma regra de \texttt{etapa.faixaEtariaReferencia}, o que liga população e matrícula. \\\midrule
+\multicolumn{4}{@{}l}{\textit{localizacao}} \\
+\texttt{chaveLocalizacao} & Gerado pelo ETL & Não & Chave primária artificial. \\\addlinespace
+\texttt{codMunicipio} & F4 (SIDRA, código do município); F1 (\cod{CO_MUNICIPIO}) & Sim & Código IBGE de 7 dígitos, comum a F1 e F4. Uma linha por município. \\\addlinespace
+\texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & F4 (API de Localidades) & Não & Mesma regra usada em \texttt{escola}, para que os valores coincidam. \\
+\end{longtable}
+}
+
+% ---------------------------------------------------------------- medidas
+{\footnotesize
+\begin{longtable}{@{}L{2.9cm}L{3.5cm}L{1.7cm}L{5.9cm}@{}}
+\caption{Povoamento das medidas das tabelas de fatos.}\label{tab:pov_fatos}\\
+\toprule \textbf{Fato} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endfirsthead
+\toprule \textbf{Fato} & \textbf{Fonte(s)} & \textbf{Integra\-ção?} & \textbf{Como é povoado} \\\midrule\endhead
+\bottomrule\endlastfoot
+\texttt{qtMatriculas} & F1 (\cod{QT_MAT_*}; em 2025, tabela Matrícula) & Sim & Fonte única, mas com integração entre layouts. Despivota-se cada coluna de etapa em uma linha por escola e etapa. Em 2025 as tabelas são juntadas por \cod{CO_ENTIDADE}. Zeros e nulos não geram linha. A soma por município é conferida com os totais do INEP. \\\addlinespace
+\texttt{taxaAprovacao}, \texttt{taxaReprovacao}, \texttt{taxaAbandono} & F2, planilha de rendimento (blocos \cod{1_CAT_*}, \cod{2_CAT_*}, \cod{3_CAT_*}; \cod{tap_*}, \cod{tre_*}, \cod{tab_*} até 2020) & Sim & Despivota as colunas de etapa (anos iniciais, anos finais, médio), mapeadas pelos rótulos. \\\addlinespace
+\texttt{taxaDistorcao} & F2, planilha de distorção (\cod{FUN_AI_CAT_0}, \cod{FUN_AF_CAT_0}, \cod{MED_CAT_0}; \cod{TDI_*} até 2018) & Sim & Mesma despivotagem. As planilhas de distorção e de rendimento são arquivos separados e se integram por (\cod{CO_ENTIDADE}, ano, etapa) com junção externa completa, porque uma escola pode ter só uma das duas taxas. \\\addlinespace
+\texttt{qtTurmas}, \texttt{qtDocentes} & F1 (\cod{QT_TUR_*}, \cod{QT_DOC_*}; em 2025, tabelas Turma e Docente) & Sim & Mesma despivotagem por etapa. Usa-se sempre a versão republicada dos arquivos, que corrigiu as contagens de docentes de 2007 a 2021~\cite{inep_nota_docentes}. \\\addlinespace
+\texttt{notaMatematica}, \texttt{notaPortugues}, \texttt{notaPadronizada}, \texttt{indicadorRendimento}, \texttt{ideb} & F3, arquivo da edição de 2025 (\cod{VL_NOTA_MATEMATICA_*}, \cod{VL_NOTA_PORTUGUES_*}, \cod{VL_NOTA_MEDIA_*}, \cod{VL_INDICADOR_REND_*}, \cod{VL_OBSERVADO_*}) & Sim & Um arquivo por etapa, com uma coluna por edição de 2005 a 2025. O ETL une os três arquivos e despivota as colunas por edição. Escolas com notas, mas sem Ideb, entram com \texttt{ideb} nulo. \\\addlinespace
+\texttt{pcDocencias} & F2, AFD (\cod{FUN_AI_CAT_1} a \cod{EJA_MED_CAT_5}) & Sim & Despivota etapa e grupo: cada coluna vira uma linha (escola, etapa, grupo, ano). \\\addlinespace
+\texttt{qtPessoas} & F4, SIDRA tabela 9514, Censo 2022 & Sim & Uma chamada por UF devolve a população de 0 a 17 anos de todos os municípios, por idade simples (em São Paulo, 645 municípios $\times$ 18 idades). \\\addlinespace
+\texttt{qtSalasUtilizadas}, \texttt{qtEquipDvd}, \texttt{qtEquipSom}, \texttt{qtEquipTv}, \texttt{qtEquipMultimidia} & F1, tabela Escola (\cod{QT_SALAS_UTILIZADAS}, \cod{QT_EQUIP_*}) & Não & Fonte única; uma linha por escola e ano. O código 88888 vira nulo. \\
+\end{longtable}
+}
+
+\paragraph{Pesos das agregações.} O peso precisa estar no mesmo grão do fato agregado. Em \texttt{rendimentoDistorcao} usa-se a matrícula de F1 na mesma escola, etapa e ano (o ano letivo $t$ corresponde ao Censo $t$, que registrou a matrícula no início daquele ano letivo). Em \texttt{desempenhoEscolar}, a edição $t$ usa as matrículas do Censo $t$. Em \texttt{formacaoDocente}, as turmas da mesma escola, etapa e ano. As taxas de rendimento têm como base a situação do aluno no fim do ano, e não a matrícula inicial; essa diferença é uma limitação conhecida da ponderação.
+
+\paragraph{Ordem da carga.} (1)~\texttt{tempo}, \texttt{etapa}, \texttt{grupoAdequacao}, \texttt{faixaEtaria}, \texttt{localizacao} e \texttt{infraestrutura}; (2)~\texttt{escola}; (3)~\texttt{matricula}, \texttt{turmasDocentes}, \texttt{infraestruturaEscola} e \texttt{populacao}; (4)~\texttt{rendimentoDistorcao}, \texttt{desempenhoEscolar} e \texttt{formacaoDocente}, que dependem dos pesos. Antes de cada carga de fatos, o ETL verifica se todas as chaves existem nas dimensões.
+
+\subsection{Fontes de dados}\label{sec:fontes}
+O enunciado exige pelo menos duas fontes; o modelo usa quatro, de duas plataformas (INEP e IBGE).
 
 \begin{table}[H]
 \centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\textwidth}{@{}L{3.1cm}L{3.5cm}X@{}}
 \toprule
-\textbf{Tabela de fatos} & \textbf{Medida} & \textbf{Classe} & \textbf{Agregação} \\\midrule
-matricula & \texttt{qtMatriculas} & semiaditiva & SOMA entre escolas, etapas e níveis geográficos; não no tempo (cada ano é um retrato do estoque de matrículas; somar anos conta o mesmo aluno várias vezes). \\\midrule
-rendimento\-Distorcao & \texttt{taxaAprovacao}, \texttt{taxaReprovacao}, \texttt{taxaAbandono}, \texttt{taxaDistorcao} & não aditiva (derivada) & Média ponderada por \texttt{qtMatriculas} (função complexa). \\\midrule
-turmasDocentes & \texttt{qtTurmas} & semiaditiva & SOMA entre escolas, etapas e níveis geográficos; não no tempo. \\
- & \texttt{qtDocentes} & semiaditiva & SOMA entre escolas e níveis geográficos, dentro de uma etapa, contando vínculos docente-escola (um professor de duas escolas conta duas vezes); não entre etapas (um docente atua em mais de uma) nem no tempo. \\\midrule
-desempenho\-Escolar & \texttt{notaMatematica}, \texttt{notaPortugues}, \texttt{notaPadronizada}, \texttt{indicadorRendimento}, \texttt{ideb} & não aditiva (derivada) & Média ponderada por \texttt{qtMatriculas} (aproximação; ver abaixo). \\\midrule
-formacaoDocente & \texttt{pcDocencias} & não aditiva (derivada) & Percentual das docências no grupo; os cinco grupos somam 100\% em cada escola, etapa e ano. O número de docências não é publicado; a média ponderada usa \texttt{qtTurmas} da mesma escola, etapa e ano (Estrela~3) como aproximação. \\\midrule
-infraestruturaEscola & \texttt{qtSalasUtilizadas}, \texttt{qtEquipDvd}, \texttt{qtEquipSom}, \texttt{qtEquipTv}, \texttt{qtEquipMultimidia} & semiaditiva & O código 88888 (valor extremo, desde 2019) vira nulo. SOMA entre escolas e níveis geográficos; não no tempo (retrato anual). \\\midrule
-ofertaEtapa & \texttt{qtOferta} (campo artificial, igual a 1) & semiaditiva & SOMA entre escolas e níveis geográficos, dentro de uma etapa e um ano = número de escolas que ofertam a etapa; não entre etapas nem no tempo; fato sem fatos. \\\midrule
-populacao & \texttt{qtPessoas} & aditiva & SOMA entre idades e municípios; a dimensão \texttt{tempo} tem um único valor. \\\midrule
-desempenhoSaeb & \texttt{proficienciaLp}, \texttt{proficienciaMt} & não aditiva (derivada) & Média ponderada por \texttt{somaPesosLp} e \texttt{somaPesosMt}. \\
- & \texttt{somaPesosLp}, \texttt{somaPesosMt} & semiaditiva & Soma dos pesos amostrais da disciplina (alunos que a amostra representa); SOMA entre perfis, redes e níveis geográficos; não no tempo. São os pesos do roll-up da Q9. \\
- & \texttt{qtAlunosAvaliados} & semiaditiva & SOMA entre perfis, redes e níveis geográficos; não no tempo; indica a precisão da média. \\
+\textbf{Fonte} & \textbf{Grão publicado} & \textbf{Papel no modelo} \\\midrule
+F1. Microdados do Censo Escolar (INEP) & escola $\times$ ano & tabelas de fatos \texttt{matricula}, \texttt{turmasDocentes} e \texttt{infraestruturaEscola}; dimensões \texttt{escola} e \texttt{infraestrutura} \\
+F2. Indicadores Educacionais (INEP) & escola $\times$ etapa (e série) $\times$ ano & tabelas de fatos \texttt{rendimentoDistorcao} e \texttt{formacaoDocente}; dimensão \texttt{grupoAdequacao} \\
+F3. IDEB por escola (INEP) & escola $\times$ etapa $\times$ edição & tabela de fatos \texttt{desempenhoEscolar} \\
+F4. IBGE (SIDRA e API de Localidades) & município $\times$ idade; município & tabela de fatos \texttt{populacao}; dimensões \texttt{localizacao} e \texttt{faixaEtaria}; nomes geográficos de \texttt{escola} \\
 \bottomrule
 \end{tabularx}
-\caption{Medidas, classe e função de agregação.}
+\caption{Fontes, grão publicado e papel no modelo.}\label{tab:fontes}
 \end{table}
 
-\paragraph{Fatos derivados.} Taxas, notas, percentuais e proficiências são razões ou médias calculadas pela fonte ou na carga, e por isso não se somam. Ao subir de escola para município, UF ou país, a agregação é média ponderada pelo denominador adequado (matrículas, docentes ou peso do aluno). O indicador de rendimento do IDEB (P) é o mesmo conceito da aprovação da Estrela~2: P é 1 dividido pela média de 1/aprovação em cada série, e reproduzimos o valor publicado em 33.946 escolas do IDEB de anos finais de 2021, com erro máximo de 0,0000 \vok. Isso permite conferir uma estrela contra a outra. A média ponderada do Ideb das escolas é uma \textbf{aproximação}: o INEP calcula o Ideb de município, UF e Brasil a partir das notas da rede inteira, e a média de N $\times$ P não é o produto das médias; o valor oficial publicado para cada território serve de conferência. As tabelas de fatos ficam finas e longas, sem dados esparsos: linhas sem nenhuma medida (valores \cod{--} e \cod{ND}, escolas sem fundamental na Estrela~2) ficam na camada Silver e não entram nas tabelas de fatos. O ano letivo do rendimento e o Censo que o coletou são os dois papéis de \texttt{tempo} na Estrela~2. Nenhum registro de aluno entra no \emph{data warehouse}: as proficiências são médias calculadas na carga.
+\subsubsection{Fonte 1: Microdados do Censo Escolar (INEP)}
+Um arquivo ZIP por ano, de 1995 a 2025, sob licença CC BY-ND 3.0~\cite{inep_microdados_ce}. De 2015 a 2024 há um único CSV por ano, ao nível de escola; em 2025, seis tabelas (Escola, Matrícula, Turma, Docente, Gestor e Curso Técnico), todas ainda ao nível de escola e ligadas por \cod{CO_ENTIDADE}. Os arquivos trazem matrícula, turmas e docentes por etapa, indicadores \cod{IN_*} de infraestrutura e quantidades de salas e equipamentos. A matrícula por série só aparece nos arquivos de 2023 em diante: os de 2015, 2020 e 2022 têm 40 colunas \cod{QT_MAT_*}, só por etapa, embora o dicionário indique coleta desde 2007. Sexo, cor/raça e faixa etária existem apenas sobre o total da escola, sem cruzamento com etapa ou rede.
 
-\paragraph{Razões calculadas nas consultas.} \emph{Alunos por turma} (soma das matrículas $\div$ soma das turmas), \emph{alunos por docente} (por vínculo) e a \emph{taxa de escolarização bruta} (matrículas da etapa $\div$ população na faixa etária de referência) não são guardadas, porque razões não são aditivas: calculam-se no nível pedido, depois de somar numerador e denominador. Exemplo, São Carlos, 2024, anos finais: 12.192 matrículas, 442 turmas e 970 docentes, ou cerca de 27,6 alunos por turma \vok.
+\subsubsection{Fonte 2: Indicadores Educacionais (INEP)}
+Indicadores calculados pelo INEP a partir do Censo, publicados em nível de \textbf{escola}~\cite{inep_indicadores}. Usamos três planilhas por ano: taxas de rendimento (aprovação, reprovação e abandono)~\cite{inep_rendimento} e de distorção idade-série~\cite{inep_tdi}, de 2015 a 2025, e o indicador de adequação da formação docente (AFD), de 2016 a 2025~\cite{inep_afd2014}. O formato é \textbf{largo}, com três linhas de título, rótulos em dois níveis e uma linha de nomes técnicos que muda entre anos. As taxas por etapa existem em todos os anos. O rendimento de um ano letivo só é apurado no Censo do ano seguinte, e o ano no nome do arquivo é o \textbf{ano letivo}. O AFD classifica cada docência (professor em uma disciplina e turma) em cinco grupos de adequação da formação à disciplina, e o grupo~1 é a métrica sugerida pelo INEP para a meta de formação docente do Plano Nacional de Educação.
 
-\subsection{Povoamento e integração}
+\subsubsection{Fonte 3: IDEB por escola (INEP)}\label{sec:ideb}
+O Ideb combina o desempenho no SAEB com o fluxo escolar e vai de 0 a 10~\cite{inep_ideb}. O INEP publica os resultados por escola e etapa (anos iniciais, anos finais e ensino médio), com o código real da escola e do município. O arquivo da edição de 2025, publicado em 2026, traz em colunas \textbf{todas as edições de 2005 a 2025}: para cada uma, a taxa de aprovação por série, o indicador de rendimento (P), as notas de matemática e de português, a nota padronizada (N) e o Ideb observado (N $\times$ P). O código da escola coincide com o do Censo.
 
-\begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Elemento} & \textbf{Fonte} & \textbf{Como é obtido e integrado} \\\midrule
-\texttt{qt\_matriculas} (E1) & Censo, \cod{QT_MAT_*} & Despivotamento por etapa; sentinelas antes de somar; layout de 2025. \\
-Taxas (E2) & Indicadores & Despivotar etapas; nomes técnicos por ano; \cod{--} vira nulo; dependência de texto para código; ano letivo e ano de coleta como dois papéis de \texttt{tempo}. \\
-\texttt{qt\_turmas}, \texttt{qt\_docentes} (E3) & Censo, \cod{QT_TUR_*} e \cod{QT_DOC_*} & Despivotamento por etapa; versão corrigida dos docentes. \\
-Notas e Ideb (E4) & IDEB por escola & Um arquivo por etapa e edição; \cod{ND} e \cod{-} viram nulo; \cod{ID_ESCOLA} = \cod{CO_ENTIDADE}. \\
-\texttt{pc\_docentes} (E5) & Indicadores (AFD) & Despivotar os grupos 1 a 5 por etapa; \cod{--} vira nulo. \\
-Oferta (E6) & Censo, flags de etapa & Uma linha por escola, etapa e ano em que a flag é 1. \\
-\texttt{qt\_pessoas} (E7) & IBGE, SIDRA 9514 & Uma chamada por UF; idades de 0 a 17 anos; mapeamento idade $\rightarrow$ etapa. \\
-Proficiências e pesos (E8) & SAEB, \cod{TS_ALUNO_*} & Leitura em fluxo; filtrar UF, presença e peso válidos; média ponderada e soma dos pesos (\cod{PESO_ALUNO_LP}, \cod{PESO_ALUNO_MT}) por série, perfil, \cod{IN_PUBLICA} e edição. \\
-Infraestrutura (E9 e bugiganga) & Censo, \cod{QT_SALAS_UTILIZADAS}, \cod{QT_EQUIP_*} e flags \cod{IN_*} contínuas & Medidas contínuas viram fatos; as combinações distintas das flags viram linhas da bugiganga. \\
-\texttt{escola} (com dependência) & Censo & Atributos cadastrais; padronização de códigos; técnica 2 para mudanças cadastrais. \\
-hierarquia geográfica, \texttt{localizacao}, \texttt{unidadeFederacao}, \texttt{faixaEtaria} & IBGE & Código IBGE de 7 dígitos; faixas por de-para. \\
-\bottomrule
-\end{tabularx}
-\caption{Origem de cada fato e dimensão. A origem de cada atributo de dimensão está no dicionário (Seção~\ref{sec:dicionario}).}
-\end{table}
-
-\paragraph{Quando há integração.} A integração é necessária quando o mesmo dado vem de provedores diferentes ou de anos com codificações diferentes. Casos identificados:
-\begin{itemize}
-  \item \textbf{Código de escola e município}: \cod{CO_ENTIDADE} e código IBGE de 7 dígitos como chaves canônicas no Censo, nos Indicadores e no IDEB \vok. O SAEB não entra por esta chave (códigos mascarados).
-  \item \textbf{Dependência}: código numérico no microdado, texto nos Indicadores e no IDEB (em 2015, coluna \emph{Rede}), apenas pública/privada no SAEB; padronizada na dimensão, com \texttt{esfera} como nível comum.
-  \item \textbf{Cor/raça}: resposta A--F no SAEB, com nome de variável diferente em 2019; rótulos canônicos na dimensão. Um projeto de terceiros relata troca de códigos entre \emph{parda} e \emph{amarela} entre INEP e IBGE~\cite{azupdados} \vter; a conversão é testada.
-  \item \textbf{Etapa, série e faixa etária}: de-para entre colunas do Censo, séries dos Indicadores, etapas do IDEB, séries do SAEB e idades do IBGE. O Dicionário de Indicadores usa 0--3, 4--6, 7--14 e 15--17; o modelo usa 0--3, 4--5, 6--10, 11--14 e 15--17 para separar anos iniciais e finais, e a escolha fica versionada.
-  \item \textbf{Tempo}: ano-censo (maio), ano letivo do rendimento, edições bienais do IDEB e do SAEB, e ano do Censo Demográfico; uma linha por ano em \texttt{tempo}, com o significado dado pelo papel da chave no fato.
-  \item \textbf{Layout por ano}: Censo (arquivo único até 2024, seis tabelas em 2025), Censo (matrícula por série só a partir de 2023), Indicadores (nomes técnicos antigos até 2020 no rendimento e até 2018 na distorção), IDEB (todas as edições em colunas do arquivo de 2025), SAEB (arquivos por série e variáveis que mudam de nome); tratado por mapeamento por ano.
-  \item \textbf{Códigos sentinela e ausências}: 88888, 99999 e 77777 e a troca de 0 por nulo~\cite{azupdados} \vter; \cod{--} nos Indicadores e \cod{ND} no IDEB \vok.
-\end{itemize}
+\subsubsection{Fonte 4: IBGE (territorial e demográfica)}
+A tabela 9514 do SIDRA (Sistema IBGE de Recuperação Automática, consultável por API) traz a população do Censo Demográfico 2022 por município e idade simples~\cite{ibge_sidra9514}; em São Carlos, 10.626 pessoas de 0 a 3 anos, 6.082 de 4 e 5, 15.013 de 6 a 10, 11.558 de 11 a 14 e 9.187 de 15 a 17. A API de Localidades lista os municípios com sua UF e região~\cite{ibge_localidades}. Os dois usam o mesmo código de município de 7 dígitos que o Censo Escolar.
 
 \subsection{Particularidades e limitações}
 \begin{itemize}
-  \item \textbf{Sem dados individuais no Censo}: não há acompanhamento de aluno; o modelo trabalha com contagens por escola (Apêndice~\ref{sec:individual}).
-  \item \textbf{Data de referência}: as matrículas são um retrato do dia de referência do Censo, não fluxo ao longo do ano.
-  \item \textbf{Redes diferentes ofertam etapas diferentes}: a rede municipal é majoritariamente infantil e fundamental; o médio é estadual; comparações devem filtrar a dependência.
-  \item \textbf{Rendimento, distorção e IDEB só existem para o fundamental e o médio}: creche, pré-escola e EJA ficam fora das estrelas 2 e 4.
-  \item \textbf{População em um único ano}: o Censo Demográfico de 2022 é comparado à matrícula de outros anos.
-  \item \textbf{SAEB amostral e bienal}, sem escola nem município nos microdados.
-  \item \textbf{Bairro}: só existe para a escola (endereço), não para o aluno.
-  \item \textbf{Licença CC BY-ND}: não redistribuir o dado bruto modificado; entregar código e resultados agregados.
-  \item \textbf{Conferência}: totais por ano e município serão confrontados com o INEP e com o QEdu~\cite{qedu_sc}.
+  \item \textbf{Sem dados individuais}: não há acompanhamento de aluno; o modelo trabalha com contagens por escola.
+  \item \textbf{Data de referência}: as matrículas são um retrato do dia de referência do Censo, não o fluxo ao longo do ano.
+  \item \textbf{Redes diferentes ofertam etapas diferentes}: a rede municipal concentra a educação infantil e os anos iniciais, e a estadual os anos finais e o médio; comparações entre redes devem fixar a etapa.
+  \item \textbf{Rendimento, distorção e IDEB} só existem para o fundamental e o médio.
+  \item \textbf{População em um único ano}: o Censo Demográfico de 2022 é o único ponto; a comparação com a matrícula usa o mesmo ano.
+  \item \textbf{Docentes}: a soma de docentes entre escolas conta vínculos, porque o mesmo professor pode atuar em mais de uma escola.
+  \item \textbf{Licença CC BY-ND}: o dado bruto modificado não é redistribuído; entregam-se código e resultados agregados.
 \end{itemize}
 
 % ======================== 2. ESQUEMAS ========================
 \section{Esquemas}
 
-Os esquemas seguem a notação das aulas: cada tabela é um retângulo com o nome acima; as tabelas de dimensão (brancas) trazem a chave artificial (PK) e os atributos principais; as tabelas de fatos (verdes) trazem as chaves estrangeiras, que juntas formam a chave primária (PK, FK), e as medidas numéricas (em azul). As reticências indicam atributos omitidos no desenho; a lista completa está na Seção~\ref{sec:relacional}. \pend{conferir os desenhos com a docente antes da entrega}
+Os esquemas seguem a notação das aulas: cada tabela é um retângulo com o nome acima; as tabelas de dimensão (brancas) trazem a chave artificial (PK) e os atributos principais; as tabelas de fatos (verdes) trazem as chaves estrangeiras, que juntas formam a chave primária (PK, FK), e as medidas numéricas (em azul). As reticências indicam atributos omitidos no desenho; a lista completa está na Seção~\ref{sec:relacional}.
+
+As hierarquias de atributos são escritas com o operador de ordenação parcial $\prec$: $A \prec B$ indica que $B$ é um nível de agregação de $A$, ou seja, que cada valor de $A$ está associado a um único valor de $B$ e que $A$ tem granularidade menor que $B$. Os atributos que não participam de nenhuma hierarquia são apenas descritivos ou classificatórios. Para as funções de agregação, usa-se a classificação das aulas: medidas \emph{aditivas} usam SOMA; medidas \emph{semiaditivas} usam SOMA nas dimensões em que podem ser somadas; medidas \emph{não aditivas} usam outra função (AVG, MAX, MIN, COUNT ou uma função complexa).
 
 \subsection{Esquemas estrela}
 
+% ============================================================ ESTRELA 1
 \subsubsection{Estrela 1: matrícula}
 \begin{figure}[H]
 \centering
@@ -408,26 +433,49 @@ Os esquemas seguem a notação das aulas: cada tabela é um retângulo com o nom
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{matricula}.}
 \end{figure}
-Grão: matrículas por escola, etapa e ano-censo. Hierarquias: \texttt{escola} $\prec$ município $\prec$ microrregião $\prec$ mesorregião $\prec$ UF $\prec$ região $\prec$ país; \texttt{etapa}: série $\prec$ etapa detalhada $\prec$ nível; \texttt{tempo}: ano $\prec$ fase. Medida semiaditiva: SOMA, exceto no tempo.
 
+\noindent\textbf{Grão:} uma linha por escola, etapa e ano-censo. \textbf{Processo de negócio:} matrícula. \textbf{Hierarquias:} \texttt{escola} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}; \texttt{escola} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}; \texttt{etapaDetalhada} $\prec$ \texttt{nivel}; \texttt{ano} $\prec$ \texttt{fase}.
 
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.2cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{qtMatriculas} & semiaditiva & SOMA nas dimensões \texttt{escola} (em todos os níveis das suas hierarquias, até país) e \texttt{etapa} (de etapa detalhada a nível). Em \texttt{tempo} não se usa SOMA, porque cada ano-censo é um retrato do estoque de matrículas: a consulta fixa um ano ou usa a MÉDIA entre os anos. \\
+\bottomrule
+\end{tabularx}
+\caption{Fato da Estrela~1 e sua função de agregação.}\label{tab:fato_e1}
+\end{table}
+
+% ============================================================ ESTRELA 2
 \subsubsection{Estrela 2: rendimento e distorção idade-série}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\dimtab{t}{-5.2,3.4}{tempoLetivo}{\Tdim}
-\dimtab{c}{-5.2,0.6}{tempoColeta}{\Tdim}
-\dimtab{x}{-5.2,-2.6}{etapa}{\Xdim}
+\dimtab{t}{-5.2,2.8}{tempo}{\Tdim}
+\dimtab{x}{-5.2,-1.0}{etapa}{\Xdim}
 \dimtab{e}{5.2,2.0}{escola}{\Edim}
 \dimtab{i}{5.2,-2.8}{infraestrutura}{\Idim}
-\facttab{f}{0,0.2}{rendimentoDistorcao}{chaveTempoLetivo (PK, FK)\\chaveTempoColeta (PK, FK)\\chaveEscola (PK, FK)\\chaveEtapa (PK, FK)\\chaveInfraestrutura (PK, FK)}{taxaAprovacao\\taxaReprovacao\\taxaAbandono\\taxaDistorcao}
-\draw (t)--(f); \draw (c)--(f); \draw (x)--(f); \draw (e)--(f); \draw (i)--(f);
+\facttab{f}{0,0.2}{rendimentoDistorcao}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveEtapa (PK, FK)\\chaveInfraestrutura (PK, FK)}{taxaAprovacao\\taxaReprovacao\\taxaAbandono\\taxaDistorcao}
+\draw (t)--(f); \draw (x)--(f); \draw (e)--(f); \draw (i)--(f);
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{rendimentoDistorcao}.}
 \end{figure}
-Grão: escola $\times$ etapa $\times$ ano letivo. As medidas são taxas já calculadas pelo INEP (não aditivas): média ponderada por \texttt{qtMatriculas}. \texttt{tempoLetivo} e \texttt{tempoColeta} são visões da mesma tabela \texttt{tempo} (dimensão com vários papéis). A chave \texttt{chaveInfraestrutura} liga cada linha à combinação de indicadores de infraestrutura da escola no ano letivo.
 
+\noindent\textbf{Grão:} uma linha por escola, etapa e ano letivo. \textbf{Processo de negócio:} rendimento e distorção idade-série. \textbf{Hierarquias:} as de \texttt{escola}, \texttt{etapa} e \texttt{tempo} da Estrela~1; \texttt{infraestrutura} não tem hierarquia.
 
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.9cm}L{2.6cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{taxaAprovacao}, \texttt{taxaReprovacao}, \texttt{taxaAbandono}, \texttt{taxaDistorcao} & não aditiva (derivada) & MÉDIA PONDERADA por \texttt{qtMatriculas} da Estrela~1, no mesmo grão, em todas as dimensões, isto é, $\bar{x}=\sum_i x_i m_i \,/\, \sum_i m_i$, em que $x_i$ é a taxa de cada escola e etapa agregada e $m_i$ é a sua matrícula. Escolas com taxa nula ficam fora do numerador e do denominador. Não se usa SOMA, porque a soma das taxas de duas escolas não é a taxa do conjunto. \\
+\bottomrule
+\end{tabularx}
+\caption{Fatos da Estrela~2 e sua função de agregação.}\label{tab:fato_e2}
+\end{table}
+
+% ============================================================ ESTRELA 3
 \subsubsection{Estrela 3: turmas e docentes}
 \begin{figure}[H]
 \centering
@@ -440,9 +488,22 @@ Grão: escola $\times$ etapa $\times$ ano letivo. As medidas são taxas já calc
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{turmasDocentes}.}
 \end{figure}
-Grão: escola $\times$ etapa $\times$ ano-censo. \texttt{qtTurmas} e \texttt{qtDocentes} são semiaditivas; \texttt{qtDocentes} não se soma entre etapas.
 
+\noindent\textbf{Grão:} uma linha por escola, etapa e ano-censo. \textbf{Processo de negócio:} capacidade instalada de ensino. \textbf{Hierarquias:} as de \texttt{escola}, \texttt{etapa} e \texttt{tempo} da Estrela~1.
 
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.2cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{qtTurmas} & semiaditiva & SOMA nas dimensões \texttt{escola} e \texttt{etapa}; em \texttt{tempo}, fixa-se o ano ou usa-se a MÉDIA. \\
+\texttt{qtDocentes} & semiaditiva & SOMA na dimensão \texttt{escola}, dentro de uma mesma etapa; o resultado conta vínculos professor-escola. Não se soma entre etapas (um professor atua em mais de uma) nem no tempo. \\
+\bottomrule
+\end{tabularx}
+\caption{Fatos da Estrela~3 e sua função de agregação.}\label{tab:fato_e3}
+\end{table}
+
+% ============================================================ ESTRELA 4
 \subsubsection{Estrela 4: desempenho escolar (IDEB)}
 \begin{figure}[H]
 \centering
@@ -456,9 +517,21 @@ Grão: escola $\times$ etapa $\times$ ano-censo. \texttt{qtTurmas} e \texttt{qtD
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{desempenhoEscolar}.}
 \end{figure}
-Grão: escola $\times$ etapa (anos iniciais, anos finais, médio) $\times$ edição bienal. Todas as medidas são derivadas e não aditivas: média ponderada por \texttt{qtMatriculas}.
 
+\noindent\textbf{Grão:} uma linha por escola, etapa (anos iniciais, anos finais ou ensino médio) e edição bienal do IDEB. \textbf{Processo de negócio:} desempenho escolar. \textbf{Hierarquias:} as de \texttt{escola}, \texttt{etapa} e \texttt{tempo} da Estrela~1.
 
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{4.1cm}L{2.2cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{notaMatematica}, \texttt{notaPortugues}, \texttt{notaPadronizada}, \texttt{indicadorRendimento}, \texttt{ideb} & não aditiva (derivada) & MÉDIA PONDERADA por \texttt{qtMatriculas} da Estrela~1 (matrículas da escola na etapa, no Censo do ano da edição), com a mesma fórmula da Estrela~2. Escolas sem valor ficam fora do numerador e do denominador. O \texttt{ideb} agregado é uma aproximação analítica e não substitui o Ideb que o INEP calcula para redes e municípios. \\
+\bottomrule
+\end{tabularx}
+\caption{Fatos da Estrela~4 e sua função de agregação.}\label{tab:fato_e4}
+\end{table}
+
+% ============================================================ ESTRELA 5
 \subsubsection{Estrela 5: formação docente}
 \begin{figure}[H]
 \centering
@@ -466,67 +539,59 @@ Grão: escola $\times$ etapa (anos iniciais, anos finais, médio) $\times$ ediç
 \dimtab{t}{-5.2,2.8}{tempo}{\Tdim}
 \dimtab{x}{-5.2,-1.0}{etapa}{\Xdim}
 \dimtab{e}{5.2,2.0}{escola}{\Edim}
-\dimtab{g}{5.2,-2.4}{grupoAdequacao}{chaveGrupoAdequacao (PK)\\grupo\\descricao}
+\dimtab{g}{5.2,-2.6}{grupoAdequacao}{\Gdim}
 \facttab{f}{0,0.2}{formacaoDocente}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveEtapa (PK, FK)\\chaveGrupoAdequacao (PK, FK)}{pcDocencias}
 \draw (t)--(f); \draw (x)--(f); \draw (e)--(f); \draw (g)--(f);
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{formacaoDocente}.}
 \end{figure}
-Grão: escola $\times$ etapa $\times$ grupo de adequação $\times$ ano. \texttt{pcDocencias} é o percentual das docências (professor $\times$ disciplina $\times$ turma) no grupo (não aditiva): média ponderada por \texttt{qtTurmas}, aproximação do número de docências.
 
+\noindent\textbf{Grão:} uma linha por escola, etapa, grupo de adequação e ano-censo. \textbf{Processo de negócio:} adequação da formação docente. \textbf{Hierarquias:} as de \texttt{escola}, \texttt{etapa} e \texttt{tempo} da Estrela~1; \texttt{grupoAdequacao} não tem hierarquia.
 
-\subsubsection{Estrela 6: oferta de etapa (tabela de fatos sem fatos)}
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.2cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{pcDocencias} & não aditiva (derivada) & MÉDIA PONDERADA por \texttt{qtTurmas} da Estrela~3 (mesma escola, etapa e ano), aproximação do número de docências, que não é publicado. Em cada escola, etapa e ano, os cinco grupos somam 100\%, o que serve de verificação da carga. \\
+\bottomrule
+\end{tabularx}
+\caption{Fato da Estrela~5 e sua função de agregação.}\label{tab:fato_e5}
+\end{table}
+
+% ============================================================ ESTRELA 6
+\subsubsection{Estrela 6: população residente}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\dimtab{t}{-5.2,2.0}{tempo}{\Tdim}
-\dimtab{x}{-5.2,-2.0}{etapa}{\Xdim}
-\dimtab{e}{5.2,0}{escola}{\Edim}
-\facttab{f}{0,0}{ofertaEtapa}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveEtapa (PK, FK)}{qtOferta}
-\draw (t)--(f); \draw (x)--(f); \draw (e)--(f);
-\end{tikzpicture}
-\caption{Esquema estrela da tabela de fatos sem fatos \texttt{ofertaEtapa}.}
-\end{figure}
-Cada linha representa a ocorrência da combinação escola, etapa e ano (a escola possui uma ou mais matrículas na etapa). Como nas aulas, o fato é um campo artificial, \texttt{qtOferta}, sempre igual a 1; a SOMA, dentro de uma etapa e de um ano, dá o número de escolas que ofertam a etapa. Ressalva: como a oferta equivale a haver matrícula na etapa, esta tabela pode ser derivada da Estrela~1; ela torna a cobertura explícita e simplifica a consulta de ausência (Q7). Uma alternativa não derivável é registrar a situação de funcionamento da escola por ano (em atividade, paralisada, extinta), que inclui escolas sem matrícula.
-
-
-\subsubsection{Estrela 7: população residente}
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\dimtab{t}{-5.2,1.6}{tempo}{\Tdim}
-\dimtab{a}{-5.2,-1.8}{faixaEtaria}{chaveFaixaEtaria (PK)\\idade\\faixaEscolar\\etapaReferencia}
-\dimtab{l}{5.2,0}{localizacao}{chaveLocalizacao (PK)\\codMunicipio\\municipio\\microrregiao\\mesorregiao\\uf\\regiao\\pais\\\ldots}
+\dimtab{t}{-5.2,1.8}{tempo}{\Tdim}
+\dimtab{a}{-5.2,-1.8}{faixaEtaria}{\Adim}
+\dimtab{l}{5.2,0}{localizacao}{\Ldim}
 \facttab{f}{0,0}{populacao}{chaveTempo (PK, FK)\\chaveLocalizacao (PK, FK)\\chaveFaixaEtaria (PK, FK)}{qtPessoas}
 \draw (t)--(f); \draw (a)--(f); \draw (l)--(f);
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{populacao}.}
 \end{figure}
-Grão: município $\times$ idade $\times$ ano do Censo Demográfico (2022). Hierarquia de \texttt{faixaEtaria}: idade $\prec$ faixa escolar. \texttt{qtPessoas} é aditiva.
 
+\noindent\textbf{Grão:} uma linha por município, idade e ano do Censo Demográfico (2022). \textbf{Processo de negócio:} demanda potencial. \textbf{Hierarquias:} \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}; \texttt{idade} $\prec$ \texttt{faixaEscolar}; \texttt{ano} $\prec$ \texttt{fase}.
 
-\subsubsection{Estrela 8: desempenho por perfil do aluno (grão de UF)}
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.6cm}L{2.2cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{qtPessoas} & aditiva & SOMA em todas as dimensões: entre idades, municípios e níveis geográficos. A dimensão \texttt{tempo} tem um único valor (2022). \\
+\bottomrule
+\end{tabularx}
+\caption{Fato da Estrela~6 e sua função de agregação.}\label{tab:fato_e6}
+\end{table}
+
+% ============================================================ ESTRELA 7
+\subsubsection{Estrela 7: infraestrutura}
 \begin{figure}[H]
 \centering
 \begin{tikzpicture}
-\dimtab{t}{-5.2,3.2}{tempo}{\Tdim}
-\dimtab{x}{-5.2,-0.2}{etapa}{\Xdim}
-\dimtab{r}{-5.2,-3.2}{rede}{chaveRede (PK)\\esfera}
-\dimtab{u}{5.2,1.8}{unidadeFederacao}{chaveUF (PK)\\uf\\regiao\\pais}
-\dimtab{p}{5.2,-1.6}{perfilAluno}{chavePerfil (PK)\\corRaca\\nivelSocioeconomico}
-\facttab{f}{0,0}{desempenhoSaeb}{chaveTempo (PK, FK)\\chaveUF (PK, FK)\\chaveEtapa (PK, FK)\\chaveRede (PK, FK)\\chavePerfil (PK, FK)}{proficienciaLp\\proficienciaMt\\somaPesosLp\\somaPesosMt\\qtAlunosAvaliados}
-\draw (t)--(f); \draw (x)--(f); \draw (r)--(f); \draw (u)--(f); \draw (p)--(f);
-\end{tikzpicture}
-\caption{Esquema estrela da tabela de fatos \texttt{desempenhoSaeb}.}
-\end{figure}
-Grão: UF $\times$ série $\times$ rede $\times$ perfil $\times$ edição. As proficiências são médias ponderadas pelo peso amostral do aluno; as somas dos pesos ficam guardadas para que o roll-up de UF para região e país seja ponderado corretamente. Nenhum registro de aluno é guardado.
-
-
-\subsubsection{Estrela 9: infraestrutura}
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}
-\dimtab{t}{-5.2,1.6}{tempo}{\Tdim}
+\dimtab{t}{-5.2,1.8}{tempo}{\Tdim}
 \dimtab{i}{-5.2,-2.0}{infraestrutura}{\Idim}
 \dimtab{e}{5.2,0}{escola}{\Edim}
 \facttab{f}{0,0}{infraestruturaEscola}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveInfraestrutura (PK, FK)}{qtSalasUtilizadas\\qtEquipDvd\\qtEquipSom\\qtEquipTv\\qtEquipMultimidia}
@@ -534,276 +599,177 @@ Grão: UF $\times$ série $\times$ rede $\times$ perfil $\times$ edição. As pr
 \end{tikzpicture}
 \caption{Esquema estrela da tabela de fatos \texttt{infraestruturaEscola}.}
 \end{figure}
-Grão: escola $\times$ ano-censo (retrato anual). As medidas numéricas são as contínuas de 2015 a 2024; os indicadores booleanos ficam na bugiganga \texttt{infraestrutura}. Semiaditivas: SOMA entre escolas, mas não no tempo.
+
+\noindent\textbf{Grão:} uma linha por escola e ano-censo (retrato anual). \textbf{Processo de negócio:} condições físicas da escola. \textbf{Hierarquias:} as de \texttt{escola} e \texttt{tempo} da Estrela~1; \texttt{infraestrutura} não tem hierarquia.
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{4.1cm}L{2.2cm}X@{}}
+\toprule
+\textbf{Fato} & \textbf{Classe} & \textbf{Função de agregação} \\\midrule
+\texttt{qtSalasUtilizadas}, \texttt{qtEquipDvd}, \texttt{qtEquipSom}, \texttt{qtEquipTv}, \texttt{qtEquipMultimidia} & semiaditiva & SOMA na dimensão \texttt{escola} (em todos os níveis das suas hierarquias) e entre combinações de \texttt{infraestrutura}; em \texttt{tempo}, fixa-se o ano ou usa-se a MÉDIA. Os indicadores booleanos ficam na dimensão bugiganga. \\
+\bottomrule
+\end{tabularx}
+\caption{Fatos da Estrela~7 e sua função de agregação.}\label{tab:fato_e7}
+\end{table}
+
+\subsection{Dimensões: atributos e hierarquias}
+
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{2.2cm}XL{5.4cm}@{}}
+\toprule
+\textbf{Dimensão} & \textbf{Atributos} & \textbf{Hierarquias} \\\midrule
+\texttt{tempo} & \texttt{chaveTempo} (PK), \texttt{ano}, \texttt{tipoAno}, \texttt{fase} & \texttt{ano} $\prec$ \texttt{fase}. \texttt{tipoAno} é descritivo. \\\addlinespace
+\texttt{escola} & \texttt{chaveEscola} (PK), \texttt{coEntidade}, \texttt{nomeEscola}, \texttt{zona}, \texttt{dependencia}, \texttt{esfera}, \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & \texttt{coEntidade} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}; \texttt{coEntidade} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. \texttt{nomeEscola} é descritivo e \texttt{zona} é classificatório. \\\addlinespace
+\texttt{etapa} & \texttt{chaveEtapa} (PK), \texttt{etapaDetalhada}, \texttt{nivel}, \texttt{faixaEtariaReferencia} & \texttt{etapaDetalhada} $\prec$ \texttt{nivel}. \texttt{faixaEtariaReferencia} é descritivo e depende de \texttt{etapaDetalhada}. \\\addlinespace
+\texttt{infraestrutura} & \texttt{chaveInfraestrutura} (PK), \texttt{temBiblioteca}, \texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica} & Nenhuma. Os atributos são indicadores booleanos independentes e apenas descritivos (dimensão bugiganga). \\\addlinespace
+\texttt{grupo\-Adequacao} & \texttt{chaveGrupoAdequacao} (PK), \texttt{grupo}, \texttt{descricao} & Nenhuma. \texttt{descricao} depende de \texttt{grupo}. \\\addlinespace
+\texttt{faixaEtaria} & \texttt{chaveFaixaEtaria} (PK), \texttt{idade}, \texttt{faixaEscolar}, \texttt{etapaReferencia} & \texttt{idade} $\prec$ \texttt{faixaEscolar}. \texttt{etapaReferencia} é descritivo. \\\addlinespace
+\texttt{localizacao} & \texttt{chaveLocalizacao} (PK), \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. \\
+\bottomrule
+\end{tabularx}
+\caption{Dimensões: atributos e hierarquias.}\label{tab:dimensoes}
+\end{table}
 
 \subsection{Esquema relacional}\label{sec:relacional}
 Como nas aulas, o esquema relacional lista cada tabela com todos os seus atributos. Tabelas de dimensão:
 \begin{itemize}\small
-  \item \texttt{tempo} (chaveTempo, ano, fase, anoAvaliacao), com as visões \texttt{tempoLetivo} e \texttt{tempoColeta}
-  \item \texttt{escola} (chaveEscola, coEntidade, nomeEscola, zona, localidadeDiferenciada, endereco, bairro, distrito, dependencia, esfera, municipio, codMunicipio, microrregiao, mesorregiao, regiaoImediata, regiaoIntermediaria, uf, regiao, pais)
-  \item \texttt{etapa} (chaveEtapa, serie, etapaDetalhada, nivel, faixaEtariaReferencia)
+  \item \texttt{tempo} (chaveTempo, ano, tipoAno, fase)
+  \item \texttt{escola} (chaveEscola, coEntidade, nomeEscola, zona, dependencia, esfera, codMunicipio, municipio, uf, regiao, pais)
+  \item \texttt{etapa} (chaveEtapa, etapaDetalhada, nivel, faixaEtariaReferencia)
   \item \texttt{infraestrutura} (chaveInfraestrutura, temBiblioteca, temLabCiencias, temLabInformatica, temQuadra, temInternet, temBandaLarga, temAlimentacao, temAguaRedePublica, temEnergiaRedePublica, temEsgotoRedePublica)
   \item \texttt{grupoAdequacao} (chaveGrupoAdequacao, grupo, descricao)
   \item \texttt{faixaEtaria} (chaveFaixaEtaria, idade, faixaEscolar, etapaReferencia)
-  \item \texttt{localizacao} (chaveLocalizacao, codMunicipio, municipio, microrregiao, mesorregiao, regiaoImediata, regiaoIntermediaria, uf, regiao, pais)
-  \item \texttt{unidadeFederacao} (chaveUF, uf, regiao, pais)
-  \item \texttt{rede} (chaveRede, esfera)
-  \item \texttt{perfilAluno} (chavePerfil, corRaca, nivelSocioeconomico)
+  \item \texttt{localizacao} (chaveLocalizacao, codMunicipio, municipio, uf, regiao, pais)
 \end{itemize}
 Tabelas de fatos (a chave primária é a combinação das chaves estrangeiras):
 \begin{itemize}\small
   \item \texttt{matricula} (chaveTempo, chaveEscola, chaveEtapa, qtMatriculas)
-  \item \texttt{rendimentoDistorcao} (chaveTempoLetivo, chaveTempoColeta, chaveEscola, chaveEtapa, chaveInfraestrutura, taxaAprovacao, taxaReprovacao, taxaAbandono, taxaDistorcao)
+  \item \texttt{rendimentoDistorcao} (chaveTempo, chaveEscola, chaveEtapa, chaveInfraestrutura, taxaAprovacao, taxaReprovacao, taxaAbandono, taxaDistorcao)
   \item \texttt{turmasDocentes} (chaveTempo, chaveEscola, chaveEtapa, qtTurmas, qtDocentes)
   \item \texttt{desempenhoEscolar} (chaveTempo, chaveEscola, chaveEtapa, chaveInfraestrutura, notaMatematica, notaPortugues, notaPadronizada, indicadorRendimento, ideb)
   \item \texttt{formacaoDocente} (chaveTempo, chaveEscola, chaveEtapa, chaveGrupoAdequacao, pcDocencias)
-  \item \texttt{ofertaEtapa} (chaveTempo, chaveEscola, chaveEtapa, qtOferta)
   \item \texttt{populacao} (chaveTempo, chaveLocalizacao, chaveFaixaEtaria, qtPessoas)
-  \item \texttt{desempenhoSaeb} (chaveTempo, chaveUF, chaveEtapa, chaveRede, chavePerfil, proficienciaLp, proficienciaMt, somaPesosLp, somaPesosMt, qtAlunosAvaliados)
   \item \texttt{infraestruturaEscola} (chaveTempo, chaveEscola, chaveInfraestrutura, qtSalasUtilizadas, qtEquipDvd, qtEquipSom, qtEquipTv, qtEquipMultimidia)
 \end{itemize}
 
-\subsection{Constelação de fatos}
+\subsection{Constelação de fatos}\label{sec:constelacao}
+
+Uma constelação de fatos reúne vários esquemas estrela que compartilham tabelas de dimensão. Este trabalho tem uma única constelação, formada pelas sete estrelas da seção anterior. A Figura~\ref{fig:constelacao} mostra o desenho; para caber na página, as tabelas aparecem só com o nome, e os atributos estão nas figuras das estrelas e no esquema relacional.
 
 \begin{figure}[H]
 \centering
-\begin{tikzpicture}[x=1.45cm,y=3.2cm,
-  d/.style={draw,fill=white,align=center,inner sep=2pt,text width=1.3cm,font=\tiny},
-  f/.style={draw,fill=green!25,align=center,inner sep=2pt,text width=1.3cm,font=\tiny}]
-  \node[d] (t) at (0,2) {tempo};
-  \node[d] (e) at (1,2) {escola};
-  \node[d] (x) at (2,2) {etapa};
-  \node[d] (i) at (3,2) {infra\-estrutura};
-  \node[d] (g) at (4,2) {grupo\-Adequacao};
-  \node[d] (a) at (5,2) {faixa\-Etaria};
-  \node[d] (l) at (6,2) {locali\-zacao};
-  \node[d] (u) at (7,2) {unidade\-Federacao};
-  \node[d] (r) at (8,2) {rede};
-  \node[d] (p) at (9,2) {perfil\-Aluno};
-  \node[f] (f1) at (0.5,0) {matricula};
-  \node[f] (f2) at (1.7,0) {rendimento\-Distorcao};
-  \node[f] (f3) at (2.9,0) {turmas\-Docentes};
-  \node[f] (f4) at (4.1,0) {desempenho\-Escolar};
-  \node[f] (f5) at (5.3,0) {formacao\-Docente};
-  \node[f] (f6) at (6.5,0) {oferta\-Etapa};
-  \node[f] (f7) at (7.7,0) {populacao};
-  \node[f] (f8) at (8.9,0) {desempenho\-Saeb};
-  \node[f] (f9) at (10.1,0) {infra\-estrutura\-Escola};
-  \foreach \f in {f1,f2,f3,f4,f5,f6,f7,f8,f9}{ \draw (\f)--(t); }
-  \foreach \f in {f1,f2,f3,f4,f5,f6,f9}{ \draw (\f)--(e); }
-  \foreach \f in {f1,f2,f3,f4,f5,f6,f8}{ \draw (\f)--(x); }
-  \foreach \f in {f2,f4,f9}{ \draw (\f)--(i); }
-  \draw (f5)--(g); \draw (f7)--(a); \draw (f7)--(l); \draw (f8)--(u); \draw (f8)--(r); \draw (f8)--(p);
+\begin{tikzpicture}[x=2.05cm,y=3.4cm,
+  d/.style={draw,fill=white,align=center,inner sep=3pt,text width=1.7cm,font=\scriptsize},
+  f/.style={draw,fill=green!25,align=center,inner sep=3pt,text width=1.7cm,font=\scriptsize}]
+  \node[d] (t) at (0,1) {tempo};
+  \node[d] (e) at (1,1) {escola};
+  \node[d] (x) at (2,1) {etapa};
+  \node[d] (i) at (3,1) {infra\-estrutura};
+  \node[d] (g) at (4,1) {grupo\-Adequacao};
+  \node[d] (a) at (5,1) {faixa\-Etaria};
+  \node[d] (l) at (6,1) {locali\-zacao};
+  \node[f] (f1) at (0,0) {matricula};
+  \node[f] (f2) at (1,0) {rendimento\-Distorcao};
+  \node[f] (f3) at (2,0) {turmas\-Docentes};
+  \node[f] (f4) at (3,0) {desempenho\-Escolar};
+  \node[f] (f5) at (4,0) {formacao\-Docente};
+  \node[f] (f6) at (5,0) {populacao};
+  \node[f] (f7) at (6,0) {infraestrutura\-Escola};
+  \foreach \k in {f1,f2,f3,f4,f5,f6,f7}{ \draw (\k.north)--(t.south); }
+  \foreach \k in {f1,f2,f3,f4,f5,f7}{ \draw (\k.north)--(e.south); }
+  \foreach \k in {f1,f2,f3,f4,f5}{ \draw (\k.north)--(x.south); }
+  \foreach \k in {f2,f4,f7}{ \draw (\k.north)--(i.south); }
+  \draw (f5.north)--(g.south); \draw (f6.north)--(a.south); \draw (f6.north)--(l.south);
 \end{tikzpicture}
-\caption{Constelação de fatos: tabelas de dimensão compartilhadas pelas nove tabelas de fatos. \texttt{tempo} é compartilhada por todas, \texttt{escola} por sete e \texttt{etapa} por sete; \texttt{infraestrutura} por três.}
+\caption{Constelação de fatos: \texttt{tempo} é compartilhada pelas sete tabelas de fatos, \texttt{escola} por seis, \texttt{etapa} por cinco e \texttt{infraestrutura} por três.}\label{fig:constelacao}
 \end{figure}
 
-\paragraph{Processo de projeto.} Seguimos os quatro passos vistos em aula: (1)~processo de negócio (as nove tabelas de fatos); (2)~grão, o mais detalhado que a fonte publica; (3)~dimensões que se aplicam a cada linha de cada tabela de fatos; (4)~medidas numéricas. Como as perspectivas de análise diferem, criamos um esquema estrela para cada assunto e projetamos as tabelas de dimensão em comum, o que forma a constelação de fatos. A ligação entre estrelas de grãos diferentes é feita por \textbf{dimensões conformadas reduzidas}: \texttt{localizacao} e \texttt{unidadeFederacao} repetem os níveis superiores da hierarquia de \texttt{escola}, com o mesmo nome, significado e valores; a ligação entre \texttt{faixaEtaria} e \texttt{etapa} é feita pelo par \texttt{etapaReferencia} e \texttt{faixaEtariaReferencia}. Para o \emph{drill-across}, cada estrela é agregada ao nível comum antes da junção, para não multiplicar linhas.
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.2cm}*{7}{>{\centering\arraybackslash}X}@{}}
+\toprule
+\textbf{Tabela de fatos} & \texttt{tempo} & \texttt{escola} & \texttt{etapa} & \texttt{infra.} & \texttt{grupo\-Adeq.} & \texttt{faixa\-Etaria} & \texttt{locali\-zacao} \\\midrule
+\texttt{matricula} & $\checkmark$ & $\checkmark$ & $\checkmark$ & & & & \\
+\texttt{rendimento\-Distorcao} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & & & \\
+\texttt{turmasDocentes} & $\checkmark$ & $\checkmark$ & $\checkmark$ & & & & \\
+\texttt{desempenho\-Escolar} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & & & \\
+\texttt{formacaoDocente} & $\checkmark$ & $\checkmark$ & $\checkmark$ & & $\checkmark$ & & \\
+\texttt{populacao} & $\checkmark$ & & & & & $\checkmark$ & $\checkmark$ \\
+\texttt{infraestrutura\-Escola} & $\checkmark$ & $\checkmark$ & & $\checkmark$ & & & \\
+\bottomrule
+\end{tabularx}
+\caption{Dimensões compartilhadas pelas tabelas de fatos da constelação.}\label{tab:dim_compartilhadas}
+\end{table}
 
-\subsection{Recursos de modelagem}\label{sec:recursos}
+\paragraph{Processo de projeto.} Seguimos os quatro passos vistos em aula para cada esquema e, depois, projetamos as dimensões em comum.
+\begin{enumerate}
+  \item \textbf{Processo de negócio.} Os sete processos respondem a perguntas diferentes da gestão educacional: quanto se atende (matrícula), quanto se deveria atender (população), com que capacidade (turmas, docentes e infraestrutura), com que eficiência o aluno avança (rendimento e distorção), com que qualidade aprende (desempenho) e com que professores (formação docente). Como as perspectivas de análise diferem, e os fatos têm unidades e comportamentos diferentes (contagem, taxa, nota, percentual), criamos um esquema estrela para cada assunto, em vez de uma única tabela de fatos com colunas de natureza mista.
+  \item \textbf{Grão.} Cada fato foi definido no nível mais detalhado que a fonte pública publica de forma uniforme no período: escola $\times$ etapa $\times$ ano para o Censo e os Indicadores, escola $\times$ etapa $\times$ edição para o IDEB e município $\times$ idade para a população.
+  \item \textbf{Dimensões.} Para cada fato, escolhemos as dimensões que se aplicam a cada linha. \texttt{tempo} se aplica a todos; \texttt{escola} e \texttt{etapa}, a todos os fatos do Censo, dos Indicadores e do IDEB (a infraestrutura é da escola inteira, sem etapa); \texttt{infraestrutura}, às estrelas em que a análise relaciona o resultado às condições físicas; \texttt{grupoAdequacao}, só à formação docente; \texttt{faixaEtaria} e \texttt{localizacao}, só à população, que não tem escola.
+  \item \textbf{Fatos.} Identificamos as medidas de cada processo e sua aditividade (Tabela~\ref{tab:fatos}).
+  \item \textbf{Conformação das dimensões.} As dimensões em comum foram projetadas uma única vez, com os mesmos atributos, nomes, hierarquias e valores em todas as estrelas. Isso exigiu integrar as fontes antes da carga: um único código de escola (\cod{CO_ENTIDADE}), uma única representação de dependência e de zona, o de-para de etapas e os nomes geográficos de F4 em \texttt{escola} e \texttt{localizacao}. A dimensão \texttt{localizacao} repete os níveis superiores da hierarquia geográfica de \texttt{escola}, a partir do município, com os mesmos valores; e \texttt{faixaEtaria.etapaReferencia} tem os mesmos valores de \texttt{etapa.faixaEtariaReferencia}. O resultado são dimensões conformadas, e é isso que transforma sete esquemas isolados em uma constelação.
+\end{enumerate}
+
+\paragraph{Como a constelação é usada.} As dimensões conformadas permitem o \emph{drill-across}: comparar medidas de estrelas diferentes por meio das dimensões em comum. Três cuidados são necessários.
 \begin{itemize}
-  \item \textbf{Chave artificial}: todas as dimensões usam chave artificial inteira; o código natural (por exemplo, \cod{CO_ENTIDADE}) é atributo.
-  \item \textbf{Dimensão bugiganga}: \texttt{infraestrutura}, que retira dos fatos os indicadores booleanos de baixa cardinalidade, com uma chave estrangeira em \texttt{rendimentoDistorcao}, \texttt{desempenhoEscolar} e \texttt{infraestruturaEscola}.
-  \item \textbf{Minidimensão}: \texttt{infraestrutura} (atributos da escola que mudam com frequência) e \texttt{perfilAluno} (atributos do aluno constantemente analisados).
-  \item \textbf{Dimensão com vários papéis}: \texttt{tempo} na Estrela~2, como ano letivo e ano de coleta.
-  \item \textbf{Tabela de fatos sem fatos}: \texttt{ofertaEtapa}, com o campo artificial \texttt{qtOferta}; registra a ocorrência da combinação escola, etapa e ano e simplifica perguntas de ausência de oferta (consulta Q7), com a ressalva de que pode ser derivada da Estrela~1.
-  \item \textbf{Dimensão que muda lentamente}: \texttt{escola}, pela técnica~2.
-  \item \textbf{Dimensão degenerada}: não usada, porque nenhuma fonte pública traz identificador de matrícula, turma ou docente. Com dados individuais, o identificador da matrícula seria a dimensão degenerada natural (Apêndice~\ref{sec:individual}).
+  \item \textbf{Agregar antes de juntar.} Cada estrela é agregada em separado ao nível comum (escola, município ou território; etapa; ano) antes da junção, para não multiplicar linhas.
+  \item \textbf{Junção pelos atributos.} Cada fato aponta para linhas diferentes de \texttt{tempo} (``censo'', ``letivo'', ``edição bienal'' e ``censo demográfico'' têm linhas distintas para o mesmo ano) e a escola pode ter mais de uma versão cadastral. Por isso a junção entre estrelas usa os atributos conformados (\texttt{ano}, \texttt{coEntidade}, \texttt{codMunicipio} e \texttt{etapaDetalhada}), e não as chaves artificiais.
+  \item \textbf{Grãos geográficos diferentes.} A população está no município; para compará-la com a matrícula, a Estrela~1 sobe de escola para município pela hierarquia de \texttt{escola}, e as duas se juntam por \texttt{codMunicipio}; a etapa se liga à faixa etária pelo par \texttt{faixaEtariaReferencia} e \texttt{etapaReferencia}.
 \end{itemize}
+
+\paragraph{Recursos de modelagem.}
+{\emergencystretch=4em
+\begin{itemize}
+  \item \textbf{Chaves artificiais.} Todas as dimensões têm chave primária artificial inteira; o código natural da fonte (por exemplo, \cod{CO_ENTIDADE}) é atributo. A chave primária de cada tabela de fatos é a combinação das suas chaves estrangeiras.
+  \item \textbf{Tabela bugiganga.} \texttt{infraestrutura} reúne indicadores booleanos de baixa cardinalidade da escola (biblioteca, laboratórios, quadra, internet, \ldots). Cada combinação distinta vira uma linha, e os fatos guardam uma única chave estrangeira, em vez de uma coluna por indicador.
+  \item \textbf{Dimensão que muda lentamente.} \texttt{escola} usa a técnica~2: uma mudança cadastral gera uma nova tupla com nova chave artificial.
+  \item \textbf{Dimensão degenerada.} Não usada: nenhuma fonte pública traz identificador de matrícula, turma ou docente, porque os dados são agregados por escola.
+  \item \textbf{Tabela de fatos sem fatos.} Não usada. A candidata natural seria a oferta de etapa por escola, mas o INEP define a oferta como a escola ter matrícula na etapa, o que já aparece como a existência de linha em \texttt{matricula}.
+\end{itemize}}
 
 % ======================== 3. CONSULTAS ========================
 \section{Consultas}\label{sec:consultas}
 
-São dez consultas, especificadas apenas em forma textual. As cinco primeiras cobrem o que o enunciado exige (dois \emph{roll-up/drill-down}, um \emph{slice and dice}, um \emph{pivot} e um \emph{drill-across}); as cinco seguintes usam as estrelas adicionais. Cada uma indica a estrela usada, o operador OLAP e a decisão que apoia (Seção~\ref{sec:decisoes}). Usamos as definições das aulas: \emph{drill-down} e \emph{roll-up} analisam os dados em níveis de agregação progressivamente mais e menos detalhados; \emph{slice and dice} restringe os dados a um subconjunto (\emph{slice}: valor fixo; \emph{dice}: faixas de valores); \emph{pivot} reorienta a visão multidimensional; \emph{drill-across} compara medidas distintas, relacionadas entre si, por meio de pelo menos uma dimensão em comum. O território é um parâmetro (nível e código); os exemplos usam São Carlos.
+As consultas são especificadas em forma textual, de acordo com os aspectos dinâmicos do modelo multidimensional. Usamos as definições das aulas: \emph{drill-down} e \emph{roll-up} analisam os dados em níveis de agregação progressivamente mais e menos detalhados; \emph{slice and dice} restringe os dados a um subconjunto (\emph{slice}: corte para um valor fixo; \emph{dice}: seleção de faixas de valores); \emph{pivot} reorienta a visão multidimensional; \emph{drill-across} compara medidas numéricas distintas, relacionadas entre si, por meio de pelo menos uma dimensão em comum. O território é um parâmetro (nível e código); os exemplos usam São Carlos, com dados dos arquivos oficiais.
 
-\paragraph{Q1 (drill-down e roll-up).} \emph{Como as matrículas se distribuem por etapa no território, indo do país até a escola e do nível de ensino até a etapa?} Estrela~1. A consulta percorre \textbf{duas hierarquias}, uma em cada dimensão: a geográfica, dentro de \texttt{escola} (escola $\prec$ município $\prec$ UF $\prec$ região $\prec$ país), e a de \texttt{etapa} (série $\prec$ etapa detalhada $\prec$ nível $\prec$ Educação Básica). O \emph{drill-down} vai do país à UF, ao município e à escola e, na etapa, do ensino fundamental para anos iniciais e anos finais (a abertura por série só existe de 2023 em diante); o sentido inverso é \emph{roll-up}. Exemplo, São Carlos, 2024: fundamental 28.258 matrículas, que se abrem em anos iniciais 16.066 e anos finais 12.192 \vok. \emph{Decisão:} quantas vagas e turmas abrir ou fechar em cada etapa e que escolas concentram cada etapa.
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}L{1.0cm}L{3.4cm}L{2.0cm}X@{}}
+\toprule
+\textbf{\#} & \textbf{Operação} & \textbf{Estrelas} & \textbf{Decisão que apoia} \\\midrule
+Q1 & drill-down e roll-up & 1 & planejar vagas por etapa e território \\
+Q2 & roll-up e drill-down & 2 (pesos da 1) & focar a política de fluxo escolar \\
+Q3 & slice and dice & 3 & dimensionar turmas e professores \\
+Q4 & pivot & 1 & repartir responsabilidades entre redes \\
+Q5 & drill-across & 2, 4, 5 (pesos da 1 e da 3) & priorizar escolas para intervenção \\
+Q6 & drill-across & 1, 6 & medir a cobertura de vagas \\
+Q7 & drill-across & 1, 3, 7 & dimensionar salas e equipamentos \\
+Q8 & slice and dice com dimensão bugiganga & 2, 4 & orientar investimento em infraestrutura \\
+\bottomrule
+\end{tabularx}
+\caption{Consultas, operações e decisões. Há duas consultas de roll-up/drill-down, duas de slice and dice, uma de pivot e três de drill-across.}\label{tab:consultas}
+\end{table}
 
-\paragraph{Q2 (roll-up e drill-down).} \emph{Qual a taxa média de distorção idade-série e de abandono por dependência administrativa e etapa, por ano, no território, comparada à da UF e à do país?} Estrela~2, com média ponderada pelas matrículas da mesma escola, etapa e ano letivo (Estrela~1, papel \texttt{tempoLetivo}); exemplo, São Carlos, anos finais, 2023: abandono de 0,87\% na rede estadual, 0,21\% na municipal e 0,0\% na privada \vok; faz roll-up de escola para município, UF, região e país (hierarquia de \texttt{escola}), com abertura por dependência; o sentido inverso (\emph{drill-down}) leva de volta às escolas. \emph{Decisão:} em que etapa e rede concentrar a busca ativa e o reforço; distorção e abandono são indicadores centrais de fluxo~\cite{unicef_distorcao}.
+\paragraph{Q1 (drill-down e roll-up).} \emph{Como as matrículas se distribuem por etapa no território, indo do país até a escola e do nível de ensino até a etapa?} Estrela~1. A consulta percorre \textbf{duas hierarquias}, uma em cada dimensão: a geográfica, dentro de \texttt{escola} (\texttt{escola} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}), e a de \texttt{etapa} (\texttt{etapaDetalhada} $\prec$ \texttt{nivel}). O \emph{drill-down} vai do país à UF, ao município e à escola e, na etapa, do ensino fundamental para anos iniciais e anos finais; o sentido inverso é \emph{roll-up}. Exemplo, São Carlos, 2024: ensino fundamental com 28.258 matrículas, que se abrem em 16.066 nos anos iniciais e 12.192 nos anos finais. \emph{Importância:} a matrícula por etapa é a base do planejamento de vagas e turmas; o \emph{drill-down} até a escola mostra onde a demanda se concentra, e o \emph{roll-up} até a UF e o país permite comparar a evolução do município com a do estado.
 
-\paragraph{Q3 (slice and dice).} \emph{Em um município, quantas turmas e quantos docentes cada rede mantém em cada etapa, ano a ano?} Estrela~3. O \emph{slice} fixa o município; o \emph{dice} restringe etapas (por exemplo, anos finais e médio) e dependências (estadual e municipal) e abre por ano. A soma de docentes entre escolas conta vínculos docente-escola, e não se soma entre etapas. \emph{Decisão:} dimensionar contratação de professores, salas e turmas.
+\paragraph{Q2 (roll-up e drill-down).} \emph{Qual a taxa média de distorção idade-série e de abandono por dependência administrativa e etapa, por ano, no território, comparada à da UF e à do país?} Estrela~2, com média ponderada pelas matrículas da Estrela~1 na mesma escola, etapa e ano. Faz \emph{roll-up} de escola para município, UF, região e país (hierarquia geográfica de \texttt{escola}), com abertura pela hierarquia administrativa (dependência); o \emph{drill-down} leva de volta às escolas. Exemplo, São Carlos, anos finais, ano letivo de 2023: abandono de 0,87\% na rede estadual, 0,21\% na municipal e 0,0\% na privada. \emph{Importância:} distorção e abandono são os principais sinais de falha no fluxo escolar~\cite{unicef_distorcao}; saber em que etapa e rede eles se concentram, e se o município está melhor ou pior que o estado e o país, orienta a busca ativa escolar e o reforço pedagógico.
 
-\paragraph{Q4 (pivot).} \emph{Que parcela das matrículas de cada etapa é atendida por cada rede, e como esse quadro mudou ao longo dos anos?} Estrela~1. O \emph{pivot} apenas \textbf{reorienta a visão} dos mesmos dados, sem mudar o nível de agregação nem o filtro: as etapas ficam nas linhas e as dependências nas colunas, e o giro leva as dependências para as linhas e os anos para as colunas. Exemplo, São Carlos, 2024, anos finais: estadual 8.112, municipal 847 e privada 3.233 \vok. A participação percentual da rede é uma medida derivada exibida na matriz, e não faz parte do \emph{pivot}. \emph{Decisão:} repartir responsabilidades entre município, estado e rede privada.
+\paragraph{Q3 (slice and dice).} \emph{Em um município, quantas turmas e quantos docentes cada rede mantém em cada etapa, ano a ano?} Estrela~3. O \emph{slice} fixa o município; o \emph{dice} restringe as etapas (por exemplo, anos finais e médio) e as dependências (estadual e municipal) e abre por ano. Exemplo, São Carlos, 2024: a rede estadual mantém 260 turmas e 578 vínculos docentes nos anos finais e 217 turmas e 525 vínculos no médio. \emph{Importância:} é a informação direta para dimensionar a contratação de professores e a abertura de turmas, e para comparar o que cada rede sustenta no mesmo território.
 
-\paragraph{Q5 (drill-across).} \emph{Quais escolas combinam IDEB baixo, distorção ou abandono elevados e muitas disciplinas dadas por professores sem a formação adequada (AFD fora do grupo 1)?} Estrelas~2, 4 e 5, com a Estrela~1 para os pesos. Cada estrela é agregada em separado ao nível escola $\times$ etapa $\times$ ano e depois juntada pelas dimensões Escola, Etapa e Tempo ; só entram etapas com IDEB. Em São Carlos, 24 escolas de anos finais têm as quatro medidas em 2023 \vok. \emph{Decisão:} lista priorizada de escolas para intervenção (apoio pedagógico, formação continuada, busca ativa).
+\paragraph{Q4 (pivot).} \emph{Que parcela das matrículas de cada etapa é atendida por cada rede, e como esse quadro mudou ao longo dos anos?} Estrela~1. O \emph{pivot} apenas \textbf{reorienta a visão} dos mesmos dados, sem mudar o nível de agregação nem o filtro: as etapas ficam nas linhas e as dependências nas colunas, e o giro leva as dependências para as linhas e os anos para as colunas. Exemplo, São Carlos, 2024, anos finais: 8.112 matrículas na rede estadual, 847 na municipal e 3.233 na privada. \emph{Importância:} a repartição de responsabilidades entre município e estado (por exemplo, a municipalização do fundamental) e o planejamento de expansão por rede dependem de ver a mesma informação ora por etapa, ora pela evolução no tempo.
 
-\paragraph{Q6 (drill-across com população).} \emph{Qual a taxa de escolarização bruta por etapa e município, e onde ela é menor?} Estrelas~1 e 7, comparadas pela dimensão conformada reduzida \texttt{localizacao} (município), pela relação entre Etapa e Faixa etária e pelo tempo, fixado em 2022 nas duas estrelas. Exemplo, São Carlos, 2022: creche 57,3\%, pré-escola 90,9\%, anos iniciais 105,0\%, anos finais 106,0\% e médio 105,7\% (matrículas e população de 2022; a taxa bruta pode passar de 100\%, porque a matrícula inclui alunos com atraso e de outros municípios, e valores acima de 100\% não indicam sobra de vagas) \vok. \emph{Decisão:} onde construir creches e escolas e como acompanhar as metas de atendimento do PNE~\cite{pne2026} (a taxa bruta é uma aproximação, porque o PNE mede o atendimento pela idade do aluno, que o Censo público não traz).
+\paragraph{Q5 (drill-across).} \emph{Quais escolas combinam IDEB baixo, distorção ou abandono elevados e muitas disciplinas dadas por professores sem a formação adequada?} Estrelas~2, 4 e 5, com os pesos das estrelas~1 e 3. Cada estrela é agregada em separado ao nível escola $\times$ etapa $\times$ ano e depois juntada pelas dimensões em comum \texttt{escola}, \texttt{etapa} e \texttt{tempo} (pelos atributos \texttt{coEntidade}, \texttt{etapaDetalhada} e \texttt{ano}). A formação inadequada é a soma de \texttt{pcDocencias} fora do grupo~1. Só entram as etapas com IDEB (anos iniciais, anos finais e médio). Em São Carlos, 24 escolas de anos finais têm as quatro medidas em 2023. \emph{Importância:} produz uma lista priorizada de escolas para intervenção (apoio pedagógico, formação continuada de professores, busca ativa), combinando resultado, fluxo e condição docente, em vez de olhar cada indicador isoladamente.
 
-\paragraph{Q7 (fato sem fato).} \emph{Que municípios têm população na idade de uma etapa e nenhuma escola que a ofereça?} Estrelas~6 e 7. Combina a população por faixa etária com a oferta de etapa e retém os municípios sem linha de oferta. A mesma resposta sai da ausência de linha na Estrela~1; a tabela sem fatos torna a consulta mais direta. No nível de município a consulta tende a devolver poucos casos; a ausência dentro do município exige a localização das escolas e a população por setor censitário. \emph{Decisão:} onde abrir escola ou garantir transporte escolar, especialmente para creche e ensino médio.
+\paragraph{Q6 (drill-across com população).} \emph{Qual a taxa de escolarização bruta (matrículas da etapa $\div$ população na faixa etária de referência) por etapa e município, e onde ela é menor?} Estrelas~1 e 6. A Estrela~1 sobe de escola para município pela hierarquia de \texttt{escola}; as duas estrelas são comparadas pelo município (\texttt{codMunicipio}, conformado entre \texttt{escola} e \texttt{localizacao}), pela ligação entre etapa e faixa etária e pelo ano, fixado em 2022, o único com população. Exemplo, São Carlos, 2022: creche 57,3\%, pré-escola 90,9\%, anos iniciais 105,0\%, anos finais 106,0\% e médio 105,7\%. A taxa bruta pode passar de 100\%, porque a matrícula inclui alunos com atraso e de outros municípios; valores acima de 100\% não indicam sobra de vagas. \emph{Importância:} mostra onde a cobertura é incompleta, o que orienta onde construir creches e escolas e permite acompanhar as metas de atendimento do Plano Nacional de Educação~\cite{pne2026}. A taxa bruta é uma aproximação, porque o PNE mede o atendimento pela idade do aluno, que o Censo público não traz.
 
-\paragraph{Q8 (slice and dice usando a dimensão bugiganga).} \emph{Como o IDEB e a taxa de abandono variam conforme o perfil de infraestrutura da escola em cada rede?} Estrelas~2 e 4 com a dimensão \texttt{infraestrutura}. A consulta é \emph{slice and dice}; a bugiganga é a \emph{dimensão}, que reúne indicadores booleanos da escola em combinações. O \emph{slice} fixa o território; o \emph{dice} restringe rede e etapa e abre o resultado por essas combinações, por exemplo escolas com biblioteca e banda larga contra escolas sem nenhuma das duas. \emph{Decisão:} onde investir em infraestrutura primeiro; é uma comparação descritiva, não prova de causa.
+\paragraph{Q7 (drill-across).} \emph{Quantas turmas e quantos alunos há por sala de aula utilizada, e quantos alunos por equipamento multimídia, em cada rede e município?} Estrelas~1, 3 e 7, comparadas pelas dimensões em comum \texttt{tempo} e \texttt{escola}; as razões são calculadas depois de somar numerador e denominador no nível pedido. Como uma sala é usada em vários turnos, matrículas por sala sozinha engana (São Carlos, 2024: 43,9 na rede estadual, 27,2 na municipal e 16,5 na privada); turmas por sala mostra quantos turnos a sala sustenta e é a leitura principal. \emph{Importância:} indica onde faltam salas e equipamentos e onde investir em ampliação.
 
-\paragraph{Q9 (roll-up no SAEB).} \emph{Qual a diferença de proficiência em matemática e português entre grupos de cor/raça e de nível socioeconômico em cada UF, e como ela mudou nas edições?} Estrela~8, com roll-up de UF para região e país (hierarquia de \texttt{unidadeFederacao}), comparando os grupos de \texttt{perfilAluno} em cada nível, com médias ponderadas pela soma dos pesos da disciplina. Vale por UF, porque o SAEB mascara escola e município; o nível socioeconômico existe nas edições de 2021 e 2023. \emph{Decisão:} onde a desigualdade de aprendizagem é maior e a que grupos dirigir políticas de equidade.
-
-\paragraph{Q10 (drill-across).} \emph{Quantas turmas e quantos alunos há por sala utilizada, e quantos alunos por equipamento multimídia, em cada rede e município?} Estrelas~1, 3 e 9, comparadas pelas dimensões em comum \texttt{tempo} e \texttt{escola}; as razões são calculadas depois de somar numerador e denominador no nível pedido. Como a sala é usada em vários turnos, matrículas por sala sozinha engana (São Carlos, 2024: 43,9 na rede estadual, 27,2 na municipal e 16,5 na privada \vok); turmas por sala mostra quantos turnos a sala sustenta. \emph{Decisão:} onde faltam salas e equipamentos e onde investir em ampliação.
-
-\paragraph{Por que estas consultas.} As perguntas foram definidas pelas decisões que o modelo apoia, e não pelos recortes que as fontes permitem. A pergunta sobre o perfil de cor/raça dos anos finais em uma rede específica, que chegou a ser cogitada, foi substituída: nenhuma fonte pública cruza cor/raça com dependência. O tema de equidade entra pela aprendizagem (Q9).
-
-% ======================== 6. CONSIDERAÇÕES ========================
-\section{Considerações e próximos passos}
-A Entrega~2 implementará o \emph{data warehouse} no lakehouse descrito no Apêndice~\ref{sec:impl}, em Docker, começando pelo núcleo (estrelas 1, 2, 3 e 7 e consultas Q1 a Q4 e Q6, que já cobrem todos os operadores). A ordem de prioridade das demais estrelas e consultas está em \texttt{docs/priorizacao.md}. Extensões com maior valor para a decisão: nascidos vivos por município (SINASC) como estimativa anual da população de 0 a 3 anos, que hoje vale só para 2022; localização das escolas e população por setor censitário, para encontrar a falta de oferta dentro do município; e gasto por aluno (SIOPE), para que a priorização considere custo. A estrutura do repositório e a documentação das fontes, do escopo, da modelagem, da integração, das consultas e da viabilidade estão em \texttt{docs/}. As pendências marcadas em vermelho precisam ser resolvidas antes (Apêndice~\ref{ap:pend}).
+\paragraph{Q8 (slice and dice usando a dimensão bugiganga).} \emph{Como o IDEB e a taxa de abandono variam conforme o perfil de infraestrutura da escola (biblioteca, laboratório, quadra, internet, banda larga, alimentação) em cada rede?} Estrelas~2 e 4 com a dimensão \texttt{infraestrutura}. O \emph{slice} fixa o território e o ano; o \emph{dice} restringe rede e etapa e abre o resultado pelas combinações de indicadores da bugiganga, por exemplo escolas com biblioteca e banda larga contra escolas sem nenhuma das duas. Em São Carlos, as 28 escolas de anos finais com IDEB se distribuem em 8 combinações distintas, por isso a consulta é mais informativa no nível do estado ou do país. \emph{Importância:} ajuda a decidir onde investir em infraestrutura primeiro; é uma comparação descritiva, não uma prova de causa.
 
 % ======================== REFERÊNCIAS ========================
 \bibliographystyle{plain}
 \bibliography{referencias}
-
-% ======================== APÊNDICES ========================
-\appendix
-% ======================== 4. IMPLEMENTAÇÃO ========================
-\section{Implementação prevista}\label{sec:impl}
-
-\subsection{Lakehouse medalhão}
-O fluxo de dados segue o padrão medalhão (Figura~\ref{fig:medalhao}), com Spark e Delta Lake para as camadas e DuckDB para a consulta.
-
-\begin{figure}[H]
-\centering
-\begin{tikzpicture}[node distance=0.6cm,
-  cam/.style={draw,thick,rectangle,align=center,inner sep=5pt,text width=2.7cm,font=\footnotesize},
-  seta/.style={->,thick}]
-  \node[cam,fill=gray!10] (f) {Fontes\\INEP, IBGE};
-  \node[cam,fill=orange!25,right=of f] (b) {\textbf{Bronze}\\cópia fiel, texto, manifesto};
-  \node[cam,fill=gray!30,right=of b] (s) {\textbf{Silver}\\limpo, tipado, nacional};
-  \node[cam,fill=yellow!35,right=of s] (g) {\textbf{Gold}\\estrelas e constelação};
-  \draw[seta] (f) -- (b); \draw[seta] (b) -- (s); \draw[seta] (s) -- (g);
-  \node[cam,fill=blue!10,below=0.8cm of g] (d) {DuckDB\\consultas Q1--Q10};
-  \draw[seta] (g) -- (d);
-\end{tikzpicture}
-\caption{Camadas do lakehouse.}\label{fig:medalhao}
-\end{figure}
-
-\begin{itemize}
-  \item \textbf{Bronze}: arquivos exatamente como publicados, mais tabelas com colunas de texto e metadados de origem; manifesto com URL, data, tamanho e hash (o \emph{md5} publicado pelo INEP). O servidor do INEP envia só o certificado da folha; o download completa a cadeia com o intermediário e mantém a verificação TLS sempre ligada.
-  \item \textbf{Silver}: tabelas nacionais, tipadas e padronizadas (códigos canônicos, \cod{--} e sentinelas tratados, colunas largas despivotadas, layouts por ano harmonizados), com marcas de qualidade em vez de descartes silenciosos.
-  \item \textbf{Gold}: dez tabelas de dimensão e nove tabelas de fatos, com chaves artificiais e grão único por fato, mais agregações pré-calculadas.
-  \item \textbf{Serving}: banco DuckDB sobre o Gold, com as views de hierarquia e as consultas.
-\end{itemize}
-
-\subsection{Escopo configurável}
-Bronze e Silver são sempre nacionais; a configuração (\texttt{nivel}: Brasil, UF ou município, mais UFs de comparação) filtra apenas a Gold. As consultas recebem nível e código territorial como parâmetros. Com isso, o mesmo código gera o modelo nacional, de qualquer estado ou de qualquer município.
-
-\subsection{Verificação do modelo contra os dados}\label{sec:viab}
-A Tabela~\ref{tab:viab} resume a verificação do modelo contra o conteúdo real das fontes.
-\begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Item} & \textbf{Veredito} & \textbf{Evidência} \\\midrule
-Estrela 1, matrícula & cabe & 78 de 80 colunas \cod{QT_MAT_*} contínuas em 2015--2024 \vok \\
-Estrela 2, rendimento e distorção & cabe & 22 planilhas lidas, layout estável \vok \\
-Estrela 3, turmas e docentes & cabe & 26 de 26 \cod{QT_TUR_*} e 16 de 16 \cod{QT_DOC_*} contínuas; usar versão corrigida \vok \\
-Estrela 4, desempenho escolar & cabe & arquivo da edição de 2025 com todas as edições de 2005 a 2025; códigos casam com o Censo \vok \\
-Estrela 5, formação docente & cabe & AFD de 2016 a 2025 \vok \\
-Estrela 6, oferta & cabe & flags de etapa \vok \\
-Estrela 7, população & cabe, um ano & SIDRA 9514, Censo 2022 \vok \\
-Estrela 8, desempenho por perfil & cabe só por UF & escola e município mascarados; INSE só em 2021 e 2023 \vok \\
-Estrela 9, infraestrutura & cabe, medidas limitadas & salas, equipamentos e transporte contínuos em 2015--2024 \vok \\
-Dimensão Infraestrutura & cabe com limite & 89 de 254 flags contínuas em 2015--2024 \vok \\
-Dimensão degenerada & não usada & nenhum identificador público \\
-\bottomrule
-\end{tabularx}
-\caption{Resultado da verificação do modelo.}\label{tab:viab}
-\end{table}
-
-\paragraph{O que o modelo não faz.} (i)~Perfil de cor/raça por etapa e rede no município: não há fonte pública que cruze cor/raça com dependência. (ii)~Infraestrutura com todas as medidas numéricas: só salas, alguns equipamentos e transporte são contínuos em 2015--2024; computadores e funcionários só existem até 2018 \vok. A estrela de infraestrutura usa só as medidas contínuas, e os indicadores booleanos ficam na dimensão bugiganga. (iii)~Taxa de escolarização líquida: o Censo público não traz a idade dos alunos por etapa. A matriz completa e a lista do que falta confirmar estão em \texttt{docs/viabilidade.md}.
-
-% ======================== 5. ANÁLISES INDIVIDUAIS ========================
-\section{Viabilidade de análises individuais}\label{sec:individual}
-
-Esta seção discute o que mudaria no projeto se prefeituras, secretarias estaduais ou o INEP fornecessem dados \textbf{individuais} (por aluno, turma ou docente). Trata-se de uma hipótese: nenhuma dessas fontes faz parte do escopo atual.
-
-\subsection{Por que os dados individuais não estão disponíveis}
-O INEP deixou de publicar dados individuais por causa da LGPD e da LAI~\cite{inep_leiame}. Um estudo contratado junto à UFMG mostrou que a pseudonimização e a remoção de nome e documentos não bastam: no Censo da Educação Básica de 2019, três quase-identificadores (mês e ano de nascimento e código da escola) permitiam reidentificar até 29,64\% dos indivíduos-alvo, quatro até 49,86\% e dez, incluindo sexo, cor/raça, escola e dependência administrativa, até 75,51\%~\cite{inep_nt5_2021} \vok. O acesso a bases protegidas ocorre pelo Sedap, mediante solicitação e análise de pertinência, em sala segura no INEP e, por convênio, em núcleos remotos de instituições federais; os resultados passam por revisão antes de sair~\cite{inep_sedap} \vok.
-
-\subsection{Cenários de fornecimento}
-\begin{table}[H]
-\centering\small
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Origem} & \textbf{O que viria} & \textbf{Principais cuidados} \\\midrule
-Prefeitura & matrículas da rede municipal, com escola, turma e, possivelmente, bairro de residência & cobertura só da rede municipal; convênio de tratamento de dados; base legal de política pública \\
-Secretaria estadual & matrículas da rede estadual, anonimizadas & cobertura só da rede estadual; códigos de escola próprios (exigem de-para com o código INEP) \\
-INEP (Sedap) & base individual nacional protegida & acesso controlado e em ambiente seguro; saída só de resultados revisados; prazo incerto \\
-\bottomrule
-\end{tabularx}
-\caption{Cenários hipotéticos de fornecimento de dados individuais.}
-\end{table}
-
-\paragraph{Um exemplo concreto.} O portal de dados abertos da Secretaria da Educação do Estado de São Paulo publica microdados de matrícula por aluno (2004 a 2026), com cor/raça, série, rendimento, situação do aluno, até dez campos de deficiência e bairro e CEP de residência. Foi avaliado e excluído deste trabalho pelo escopo pequeno (uma rede, um estado) e pelo risco de desanonimização, mas mostra o que um fornecimento desse tipo traria e que cuidados exigiria (Seção~\ref{sec:fontes}).
-
-\subsection{O que muda no modelo}
-\begin{itemize}
-  \item \textbf{Grão}: passa a ser a \textbf{matrícula} (aluno $\times$ turma $\times$ escola $\times$ ano), o mais detalhado possível, como recomenda o processo de projeto visto em aula. A estrela de matrícula deixa de depender de fontes agregadas: matrículas por etapa e por perfil passam a ser \emph{agregações} do fato individual.
-  \item \textbf{Dimensão degenerada}: o identificador da matrícula entra na tabela de fatos como dimensão degenerada, o que dá aplicação natural a esse recurso.
-  \item \textbf{Dimensões novas ou ampliadas}: Aluno (sexo, cor/raça, ano e mês de nascimento, nacionalidade; sem nome nem documento), Turma (etapa, série, turno, tempo integral), Situação (ativo, transferido, abandonou, aprovado, reprovado) e Tempo com data de matrícula.
-  \item \textbf{Bugiganga}: as flags de deficiência, transtorno do espectro autista, altas habilidades, transporte escolar e programas sociais viram uma dimensão junk, ao lado da dimensão Infraestrutura, que já existe.
-  \item \textbf{Fato sem fato}: a própria ocorrência da matrícula, ou a oferta de etapa por escola.
-  \item \textbf{Dimensão multivalorada}: um aluno pode ter mais de uma deficiência, o que pede uma tabela ponte com fator de ponderação, como nas aulas; e o endereço do aluno, que muda, pede a técnica 2 de dimensão que muda lentamente.
-  \item \textbf{Novos processos}: fluxo escolar individual (um fato de \emph{snapshot} acumulativo: matrícula, rendimento e matrícula no ano seguinte), transições entre escolas e etapas, abandono e evasão por aluno, e distorção idade-série calculada diretamente da data de nascimento.
-  \item \textbf{Perguntas que passariam a ser possíveis}: a Q3 original (cor/raça por etapa e por rede), perfil por turma e escola, trajetória entre anos, risco de evasão (também para modelos de aprendizado de máquina) e, se houver endereço, perfil por bairro de residência.
-\end{itemize}
-A dimensão degenerada, hoje não usada, passa a ter aplicação natural. A arquitetura em camadas já comporta isso: a Silver teria uma tabela individual pseudonimizada, e a Gold teria o fato no grão de matrícula ao lado das estrelas atuais.
-
-\subsection{Requisitos e riscos}
-\begin{itemize}
-  \item \textbf{LGPD}: definir a base legal (política pública ou estudos), minimizar atributos, elaborar relatório de impacto e acordar a finalidade com quem fornece os dados.
-  \item \textbf{Pseudonimização}: o identificador do aluno deve ser pseudonimizado de forma estável (para acompanhar o aluno entre anos) e o mapa de identificação não deve entrar no \emph{data warehouse}.
-  \item \textbf{Risco de reidentificação}: cor/raça, sexo, data de nascimento e escola são quase-identificadores em conjunto; o DW publicado ou compartilhado deve conter só agregados, com supressão de células pequenas (por exemplo, k-anonimato) e revisão antes da saída.
-  \item \textbf{Ambiente}: dados individuais ficam em ambiente de acesso controlado, fora do repositório e fora da apresentação.
-  \item \textbf{Integração}: a cobertura é parcial por rede; é preciso um de-para entre códigos de escola do fornecedor e o código INEP.
-  \item \textbf{Qualidade}: conferir os totais contra o Censo (matrícula por escola).
-\end{itemize}
-
-\subsection{Viabilidade técnica e conclusão}
-Tecnicamente é viável: o pipeline em Spark e Delta já está desenhado para volumes maiores do que os do Censo agregado (o Brasil tem cerca de 47 milhões de matrículas por ano~\cite{azupdados} \vter), e o escopo configurável permite começar por um município ou por uma rede. O gargalo é institucional (acesso, base legal e privacidade), não técnico. Recomenda-se tratar os dados individuais como uma extensão futura, com o modelo atual como base e a estrela de matrícula como alvo de validação cruzada.
-
-\section{Registro de consulta às fontes}\label{ap:registro}
-
-Consultas realizadas em 26/10/2026. O servidor \texttt{download.inep.gov.br} não envia o certificado intermediário (RNP ICPEdu GR46), o que gera erro de verificação em clientes que não o completam; o intermediário é obtido no endereço informado pelo próprio certificado e a cadeia é validada até a raiz GlobalSign, sem desativar a verificação.
-
-\begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.4cm}}
-\toprule
-\textbf{Fonte} & \textbf{Verificado} & \textbf{Não verificado} \\\midrule\endhead
-Microdados do Censo (2015, 2020, 2024, 2025) & Composição dos pacotes; arquivo único até 2024 e seis tabelas em 2025; todas ao nível de escola; dicionários de 2024 e 2025; leia-me; notas de 2022 e de 2021 (UFMG, parcial); cor/raça só sobre o total da educação básica; cobertura nacional do arquivo de 2024. & Layouts de 2016--2019 e 2021--2023; parecer jurídico e relatório de impacto do pacote de 2025; códigos sentinela. \\\addlinespace
-Indicadores (rendimento e distorção por escola) & 22 planilhas de 2015 a 2025: formato, colunas, estabilidade do layout, \texttt{--}, dependência em texto, linhas de São Carlos; Dicionário de Indicadores (D.2 e D.5). & Ano de referência do rendimento. \\\addlinespace
-SAEB 2019, 2021 e 2023 & Estrutura e dicionário de cada edição, leia-me de 2023 (parcial); microdados por aluno; \texttt{ID\_ESCOLA} e \texttt{ID\_MUNICIPIO} mascarados nas três; INSE por aluno em 2021 e 2023; teste de proficiência por cor/raça no 9º ano de SP nas três. & Notas técnicas e relatórios de amostragem. \\\addlinespace
-IDEB por escola (arquivo de 2025) & Todas as edições de 2005 a 2025; md5; códigos de escola casam com o Censo; cobertura em São Carlos. & --- \\\addlinespace
-Indicadores AFD, ICG e ATU (2016 a 2025) & Arquivos de 2023 a 2025 do AFD; estrutura de 2024; grupos pela Nota Técnica 020/2014; níveis do ICG. & --- \\\addlinespace
-Sedap e Ideb (páginas) & Páginas oficiais. & Fórmula do Ideb. \\\addlinespace
-Imprensa e pesquisadores (mudança de divulgação em 2021) & Fato noticiado em fevereiro de 2022 (resultado de busca). & Texto integral do relatório de pesquisadores. \\\addlinespace
-Projeto \emph{azupdados} (GitHub) & Descrição de arquitetura, fontes, grãos e problemas de qualidade. Fonte de terceiros. & Cada alegação individual. \\\addlinespace
-Base dos Dados & Tabelas citadas; cobertura citada no artigo (2009--2020) e na página (2007--2025). & Esquema das tabelas. \\\addlinespace
-IBGE & API de Localidades (5.571 municípios); SIDRA 9514 (população por município e idade simples, uma chamada por UF). & Estimativa de 2025 (só via busca). \\\addlinespace
-SEDUC-SP, SME-SP & SEDUC-SP navegada e dicionário lido, sem baixar dados; excluída por escopo pequeno e risco de desanonimização; SME-SP identificada como rede da capital. & Conteúdo dos conjuntos da SME-SP. \\\addlinespace
-Painéis do INEP & Descrição na página oficial. & Teste do cruzamento e da exportação. \\
-\bottomrule
-\end{longtable}
-
-\section{Pendências e decisões do grupo}\label{ap:pend}
-\begin{enumerate}
-  \item Abrir os arquivos do Censo de 2016--2019 e 2021 (2015, 2020 e 2022 a 2025 já conferidos) e montar o mapeamento de colunas por ano.
-  \item Montar e testar o de-para de etapas e de faixas etárias entre as fontes.
-  \item Conferir as flags de oferta de etapa na tabela de escola de 2025.
-  \item Decidir entre manter \texttt{ofertaEtapa} ou trocá-la por uma tabela sem fatos de situação de funcionamento.
-  \item Adaptar os desenhos à notação de sala de aula e preencher a capa.
-  \item Antes da entrega, trocar \cod{\rascunhotrue} por \cod{\rascunhofalse} para esconder os rótulos de verificação.
-\end{enumerate}
-
-\section{Glossário}\label{ap:glossario}
-\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}X@{}}
-\toprule
-\textbf{Termo} & \textbf{Significado} \\\midrule
-TDI & Taxa de Distorção Idade-Série: percentual de alunos de uma série com idade acima da recomendada; o INEP considera 7 anos a idade adequada de ingresso no fundamental, e há distorção quando o aluno completa dois anos ou mais acima da idade da série. \\
-Taxas de rendimento & Aprovação, reprovação e abandono, como percentual da matrícula total; só são apuradas no Censo do ano seguinte. \\
-SAEB & Sistema de Avaliação da Educação Básica: provas de língua portuguesa e matemática e questionários, bienal, com pesos amostrais. \\
-IDEB & Índice de Desenvolvimento da Educação Básica, de 0 a 10, igual ao produto da nota padronizada do SAEB (N) pelo indicador de rendimento (P). \\
-INSE & Indicador de Nível Socioeconômico, calculado a partir do questionário do SAEB; o aluno recebe um grupo de 1 a 8. \\
-AFD & Adequação da Formação Docente: percentual de docentes da escola em cinco grupos de adequação da formação à disciplina que lecionam. \\
-Taxa de escolarização bruta & Matrícula total em uma etapa dividida pela população na faixa etária adequada; pode passar de 100\%. \\
-SIDRA & Sistema IBGE de Recuperação Automática: banco de tabelas do IBGE, consultável por API. \\
-Sedap & Serviço de Acesso a Dados Protegidos do INEP: acesso controlado, para fins institucionais ou científicos, a bases protegidas. \\
-Minidimensão & Tabela de dimensão separada com atributos que mudam com frequência ou são muito analisados. \\
-Dimensão conformada reduzida & Dimensão com só os níveis superiores da hierarquia de outra, com os mesmos nomes e valores; liga estrelas de grãos diferentes. \\
-Máscara (SAEB) & Código fictício que substitui os códigos reais de escola e município nos microdados do SAEB. \\
-\bottomrule
-\end{tabularx}
 
 \end{document}
