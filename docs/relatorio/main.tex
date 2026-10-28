@@ -92,7 +92,7 @@ Este trabalho modela um \emph{data warehouse} sobre a educação básica brasile
 \section{Descrição do Problema}
 
 \subsection{Tema geral e justificativa}
-O tema é o \textbf{acompanhamento da oferta, do fluxo, do rendimento e das condições da educação básica} a partir do Censo Escolar. O Censo é o principal levantamento estatístico da educação básica brasileira, realizado anualmente pelo INEP com todas as escolas públicas e privadas~\cite{bd_ce}.
+O tema é o \textbf{acompanhamento da oferta, do fluxo, do rendimento e das condições da educação básica} a partir do Censo Escolar. O Censo é o principal levantamento estatístico da educação básica brasileira, realizado anualmente pelo INEP com todas as escolas públicas e privadas.
 
 Este projeto justifica-se pela sua direta utilidade na modernização da gestão pública e no apoio à formulação de políticas educacionais em nível municipal, com foco prioritário em São Carlos. Partindo de problemas concretos da gestão local --- como o planejamento da oferta de vagas na educação infantil, o dimensionamento de turmas e professores, o monitoramento da distorção idade-série e o combate às taxas de abandono escolar ---, o trabalho explora a integração de dados públicos heterogêneos (microdados do Censo Escolar, Indicadores Educacionais do INEP, resultados do IDEB e bases territoriais e demográficas do IBGE).
 
@@ -163,7 +163,7 @@ Para garantir a contextualização dos dados, foram definidas sete dimensões. A
   \item \textbf{\texttt{escola}}: representa o estabelecimento de ensino onde o fato ocorre (\emph{where}).
   \begin{itemize}
       \item \textit{Atributos:} \texttt{coEntidade} (código único do INEP), \texttt{nomeEscola}, \texttt{zona} (urbana ou rural), \texttt{dependencia} (federal, estadual, municipal, privada), \texttt{esfera} (pública, privada), \texttt{codMunicipio} (código IBGE de 7 dígitos), \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais}.
-      \item \textit{Relacionamentos:} forma uma hierarquia administrativa, \texttt{escola} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}, e uma hierarquia geográfica, \texttt{escola} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. Os atributos \texttt{coEntidade} e \texttt{nomeEscola} são identificadores e descritivos; \texttt{zona} é classificatório. É uma dimensão que muda lentamente (técnica~2).
+      \item \textit{Relacionamentos:} forma uma hierarquia administrativa, \texttt{escola} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}, e uma hierarquia geográfica, \texttt{escola} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. Os atributos \texttt{coEntidade} e \texttt{nomeEscola} são identificadores e descritivos; \texttt{zona} é classificatório. É uma dimensão que muda lentamente.
   \end{itemize}
 
   \item \textbf{\texttt{etapa}}: representa o estágio educacional (\emph{what}).
@@ -272,7 +272,7 @@ Esta subseção descreve, para cada atributo das tabelas de dimensão e para cad
 \end{longtable}
 }
 
-\noindent Como a escola é uma dimensão que muda lentamente, uma mudança cadastral (por exemplo, de dependência ou de zona) gera, pela técnica~2 vista em aula, uma nova tupla com nova chave artificial. Cada fato aponta para a versão da escola vigente no seu ano.
+\noindent Como a escola é uma dimensão que muda lentamente, uma mudança cadastral (por exemplo, de dependência ou de zona) gera uma nova tupla com nova chave artificial. Cada fato aponta para a versão da escola vigente no seu ano.
 
 % ---------------------------------------------------------------- etapa
 {\footnotesize
@@ -414,9 +414,9 @@ A tabela 9514 do SIDRA (Sistema IBGE de Recuperação Automática, consultável 
 % ======================== 2. ESQUEMAS ========================
 \section{Esquemas}
 
-Os esquemas seguem a notação das aulas: cada tabela é um retângulo com o nome acima; as tabelas de dimensão (brancas) trazem a chave artificial (PK) e os atributos principais; as tabelas de fatos (verdes) trazem as chaves estrangeiras, que juntas formam a chave primária (PK, FK), e as medidas numéricas (em azul). As reticências indicam atributos omitidos no desenho; a lista completa está na Seção~\ref{sec:relacional}.
+Os esquemas seguem a seguinte notação: cada tabela é um retângulo com o nome acima; as tabelas de dimensão (brancas) trazem a chave artificial (PK) e os atributos principais; as tabelas de fatos (verdes) trazem as chaves estrangeiras, que juntas formam a chave primária (PK, FK), e as medidas numéricas (em azul). As r eticências indicam atributos omitidos no desenho; a lista completa está na Seção~\ref{sec:relacional}.
 
-As hierarquias de atributos são escritas com o operador de ordenação parcial $\prec$: $A \prec B$ indica que $B$ é um nível de agregação de $A$, ou seja, que cada valor de $A$ está associado a um único valor de $B$ e que $A$ tem granularidade menor que $B$. Os atributos que não participam de nenhuma hierarquia são apenas descritivos ou classificatórios. Para as funções de agregação, usa-se a classificação das aulas: medidas \emph{aditivas} usam SOMA; medidas \emph{semiaditivas} usam SOMA nas dimensões em que podem ser somadas; medidas \emph{não aditivas} usam outra função (AVG, MAX, MIN, COUNT ou uma função complexa).
+As hierarquias de atributos são escritas com o operador de ordenação parcial $\prec$: $A \prec B$ indica que $B$ é um nível de agregação de $A$, ou seja, que cada valor de $A$ está associado a um único valor de $B$ e que $A$ tem granularidade menor que $B$. Os atributos que não participam de nenhuma hierarquia são apenas descritivos ou classificatórios. Para as funções de agregação, usa-se a seguinte classificação: medidas \emph{aditivas} usam SOMA; medidas \emph{semiaditivas} usam SOMA nas dimensões em que podem ser somadas; medidas \emph{não aditivas} usam outra função (AVG, MAX, MIN, COUNT ou uma função complexa).
 
 \subsection{Esquemas estrela}
 
@@ -623,7 +623,7 @@ As hierarquias de atributos são escritas com o operador de ordenação parcial 
 \texttt{tempo} & \texttt{chaveTempo} (PK), \texttt{ano}, \texttt{tipoAno}, \texttt{fase} & \texttt{ano} $\prec$ \texttt{fase}. \texttt{tipoAno} é descritivo. \\\addlinespace
 \texttt{escola} & \texttt{chaveEscola} (PK), \texttt{coEntidade}, \texttt{nomeEscola}, \texttt{zona}, \texttt{dependencia}, \texttt{esfera}, \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & \texttt{coEntidade} $\prec$ \texttt{dependencia} $\prec$ \texttt{esfera}; \texttt{coEntidade} $\prec$ \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. \texttt{nomeEscola} é descritivo e \texttt{zona} é classificatório. \\\addlinespace
 \texttt{etapa} & \texttt{chaveEtapa} (PK), \texttt{etapaDetalhada}, \texttt{nivel}, \texttt{faixaEtariaReferencia} & \texttt{etapaDetalhada} $\prec$ \texttt{nivel}. \texttt{faixaEtariaReferencia} é descritivo e depende de \texttt{etapaDetalhada}. \\\addlinespace
-\texttt{infraestrutura} & \texttt{chaveInfraestrutura} (PK), \texttt{temBiblioteca}, \texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica} & Nenhuma. Os atributos são indicadores booleanos independentes e apenas descritivos (dimensão bugiganga). \\\addlinespace
+\texttt{infraestrutura} & \texttt{chaveInfraestrutura} (PK), \texttt{temBiblioteca},\texttt{temLabCiencias}, \texttt{temLabInformatica}, \texttt{temQuadra}, \texttt{temInternet}, \texttt{temBandaLarga}, \texttt{temAlimentacao}, \texttt{temAguaRedePublica}, \texttt{temEnergiaRedePublica}, \texttt{temEsgotoRedePublica} & Nenhuma. Os atributos são indicadores booleanos independentes e apenas descritivos (dimensão bugiganga). \\\addlinespace
 \texttt{grupo\-Adequacao} & \texttt{chaveGrupoAdequacao} (PK), \texttt{grupo}, \texttt{descricao} & Nenhuma. \texttt{descricao} depende de \texttt{grupo}. \\\addlinespace
 \texttt{faixaEtaria} & \texttt{chaveFaixaEtaria} (PK), \texttt{idade}, \texttt{faixaEscolar}, \texttt{etapaReferencia} & \texttt{idade} $\prec$ \texttt{faixaEscolar}. \texttt{etapaReferencia} é descritivo. \\\addlinespace
 \texttt{localizacao} & \texttt{chaveLocalizacao} (PK), \texttt{codMunicipio}, \texttt{municipio}, \texttt{uf}, \texttt{regiao}, \texttt{pais} & \texttt{municipio} $\prec$ \texttt{uf} $\prec$ \texttt{regiao} $\prec$ \texttt{pais}. \\
@@ -635,23 +635,23 @@ As hierarquias de atributos são escritas com o operador de ordenação parcial 
 \subsection{Esquema relacional}\label{sec:relacional}
 Como nas aulas, o esquema relacional lista cada tabela com todos os seus atributos. Tabelas de dimensão:
 \begin{itemize}\small
-  \item \texttt{tempo} (chaveTempo, ano, tipoAno, fase)
-  \item \texttt{escola} (chaveEscola, coEntidade, nomeEscola, zona, dependencia, esfera, codMunicipio, municipio, uf, regiao, pais)
-  \item \texttt{etapa} (chaveEtapa, etapaDetalhada, nivel, faixaEtariaReferencia)
-  \item \texttt{infraestrutura} (chaveInfraestrutura, temBiblioteca, temLabCiencias, temLabInformatica, temQuadra, temInternet, temBandaLarga, temAlimentacao, temAguaRedePublica, temEnergiaRedePublica, temEsgotoRedePublica)
-  \item \texttt{grupoAdequacao} (chaveGrupoAdequacao, grupo, descricao)
-  \item \texttt{faixaEtaria} (chaveFaixaEtaria, idade, faixaEscolar, etapaReferencia)
-  \item \texttt{localizacao} (chaveLocalizacao, codMunicipio, municipio, uf, regiao, pais)
+  \item \texttt{tempo} (\underline{chaveTempo}, ano, tipoAno, fase)
+  \item \texttt{escola} (\underline{chaveEscola}, coEntidade, nomeEscola, zona, dependencia, esfera, codMunicipio, municipio, uf, regiao, pais)
+  \item \texttt{etapa} (\underline{chaveEtapa}, etapaDetalhada, nivel, faixaEtariaReferencia)
+  \item \texttt{infraestrutura} (\underline{chaveInfraestrutura}, temBiblioteca, temLabCiencias, temLabInformatica, temQuadra, temInternet, temBandaLarga, temAlimentacao, temAguaRedePublica, temEnergiaRedePublica, temEsgotoRedePublica)
+  \item \texttt{grupoAdequacao} (\underline{chaveGrupoAdequacao}, grupo, descricao)
+  \item \texttt{faixaEtaria} (\underline{chaveFaixaEtaria}, idade, faixaEscolar, etapaReferencia)
+  \item \texttt{localizacao} (\underline{chaveLocalizacao}, codMunicipio, municipio, uf, regiao, pais)
 \end{itemize}
 Tabelas de fatos (a chave primária é a combinação das chaves estrangeiras):
 \begin{itemize}\small
-  \item \texttt{matricula} (chaveTempo, chaveEscola, chaveEtapa, qtMatriculas)
-  \item \texttt{rendimentoDistorcao} (chaveTempo, chaveEscola, chaveEtapa, chaveInfraestrutura, taxaAprovacao, taxaReprovacao, taxaAbandono, taxaDistorcao)
-  \item \texttt{turmasDocentes} (chaveTempo, chaveEscola, chaveEtapa, qtTurmas, qtDocentes)
-  \item \texttt{desempenhoEscolar} (chaveTempo, chaveEscola, chaveEtapa, chaveInfraestrutura, notaMatematica, notaPortugues, notaPadronizada, indicadorRendimento, ideb)
-  \item \texttt{formacaoDocente} (chaveTempo, chaveEscola, chaveEtapa, chaveGrupoAdequacao, pcDocencias)
-  \item \texttt{populacao} (chaveTempo, chaveLocalizacao, chaveFaixaEtaria, qtPessoas)
-  \item \texttt{infraestruturaEscola} (chaveTempo, chaveEscola, chaveInfraestrutura, qtSalasUtilizadas, qtEquipDvd, qtEquipSom, qtEquipTv, qtEquipMultimidia)
+  \item \texttt{matricula} (\underline{chaveTempo, chaveEscola, chaveEtapa}, qtMatriculas)
+  \item \texttt{rendimentoDistorcao} (\underline{chaveTempo, chaveEscola, chaveEtapa, chaveInfraestrutura}, taxaAprovacao, taxaReprovacao, taxaAbandono, taxaDistorcao)
+  \item \texttt{turmasDocentes} (\underline{chaveTempo, chaveEscola, chaveEtapa}, qtTurmas, qtDocentes)
+  \item \texttt{desempenhoEscolar} (\underline{chaveTempo, chaveEscola, chaveEtapa, chaveInfraestrutura}, notaMatematica, notaPortugues, notaPadronizada, indicadorRendimento, ideb)
+  \item \texttt{formacaoDocente} (\underline{chaveTempo, chaveEscola, chaveEtapa, chaveGrupoAdequacao}, pcDocencias)
+  \item \texttt{populacao} (\underline{chaveTempo, chaveLocalizacao, chaveFaixaEtaria}, qtPessoas)
+  \item \texttt{infraestruturaEscola} (\underline{chaveTempo, chaveEscola, chaveInfraestrutura}, qtSalasUtilizadas, qtEquipDvd, qtEquipSom, qtEquipTv, qtEquipMultimidia)
 \end{itemize}
 
 \subsection{Constelação de fatos}\label{sec:constelacao}
