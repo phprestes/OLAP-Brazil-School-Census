@@ -136,10 +136,10 @@ Todas as etapas são idempotentes: rodar de novo produz o mesmo resultado.
 | M1 Infraestrutura | Docker, Makefile, `config/`, CI | o container sobe e executa Spark e DuckDB |
 | M2 Bronze | download das fontes (Censo, Indicadores, IDEB, IBGE) com manifesto | hashes conferem; todos os anos do período presentes |
 | M3 Silver | tabelas padronizadas | unicidade e layouts |
-| M4 Gold núcleo | dimensões `tempo`, `escola`, `etapa` e estrelas 1, 2 e 3 | grão único e FKs íntegras |
-| M5 Serving núcleo | DuckDB, views e consultas Q1 a Q4 | todas as consultas rodam e conferem com resultado manual |
-| M6 Gold ampliado | estrelas 4 a 7 e dimensões restantes | grão único e FKs íntegras |
-| M7 Serving ampliado | consultas Q5 a Q8 | rodam e conferem |
+| M4 Gold núcleo | dimensões `tempo`, `escola`, `etapa`, `infraestrutura`, `faixaEtaria` e `localizacao`; estrelas 1, 2, 3 e 6 | grão único e FKs íntegras |
+| M5 Serving núcleo | DuckDB, views e consultas Q1 a Q4 e Q6, que já cobrem todas as operações exigidas | todas as consultas rodam e conferem com resultado manual |
+| M6 Gold ampliado | estrelas 4, 5 e 7 e a dimensão `grupoAdequacao` | grão único e FKs íntegras |
+| M7 Serving ampliado | consultas Q5, Q7 e Q8 | rodam e conferem |
 | M8 Entrega | relatório e apresentação | todos os integrantes apresentam |
 
 ## 9. Riscos
@@ -149,5 +149,5 @@ Todas as etapas são idempotentes: rodar de novo produz o mesmo resultado.
 | Layout muda entre anos (Censo em 2025; nomes técnicos dos Indicadores até 2018–2020) | `config/layouts/` por ano e teste de esquema na passagem Bronze → Silver |
 | Links do INEP sem padrão | lista explícita em `config/sources.yaml` |
 | Códigos sentinela e ausências codificadas como zero | tratamento na Silver com teste |
-| Escopo crescer | entregar o núcleo (estrelas 1 a 3 e Q1 a Q4) antes das estrelas 4 a 7 |
+| Escopo crescer ou fonte com problema | entregar o núcleo (estrelas 1, 2, 3 e 6; Q1 a Q4 e Q6), que já cumpre o enunciado, antes das estrelas 4, 5 e 7 |
 | IDEB republicado a cada edição | usar o arquivo mais recente (hoje, 2025), que traz todas as edições |
