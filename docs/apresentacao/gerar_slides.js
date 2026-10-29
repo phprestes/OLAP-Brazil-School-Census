@@ -216,7 +216,7 @@ async function main() {
   };
   await desenhaTiles(s);
   texto(s, "Dados públicos do INEP e do IBGE", { x: 8.7, y: 5.4, w: 4.0, h: 0.4, fontSize: 12, color: COR.cinza });
-  s.addNotes("Larissa (0:20). Apresentar o grupo e o tema: um data warehouse do Censo Escolar, com foco em São Carlos e escopo configurável para qualquer município, estado ou o país.");
+  s.addNotes("Parte 1 (0:20). Apresentar o grupo e o tema: um data warehouse do Censo Escolar, com foco em São Carlos e escopo configurável para qualquer município, estado ou o país.");
 
   // 2 problema
   s = nova(sec);
@@ -237,7 +237,7 @@ async function main() {
   texto(s, "UMA PERGUNTA REAL DE GESTÃO", { x: 8.25, y: 2.15, w: 4.2, h: 0.35, fontSize: 12, bold: true, color: COR.amarelo });
   texto(s, "Quais escolas têm IDEB baixo, abandono alto e muitas disciplinas dadas por professores sem formação adequada?", { x: 8.25, y: 2.7, w: 4.2, h: 2.4, fontSize: 20, bold: true, color: COR.branco });
   texto(s, "Responder exige cruzar três bases do INEP, escola por escola. É isso que o data warehouse resolve.", { x: 8.25, y: 5.2, w: 4.2, h: 1.1, fontSize: 13, color: COR.azulClaro });
-  s.addNotes("Larissa (1:15). O Censo Escolar cobre todas as escolas, todo ano. Mas matrícula, fluxo, aprendizagem e população estão em bases diferentes, com formatos e anos diferentes. Um gestor não consegue cruzar isso escola a escola. Exemplo de pergunta real: quais escolas têm IDEB baixo, abandono alto e professores sem formação adequada? É o que o data warehouse responde.");
+  s.addNotes("Parte 1 (1:15). O Censo Escolar cobre todas as escolas, todo ano. Mas matrícula, fluxo, aprendizagem e população estão em bases diferentes, com formatos e anos diferentes. Um gestor não consegue cruzar isso escola a escola. Exemplo de pergunta real: quais escolas têm IDEB baixo, abandono alto e professores sem formação adequada? É o que o data warehouse responde.");
 
   // 3 decisões
   s = nova(sec);
@@ -260,7 +260,7 @@ async function main() {
     texto(s, d.t, { x: x + 0.3, y: y + 1.15, w: w - 0.6, h: 0.4, fontSize: 16, bold: true, color: COR.azulEscuro });
     texto(s, d.d, { x: x + 0.3, y: y + 1.55, w: w - 0.6, h: 0.6, fontSize: 13, color: COR.cinza });
   }
-  s.addNotes("Larissa (1:05). O modelo partiu das decisões, não dos dados: planejar vagas, repartir responsabilidades entre redes, dimensionar professores e salas, corrigir o fluxo escolar, priorizar escolas e orientar investimento em infraestrutura. Cada decisão vira uma consulta, da Q1 à Q8.");
+  s.addNotes("Parte 1 (1:05). O modelo partiu das decisões, não dos dados: planejar vagas, repartir responsabilidades entre redes, dimensionar professores e salas, corrigir o fluxo escolar, priorizar escolas e orientar investimento em infraestrutura. Cada decisão vira uma consulta, da Q1 à Q8.");
 
   // 4 fontes e grão
   s = nova(sec);
@@ -288,7 +288,7 @@ async function main() {
     { text: "A série só existe nos arquivos a partir de 2023; a etapa existe em toda a série 2015–2025.", options: { bullet: true, breakLine: true } },
     { text: "As quatro fontes usam os mesmos códigos de escola e de município, o que permite integrá-las.", options: { bullet: true } },
   ], { x: 7.85, y: 3.3, w: 4.6, h: 3.0, fontSize: 14, paraSpaceAfter: 8 });
-  s.addNotes("Larissa (1:00). Quatro fontes públicas: o Censo Escolar, os Indicadores Educacionais, o IDEB por escola e o IBGE. O enunciado pede duas. O grão é escola, etapa e ano: os dados públicos são por escola, não por aluno, e a série só existe a partir de 2023, enquanto a etapa existe em todo o período. As fontes compartilham os códigos de escola e município.");
+  s.addNotes("Parte 1 (1:00). Quatro fontes públicas: o Censo Escolar, os Indicadores Educacionais, o IDEB por escola e o IBGE. O enunciado pede duas. O grão é escola, etapa e ano: os dados públicos são por escola, não por aluno, e a série só existe a partir de 2023, enquanto a etapa existe em todo o período. As fontes compartilham os códigos de escola e município.");
 
   // 5 escopo como compromisso
   s = nova(sec);
@@ -312,7 +312,7 @@ async function main() {
   card(s, 4.55, 4.3, 8.18, 2.25, COR.verdeClaro);
   texto(s, "Núcleo garantido primeiro", { x: 4.85, y: 4.5, w: 7.6, h: 0.4, fontSize: 18, bold: true, color: COR.verde });
   texto(s, "Estrelas 1, 2, 3 e 6 com as consultas Q1, Q2, Q3, Q4 e Q6 já cobrem tudo o que o enunciado exige, incluindo todas as operações. As demais estrelas e consultas ampliam a análise; se uma fonte travar, a entrega mínima continua de pé.", { x: 4.85, y: 5.0, w: 7.6, h: 1.4, fontSize: 14 });
-  s.addNotes("Larissa (0:50). O enunciado pede duas estrelas e cinco consultas; propomos sete e oito, de propósito. Os dados públicos mudam de layout entre anos, vêm em planilhas largas e têm colunas que aparecem e somem. Por isso definimos um núcleo que entregamos primeiro: estrelas 1, 2, 3 e 6 e consultas Q1 a Q4 e Q6, que já cobrem todas as operações. As demais são uma margem: mesmo que alguma fonte dê problema, a entrega mínima continua garantida. Transição: a Laura começa a apresentar as estrelas.");
+  s.addNotes("Parte 1 (0:50). O enunciado pede duas estrelas e cinco consultas; propomos sete e oito, de propósito. Os dados públicos mudam de layout entre anos, vêm em planilhas largas e têm colunas que aparecem e somem. Por isso definimos um núcleo que entregamos primeiro: estrelas 1, 2, 3 e 6 e consultas Q1 a Q4 e Q6, que já cobrem todas as operações. As demais são uma margem: mesmo que alguma fonte dê problema, a entrega mínima continua garantida. Transição para a parte 2: as estrelas.");
 
   // ================================================================ PARTE 2 · estrelas 1 a 4
   sec = "Esquemas estrela";
@@ -346,29 +346,29 @@ async function main() {
     { text: "Em verde, o núcleo.", options: { bold: true, color: COR.verde, breakLine: true } },
     { text: "Para cada estrela: processo, grão, dimensões e fatos.", options: { color: COR.azulEscuro } },
   ], { x: M + 3 * 3.07, y: 4.45, w: 2.85, h: 2.1, fontSize: 15, valign: "middle" });
-  s.addNotes("Laura (0:45). Sete processos, cada um com uma tabela de fatos. Juntos respondem quanto se atende, quanto se deveria atender, com que capacidade, eficiência, qualidade e professores. Em verde, o núcleo que entregamos primeiro. Para cada estrela seguimos os quatro passos: processo, grão, dimensões e fatos.");
+  s.addNotes("Parte 2 (0:45). Sete processos, cada um com uma tabela de fatos. Juntos respondem quanto se atende, quanto se deveria atender, com que capacidade, eficiência, qualidade e professores. Em verde, o núcleo que entregamos primeiro. Para cada estrela seguimos os quatro passos: processo, grão, dimensões e fatos.");
 
   // 7 a 13: uma estrela por slide
   const estrelas = [
-    { n: 1, nome: "matrícula", fato: "matricula", esq: ["tempo", "etapa"], dir: ["escola"], med: ["qtMatriculas"], quem: "Laura", tempo: "0:55",
+    { n: 1, nome: "matrícula", fato: "matricula", esq: ["tempo", "etapa"], dir: ["escola"], med: ["qtMatriculas"], quem: "Parte 2", tempo: "0:55",
       painel: [["Grão", "escola × etapa × ano-censo"], ["Medida", "qtMatriculas: semiaditiva"], ["Agregação", "SOMA entre escolas, municípios e etapas; não entre anos, porque cada ano é um retrato"], ["Fonte", "F1 Censo Escolar"], ["Consultas", "Q1, Q4, Q6, Q7; peso de Q2 e Q5"]],
       fala: "Notação: dimensões em branco com a chave artificial; fato em verde, com as chaves estrangeiras que juntas formam a chave primária, e a medida em azul. Grão: escola, etapa e ano-censo. A matrícula é semiaditiva: soma entre escolas e etapas, mas não entre anos, porque cada Censo é um retrato do mesmo estoque de alunos. É a estrela mais usada: Q1, Q4, Q6, Q7 e peso das médias." },
-    { n: 2, nome: "rendimento e distorção", fato: "rendimentoDistorcao", esq: ["tempo", "etapa"], dir: ["escola", "infraestrutura"], med: ["taxaAprovacao", "taxaReprovacao", "taxaAbandono", "taxaDistorcao"], quem: "Laura", tempo: "0:55",
+    { n: 2, nome: "rendimento e distorção", fato: "rendimentoDistorcao", esq: ["tempo", "etapa"], dir: ["escola", "infraestrutura"], med: ["taxaAprovacao", "taxaReprovacao", "taxaAbandono", "taxaDistorcao"], quem: "Parte 2", tempo: "0:55",
       painel: [["Grão", "escola × etapa × ano letivo"], ["Medidas", "quatro taxas: não aditivas"], ["Agregação", "MÉDIA PONDERADA pelas matrículas da Estrela 1, na mesma escola, etapa e ano"], ["Fonte", "F2 Indicadores Educacionais"], ["Consultas", "Q2, Q5, Q8"]],
       fala: "Grão: escola, etapa e ano letivo; tempo aponta para o tipo 'letivo'. As quatro taxas não se somam: duas escolas com 10% de abandono não têm 20%. Para subir de nível usamos média ponderada pelas matrículas da estrela 1. A dimensão infraestrutura, uma bugiganga de indicadores booleanos, permite comparar o fluxo conforme as condições da escola (Q8)." },
-    { n: 3, nome: "turmas e docentes", fato: "turmasDocentes", esq: ["tempo", "etapa"], dir: ["escola"], med: ["qtTurmas", "qtDocentes"], quem: "Laura", tempo: "0:55",
+    { n: 3, nome: "turmas e docentes", fato: "turmasDocentes", esq: ["tempo", "etapa"], dir: ["escola"], med: ["qtTurmas", "qtDocentes"], quem: "Parte 2", tempo: "0:55",
       painel: [["Grão", "escola × etapa × ano-censo"], ["Medidas", "qtTurmas e qtDocentes: semiaditivas"], ["Agregação", "SOMA entre escolas; docentes não somam entre etapas e contam vínculos professor-escola"], ["Fonte", "F1 Censo Escolar"], ["Consultas", "Q3, Q7; peso do AFD em Q5"]],
       fala: "Mesmas dimensões da matrícula, outro processo: a capacidade instalada. Turmas somam entre escolas e etapas. Docentes têm duas restrições: o mesmo professor atua em mais de uma etapa e em mais de uma escola, então a soma entre escolas conta vínculos, não pessoas, e não se soma entre etapas." },
-    { n: 4, nome: "desempenho escolar (IDEB)", fato: "desempenhoEscolar", esq: ["tempo", "etapa"], dir: ["escola", "infraestrutura"], med: ["notaMatematica", "notaPortugues", "notaPadronizada", "indicadorRendimento", "ideb"], quem: "Laura", tempo: "0:55",
+    { n: 4, nome: "desempenho escolar (IDEB)", fato: "desempenhoEscolar", esq: ["tempo", "etapa"], dir: ["escola", "infraestrutura"], med: ["notaMatematica", "notaPortugues", "notaPadronizada", "indicadorRendimento", "ideb"], quem: "Parte 2", tempo: "0:55",
       painel: [["Grão", "escola × etapa × edição bienal"], ["Medidas", "notas, rendimento e Ideb: não aditivas"], ["Agregação", "MÉDIA PONDERADA pelas matrículas; o Ideb da escola é oficial, a média entre escolas é aproximação"], ["Fonte", "F3 IDEB por escola"], ["Consultas", "Q5, Q8"]],
-      fala: "Grão: escola, etapa e edição do IDEB, que é bienal. As medidas são notas e índices, não aditivos. O Ideb de cada escola é o valor oficial do INEP; já a média entre escolas é só uma aproximação do Ideb de uma rede, porque o INEP calcula a rede com todos os alunos. Transição: a Luysa segue com as outras três estrelas." },
-    { n: 5, nome: "formação docente", fato: "formacaoDocente", esq: ["tempo", "etapa"], dir: ["escola", "grupoAdequacao"], med: ["pcDocencias"], quem: "Luysa", tempo: "0:50",
+      fala: "Grão: escola, etapa e edição do IDEB, que é bienal. As medidas são notas e índices, não aditivos. O Ideb de cada escola é o valor oficial do INEP; já a média entre escolas é só uma aproximação do Ideb de uma rede, porque o INEP calcula a rede com todos os alunos. Transição para a parte 3: as outras três estrelas." },
+    { n: 5, nome: "formação docente", fato: "formacaoDocente", esq: ["tempo", "etapa"], dir: ["escola", "grupoAdequacao"], med: ["pcDocencias"], quem: "Parte 3", tempo: "0:50",
       painel: [["Grão", "escola × etapa × grupo de adequação × ano"], ["Medida", "pcDocencias: não aditiva"], ["Agregação", "MÉDIA PONDERADA pelas turmas da Estrela 3; os cinco grupos somam 100%"], ["Fonte", "F2 Indicadores (AFD)"], ["Consultas", "Q5"]],
       fala: "O indicador do INEP conta docências: cada professor em cada disciplina e turma. pcDocencias é o percentual dessas docências em cada um dos cinco grupos de adequação; o grupo 1 é a formação adequada. Os cinco somam 100% em cada escola e etapa. Para agregar, a média é ponderada pelas turmas, a melhor aproximação do número de docências." },
-    { n: 6, nome: "população", fato: "populacao", esq: ["tempo", "faixaEtaria"], dir: ["localizacao"], med: ["qtPessoas"], quem: "Luysa", tempo: "0:50",
+    { n: 6, nome: "população", fato: "populacao", esq: ["tempo", "faixaEtaria"], dir: ["localizacao"], med: ["qtPessoas"], quem: "Parte 3", tempo: "0:50",
       painel: [["Grão", "município × idade × ano do Censo Demográfico (2022)"], ["Medida", "qtPessoas: semiaditiva"], ["Agregação", "SOMA entre idades e municípios; não entre Censos, porque a população é um retrato"], ["Fonte", "F4 IBGE (SIDRA)"], ["Consultas", "Q6"]],
       fala: "Única estrela sem escola: a população está no município. A dimensão localização repete os níveis de escola a partir do município, com os mesmos valores, e a faixa etária tem a etapa de referência, que liga a população à etapa da matrícula. qtPessoas é semiaditiva: soma entre idades e municípios, mas somar dois Censos contaria as mesmas pessoas." },
-    { n: 7, nome: "infraestrutura", fato: "infraestruturaEscola", esq: ["tempo"], dir: ["escola", "infraestrutura"], med: ["qtSalasUtilizadas", "qtEquipDvd", "qtEquipSom", "qtEquipTv", "qtEquipMultimidia"], quem: "Luysa", tempo: "0:50",
+    { n: 7, nome: "infraestrutura", fato: "infraestruturaEscola", esq: ["tempo"], dir: ["escola", "infraestrutura"], med: ["qtSalasUtilizadas", "qtEquipDvd", "qtEquipSom", "qtEquipTv", "qtEquipMultimidia"], quem: "Parte 3", tempo: "0:50",
       painel: [["Grão", "escola × ano-censo"], ["Medidas", "salas e equipamentos: semiaditivas"], ["Agregação", "SOMA entre escolas e municípios; não entre anos"], ["Fonte", "F1 Censo Escolar"], ["Consultas", "Q7; a dimensão infraestrutura também entra em Q8"]],
       fala: "Grão: escola e ano, sem etapa, porque salas e equipamentos são da escola inteira. As quantidades vão para o fato; os indicadores sim/não, como biblioteca e internet, vão para a dimensão bugiganga infraestrutura, compartilhada com rendimento e desempenho." },
   ];
@@ -396,7 +396,7 @@ async function main() {
     ["localizacao", "codMunicipio, municipio, uf, regiao, pais", "município ≺ UF ≺ região ≺ país", "6"],
   ], { x: M, y: 1.75, w: W - 2 * M, colW: [1.9, 5.3, 3.73, 1.2], fontSize: 12, rowH: [0.4, 0.55, 0.8, 0.55, 0.65, 0.5, 0.5, 0.55] });
   texto(s, "a ≺ b: a é mais detalhado que b. Escola muda lentamente: uma mudança cadastral gera nova linha com nova chave.", { x: M, y: 6.45, w: W - 2 * M, h: 0.35, fontSize: 12, italic: true, color: COR.cinza });
-  s.addNotes("Luysa (1:00). Sete dimensões, todas com chave artificial; o código da fonte vira atributo. Tempo, escola e etapa são compartilhadas por quase todas as estrelas. Hierarquias: escola até país e escola até esfera; etapa até Educação Básica; ano até fase; idade até faixa escolar. Infraestrutura é a dimensão bugiganga, com indicadores booleanos. Escola é uma dimensão que muda lentamente: mudanças cadastrais geram nova linha.");
+  s.addNotes("Parte 3 (1:00). Sete dimensões, todas com chave artificial; o código da fonte vira atributo. Tempo, escola e etapa são compartilhadas por quase todas as estrelas. Hierarquias: escola até país e escola até esfera; etapa até Educação Básica; ano até fase; idade até faixa escolar. Infraestrutura é a dimensão bugiganga, com indicadores booleanos. Escola é uma dimensão que muda lentamente: mudanças cadastrais geram nova linha.");
 
   // 15 fatos
   s = nova(sec);
@@ -412,7 +412,7 @@ async function main() {
     ["infraestruturaEscola", "salas e equipamentos", "semiaditiva", "SOMA, exceto no tempo"],
   ], { x: M, y: 1.75, w: W - 2 * M, colW: [2.75, 2.7, 1.85, 4.83], fontSize: 13, rowH: 0.52 });
   texto(s, "Contagens são retratos no tempo: somar anos contaria o mesmo aluno, escola ou pessoa várias vezes. Taxas e notas são razões: a soma de duas taxas não é a taxa do conjunto.", { x: M, y: 6.05, w: W - 2 * M, h: 0.7, fontSize: 14, color: COR.azulEscuro });
-  s.addNotes("Luysa (1:00). Nenhuma medida é aditiva em todas as dimensões. As contagens são semiaditivas: somam entre escolas e municípios, mas não entre anos, porque cada ano é um retrato. Taxas, notas e percentuais são não aditivos e usam média ponderada pelo denominador certo: matrículas, ou turmas no caso do AFD. Transição: o Pedro mostra como as estrelas se ligam e as consultas.");
+  s.addNotes("Parte 3 (1:00). Nenhuma medida é aditiva em todas as dimensões. As contagens são semiaditivas: somam entre escolas e municípios, mas não entre anos, porque cada ano é um retrato. Taxas, notas e percentuais são não aditivos e usam média ponderada pelo denominador certo: matrículas, ou turmas no caso do AFD. Transição para a parte 4: como as estrelas se ligam e as consultas.");
 
   // ================================================================ PARTE 4 · constelação e consultas
   sec = "Constelação e consultas";
@@ -432,7 +432,7 @@ async function main() {
   fatos.forEach((f, i) => s.addText(f.replace(" ", "\n"), { x: dx(i), y: yf, w: bw, h: bh + 0.15, fontSize: 11, bold: true, color: COR.azulEscuro, align: "center", valign: "middle", fill: { color: COR.verdeClaro }, line: { color: COR.verde, width: 1 }, isTextBox: true, margin: 0.03, objectName: "fato " + f }));
   texto(s, "dimensões", { x: M + 0.1, y: 1.6, w: 3, h: 0.3, fontSize: 11, italic: true, color: COR.cinza });
   texto(s, "tabelas de fatos · tempo em 7, escola em 6, etapa em 5, infraestrutura em 3", { x: M + 0.1, y: 6.2, w: 9, h: 0.3, fontSize: 11, italic: true, color: COR.cinza });
-  s.addNotes("Pedro (0:50). As sete estrelas compartilham dimensões conformadas, com os mesmos atributos e valores: tempo em todas, escola em seis, etapa em cinco, infraestrutura em três. A população, de grão municipal, se liga pela localização, que repete os níveis de escola a partir do município, e pela faixa etária, ligada à etapa. Isso permite o drill-across.");
+  s.addNotes("Parte 4 (0:50). As sete estrelas compartilham dimensões conformadas, com os mesmos atributos e valores: tempo em todas, escola em seis, etapa em cinco, infraestrutura em três. A população, de grão municipal, se liga pela localização, que repete os níveis de escola a partir do município, e pela faixa etária, ligada à etapa. Isso permite o drill-across.");
 
   // 17 mapa das consultas
   s = nova(sec);
@@ -458,7 +458,7 @@ async function main() {
     texto(s, "estrelas " + c[3], { x: x + w - 1.85, y: y + 0.12, w: 1.65, h: 0.32, fontSize: 12, color: COR.cinza, align: "right" });
     texto(s, c[2], { x: x + 1.15, y: y + 0.47, w: w - 1.35, h: 0.45, fontSize: 13 });
   });
-  s.addNotes("Pedro (0:25). Duas consultas de roll-up e drill-down, duas de slice and dice, uma de pivot e três de drill-across. O enunciado pede ao menos cinco; cada uma responde a uma decisão do slide 3.");
+  s.addNotes("Parte 4 (0:25). Duas consultas de roll-up e drill-down, duas de slice and dice, uma de pivot e três de drill-across. O enunciado pede ao menos cinco; cada uma responde a uma decisão do slide 3.");
 
   // 18 Q1 e Q2
   s = nova(sec);
@@ -483,7 +483,7 @@ async function main() {
   texto(s, "Q2 · abandono por rede, com roll-up até a UF e o país", { x: 7.13, y: 1.95, w: 5.3, h: 0.7, fontSize: 15, bold: true, color: COR.azulEscuro });
   barras(s, 7.33, 2.8, 4.9, 3.3, ["Estadual", "Municipal", "Privada"], [0.87, 0.21, 0.0], 1.0, COR.azul, 2, "Abandono nos anos finais, São Carlos, 2023 (%)");
   texto(s, "Média ponderada pelas matrículas; a UF e o país vêm dos agregados de comparação.", { x: 7.13, y: 6.1, w: 5.3, h: 0.5, fontSize: 12, color: COR.cinza });
-  s.addNotes("Pedro (0:50). Q1 percorre duas hierarquias: a geográfica, do país até a escola, e a de etapa. Em São Carlos, 2024, o fundamental tem 28.258 matrículas, que se abrem em 16.066 nos anos iniciais e 12.192 nos anos finais. Q2 faz roll-up da taxa de abandono da escola até o município, a UF e o país, sempre com média ponderada pelas matrículas: nos anos finais em 2023, 0,87% na rede estadual, 0,21% na municipal e zero na privada.");
+  s.addNotes("Parte 4 (0:50). Q1 percorre duas hierarquias: a geográfica, do país até a escola, e a de etapa. Em São Carlos, 2024, o fundamental tem 28.258 matrículas, que se abrem em 16.066 nos anos iniciais e 12.192 nos anos finais. Q2 faz roll-up da taxa de abandono da escola até o município, a UF e o país, sempre com média ponderada pelas matrículas: nos anos finais em 2023, 0,87% na rede estadual, 0,21% na municipal e zero na privada.");
 
   // 19 Q3, Q4, Q8
   s = nova(sec);
@@ -519,7 +519,7 @@ async function main() {
     ["privada", "3.140", "3.057", "3.143", "3.201", "3.233"],
   ], { x: 6.63, y: 4.75, w: 5.8, colW: [1.3, 0.9, 0.9, 0.9, 0.9, 0.9], fontSize: 11, rowH: 0.3 });
   texto(s, "Mesmos dados, outra perspectiva; a rede federal foi omitida.", { x: 6.63, y: 6.05, w: 5.8, h: 0.5, fontSize: 12, color: COR.cinza });
-  s.addNotes("Pedro (0:50). Q3 é slice and dice: o slice fixa o município e o ano; o dice restringe etapas e redes. Em São Carlos, 2024, a rede estadual tem 260 turmas e 578 vínculos docentes nos anos finais. Q8 usa o mesmo operador abrindo pelas combinações da bugiganga. Q4 é pivot: a mesma informação, ora com etapas nas linhas e redes nas colunas, ora girada com redes nas linhas e anos nas colunas, para ver a evolução de cada rede.");
+  s.addNotes("Parte 4 (0:50). Q3 é slice and dice: o slice fixa o município e o ano; o dice restringe etapas e redes. Em São Carlos, 2024, a rede estadual tem 260 turmas e 578 vínculos docentes nos anos finais. Q8 usa o mesmo operador abrindo pelas combinações da bugiganga. Q4 é pivot: a mesma informação, ora com etapas nas linhas e redes nas colunas, ora girada com redes nas linhas e anos nas colunas, para ver a evolução de cada rede.");
 
   // 20 drill-across
   s = nova(sec);
@@ -541,7 +541,7 @@ async function main() {
     texto(s, d.r, { x: 8.0, y: y + 0.2, w: 4.55, h: 1.05, fontSize: 13, valign: "middle" });
   });
   texto(s, "Cada estrela é agregada ao nível comum antes da junção, para não multiplicar linhas; a junção usa os atributos conformados.", { x: M, y: 6.6, w: W - 2 * M, h: 0.35, fontSize: 12, italic: true, color: COR.cinza });
-  s.addNotes("Pedro (0:50). Drill-across compara medidas de estrelas diferentes pela dimensão em comum. Q5 junta rendimento, desempenho e formação docente por escola, etapa e ano e gera a lista de escolas a priorizar. Q6 sobe a matrícula até o município e junta com a população pela etapa e faixa etária. Q7 junta matrícula, turmas e infraestrutura por escola e ano. Antes de juntar, cada estrela é agregada ao nível comum.");
+  s.addNotes("Parte 4 (0:50). Drill-across compara medidas de estrelas diferentes pela dimensão em comum. Q5 junta rendimento, desempenho e formação docente por escola, etapa e ano e gera a lista de escolas a priorizar. Q6 sobe a matrícula até o município e junta com a população pela etapa e faixa etária. Q7 junta matrícula, turmas e infraestrutura por escola e ano. Antes de juntar, cada estrela é agregada ao nível comum.");
 
   // 21 Q6 resultado
   s = nova(sec);
@@ -554,7 +554,7 @@ async function main() {
     { text: "Acima de 100% não é sobra de vaga: entram alunos com atraso e de outros municípios.", options: { bullet: true, breakLine: true } },
     { text: "A creche é a etapa com cobertura incompleta, e é meta do Plano Nacional de Educação.", options: { bullet: true } },
   ], { x: 9.3, y: 2.65, w: 3.2, h: 3.6, fontSize: 14, paraSpaceAfter: 10 });
-  s.addNotes("Pedro (0:30). Resultado da Q6 com matrícula e população de 2022: creche 57,3%, pré-escola 90,9%, demais etapas acima de 100%. Acima de 100% não é sobra de vaga; a creche é onde falta cobertura, e é meta do PNE.");
+  s.addNotes("Parte 4 (0:30). Resultado da Q6 com matrícula e população de 2022: creche 57,3%, pré-escola 90,9%, demais etapas acima de 100%. Acima de 100% não é sobra de vaga; a creche é onde falta cobertura, e é meta do PNE.");
 
   // 22 fechamento
   s = nova(sec);
@@ -578,7 +578,7 @@ async function main() {
     { text: "pipeline em camadas com Spark; consultas em DuckDB", options: { bullet: true, breakLine: true } },
     { text: "conferência dos totais com o INEP", options: { bullet: true } },
   ], { x: 7.08, y: 3.0, w: 5.35, h: 3.3, fontSize: 15, paraSpaceAfter: 8 });
-  s.addNotes("Pedro (0:15). Limites: sem dado individual, população de um só ano, Ideb de rede aproximado, docentes como vínculos. Na Entrega 2, primeiro o núcleo, que já cumpre o enunciado, depois o restante.");
+  s.addNotes("Parte 4 (0:15). Limites: sem dado individual, população de um só ano, Ideb de rede aproximado, docentes como vínculos. Na Entrega 2, primeiro o núcleo, que já cumpre o enunciado, depois o restante.");
 
   // 23 perguntas
   s = pres.addSlide({ masterName: "CAPA", sectionTitle: sec });

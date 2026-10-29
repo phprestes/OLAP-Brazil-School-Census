@@ -8,50 +8,50 @@ Apresentação do primeiro trabalho prático de SCC0245: o *data warehouse* do C
 |---|---|
 | Tempo de apresentação | 20 minutos no máximo; roteiro planejado para **18 minutos**, com 2 de folga |
 | Perguntas e discussão | 20 minutos, com a banca |
-| Integrantes | 4, com cerca de 4 min 30 s cada |
+| Partes | 4, uma por integrante, com cerca de 4 min 30 s cada |
 | Slides | 23 |
 
 O enunciado pede: motivação para o tema e os assuntos de interesse; as fontes de dados, os esquemas estrela, a constelação de fatos e as consultas; e as decisões tomadas na especificação. Todos falam, com tempo parecido.
 
 **Ênfase.** Problema e fontes são apresentados em alto nível, em cerca de 4 minutos. O restante (cerca de 14 minutos) é a solução: as sete estrelas, uma por slide, as tabelas de dimensão e de fato, a constelação e as consultas, com diagramas e exemplos.
 
-A divisão de quem fala está só neste roteiro, não nos slides; pode ser trocada, desde que cada pessoa fique com uma parte inteira.
+A apresentação tem quatro partes, uma por integrante; o grupo define quem fala cada parte. Os slides não indicam quem fala.
 
 ## 2. Cronograma
 
-| # | Slide | Quem | Tempo | Acumulado |
+| # | Slide | Parte | Tempo | Acumulado |
 |---|---|---|---|---|
-| 1 | Capa | Larissa | 0:20 | 0:20 |
-| 2 | A informação existe, mas não conversa entre si | Larissa | 1:15 | 1:35 |
-| 3 | O modelo parte das decisões de gestão | Larissa | 1:05 | 2:40 |
-| 4 | Quatro fontes públicas e um grão comum | Larissa | 1:00 | 3:40 |
-| 5 | Propomos mais do que o mínimo, de propósito | Larissa | 0:50 | 4:30 |
-| 6 | Sete processos de negócio | Laura | 0:45 | 5:15 |
-| 7 | Estrela 1: matrícula | Laura | 0:55 | 6:10 |
-| 8 | Estrela 2: rendimento e distorção | Laura | 0:55 | 7:05 |
-| 9 | Estrela 3: turmas e docentes | Laura | 0:55 | 8:00 |
-| 10 | Estrela 4: desempenho escolar | Laura | 0:55 | 8:55 |
-| 11 | Estrela 5: formação docente | Luysa | 0:50 | 9:45 |
-| 12 | Estrela 6: população | Luysa | 0:50 | 10:35 |
-| 13 | Estrela 7: infraestrutura | Luysa | 0:50 | 11:25 |
-| 14 | Tabelas de dimensão | Luysa | 1:00 | 12:25 |
-| 15 | Tabelas de fatos | Luysa | 1:00 | 13:25 |
-| 16 | Constelação de fatos | Pedro | 0:50 | 14:15 |
-| 17 | Oito consultas, cinco operações | Pedro | 0:25 | 14:40 |
-| 18 | Q1 e Q2: roll-up e drill-down | Pedro | 0:50 | 15:30 |
-| 19 | Q3, Q8 e Q4: slice and dice e pivot | Pedro | 0:50 | 16:20 |
-| 20 | Q5, Q6 e Q7: drill-across | Pedro | 0:50 | 17:10 |
-| 21 | Q6: onde falta vaga | Pedro | 0:30 | 17:40 |
-| 22 | Limites e próximos passos | Pedro | 0:15 | 17:55 |
-| 23 | Perguntas | Pedro | — | 17:55 |
+| 1 | Capa | 1 | 0:20 | 0:20 |
+| 2 | A informação existe, mas não conversa entre si | 1 | 1:15 | 1:35 |
+| 3 | O modelo parte das decisões de gestão | 1 | 1:05 | 2:40 |
+| 4 | Quatro fontes públicas e um grão comum | 1 | 1:00 | 3:40 |
+| 5 | Propomos mais do que o mínimo, de propósito | 1 | 0:50 | 4:30 |
+| 6 | Sete processos de negócio | 2 | 0:45 | 5:15 |
+| 7 | Estrela 1: matrícula | 2 | 0:55 | 6:10 |
+| 8 | Estrela 2: rendimento e distorção | 2 | 0:55 | 7:05 |
+| 9 | Estrela 3: turmas e docentes | 2 | 0:55 | 8:00 |
+| 10 | Estrela 4: desempenho escolar | 2 | 0:55 | 8:55 |
+| 11 | Estrela 5: formação docente | 3 | 0:50 | 9:45 |
+| 12 | Estrela 6: população | 3 | 0:50 | 10:35 |
+| 13 | Estrela 7: infraestrutura | 3 | 0:50 | 11:25 |
+| 14 | Tabelas de dimensão | 3 | 1:00 | 12:25 |
+| 15 | Tabelas de fatos | 3 | 1:00 | 13:25 |
+| 16 | Constelação de fatos | 4 | 0:50 | 14:15 |
+| 17 | Oito consultas, cinco operações | 4 | 0:25 | 14:40 |
+| 18 | Q1 e Q2: roll-up e drill-down | 4 | 0:50 | 15:30 |
+| 19 | Q3, Q8 e Q4: slice and dice e pivot | 4 | 0:50 | 16:20 |
+| 20 | Q5, Q6 e Q7: drill-across | 4 | 0:50 | 17:10 |
+| 21 | Q6: onde falta vaga | 4 | 0:30 | 17:40 |
+| 22 | Limites e próximos passos | 4 | 0:15 | 17:55 |
+| 23 | Perguntas | 4 | — | 17:55 |
 
-**Marcos de tempo:** slide 6 perto de 4:30; slide 11 perto de 9:00; slide 16 perto de 13:30. Quem não estiver falando acompanha o relógio. Se o tempo apertar: nas estrelas 3, 5 e 7, falar só o grão e a medida (cerca de 30 s cada); o slide 21 pode ser pulado, porque o resultado da Q6 já aparece no slide 20.
+**Marcos de tempo:** a parte 2 começa no slide 6, perto de 4:30; a parte 3 no slide 11, perto de 9:00; a parte 4 no slide 16, perto de 13:30. Quem não estiver falando acompanha o relógio. Se o tempo apertar: nas estrelas 3, 5 e 7, falar só o grão e a medida (cerca de 30 s cada); o slide 21 pode ser pulado, porque o resultado da Q6 já aparece no slide 20.
 
 ## 3. Falas por slide
 
 Os tópicos são o que precisa ser dito, não um texto para ler. As mesmas falas estão nas notas do `.pptx`.
 
-### Parte 1 — Larissa (4:30): problema, dados e escopo
+### Parte 1 — problema, dados e escopo (slides 1 a 5, 4:30)
 
 **1. Capa (0:20)**
 - Apresentar o grupo e o tema: um *data warehouse* do Censo Escolar, com foco em São Carlos e escopo configurável para qualquer município, estado ou o país.
@@ -74,9 +74,9 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As mesmas falas
 - O enunciado pede 2 estrelas e 5 consultas; propomos 7 e 8.
 - Motivo: os dados públicos têm riscos. O layout muda entre anos (arquivo único até 2024, seis tabelas em 2025), as planilhas são largas e com cabeçalhos complexos, e há colunas que aparecem e somem.
 - Núcleo garantido primeiro: estrelas 1, 2, 3 e 6 com Q1, Q2, Q3, Q4 e Q6 já cobrem tudo o que o enunciado exige, inclusive todas as operações. O restante amplia a análise; se alguma fonte travar, a entrega mínima continua de pé.
-- Transição: “a Laura começa a apresentar as estrelas”.
+- Transição para a parte 2: as estrelas.
 
-### Parte 2 — Laura (4:25): estrelas 1 a 4
+### Parte 2 — estrelas 1 a 4 (slides 6 a 10, 4:25)
 
 **6. Sete processos de negócio (0:45)**
 - Sete processos, sete tabelas de fatos; juntos respondem quanto se atende, quanto se deveria atender, com que capacidade, eficiência, qualidade e professores.
@@ -100,9 +100,9 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As mesmas falas
 **10. Estrela 4: desempenho escolar (0:55)**
 - Grão: escola × etapa × edição bienal do IDEB.
 - Notas e Ideb não aditivos. O Ideb de cada escola é oficial; a média entre escolas é só aproximação do Ideb de uma rede.
-- Transição: “a Luysa segue com as outras três estrelas”.
+- Transição para a parte 3: as outras três estrelas.
 
-### Parte 3 — Luysa (4:30): estrelas 5 a 7, dimensões e fatos
+### Parte 3 — estrelas 5 a 7, dimensões e fatos (slides 11 a 15, 4:30)
 
 **11. Estrela 5: formação docente (0:50)**
 - O indicador conta docências: cada professor em cada disciplina e turma.
@@ -127,9 +127,9 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As mesmas falas
 - Nenhuma medida é aditiva em todas as dimensões.
 - Contagens são semiaditivas: somam entre escolas, não entre anos.
 - Taxas, notas e percentuais são não aditivos: média ponderada pelo denominador certo.
-- Transição: “o Pedro mostra como as estrelas se ligam e as consultas”.
+- Transição para a parte 4: como as estrelas se ligam e as consultas.
 
-### Parte 4 — Pedro (4:30): constelação e consultas
+### Parte 4 — constelação e consultas (slides 16 a 23, 4:30)
 
 **16. Constelação de fatos (0:50)**
 - Dimensões conformadas: tempo em 7 estrelas, escola em 6, etapa em 5, infraestrutura em 3.
@@ -167,20 +167,20 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As mesmas falas
 
 ## 4. Perguntas prováveis da banca
 
-| Pergunta | Resposta curta | Quem responde |
+| Pergunta | Resposta curta | Parte |
 |---|---|---|
-| Por que sete estrelas, se o enunciado pede duas? | Margem contra os riscos dos dados (layouts que mudam, planilhas largas, colunas que somem). O núcleo (estrelas 1, 2, 3 e 6; Q1 a Q4 e Q6) já cumpre o enunciado e vem primeiro. | Larissa |
-| Por que o grão não é a matrícula individual? | O INEP só publica dados por escola (LAI e LGPD); o dado individual tem risco de reidentificação e fica restrito ao acesso controlado do INEP. | Larissa |
-| Por que etapa e não série? | A série só existe nos arquivos de 2023 em diante; com série, 2015 a 2022 não seriam comparáveis. | Larissa |
-| Por que usar o IDEB e não os microdados do SAEB? | O SAEB mascara escola e município; o IDEB por escola traz o código real e casa com o Censo. | Laura |
-| Por que a dimensão tempo tem `tipoAno`? | O mesmo número de ano significa coisas diferentes em cada fonte (ano-censo, ano letivo, edição do IDEB, Censo Demográfico); o tipo explícito evita misturar. A junção entre estrelas usa o atributo ano. | Laura |
-| O Ideb do município calculado no DW é o oficial? | Não. O valor por escola é oficial; a média entre escolas é aproximação, porque o INEP calcula a rede com todos os alunos, e a média de N × P não é o produto das médias. | Laura |
-| Por que a população é semiaditiva se só há 2022? | População é retrato: somar dois Censos contaria as mesmas pessoas. A regra vale quando outro Censo entrar. | Luysa |
-| Por que docentes não somam entre etapas nem entre escolas? | O mesmo professor atua em mais de uma etapa e em mais de uma escola; a soma entre escolas conta vínculos, não pessoas. | Luysa |
-| Por que não há fato sem fato nem dimensão degenerada? | Não há identificador de matrícula ou turma nos dados públicos; e a oferta de etapa, candidata a fato sem fato, é o mesmo que haver linha de matrícula. | Luysa |
-| Como fazem drill-across entre grãos diferentes (escola e município)? | Agregam a estrela de escola até o município antes de juntar, pelo código do município, que tem os mesmos valores em `escola` e `localizacao`. | Pedro |
-| Como a taxa passa de 100%? | É a taxa bruta: o numerador inclui alunos fora da idade e de outros municípios. A taxa líquida exigiria a idade do aluno por etapa, que o Censo público não traz. | Pedro |
-| Que peso usam nas médias e qual a limitação? | Matrícula da mesma escola, etapa e ano (turmas, no AFD). A taxa de rendimento é calculada sobre o fim do ano, e o peso é a matrícula de maio. | Pedro |
+| Por que sete estrelas, se o enunciado pede duas? | Margem contra os riscos dos dados (layouts que mudam, planilhas largas, colunas que somem). O núcleo (estrelas 1, 2, 3 e 6; Q1 a Q4 e Q6) já cumpre o enunciado e vem primeiro. | 1 |
+| Por que o grão não é a matrícula individual? | O INEP só publica dados por escola (LAI e LGPD); o dado individual tem risco de reidentificação e fica restrito ao acesso controlado do INEP. | 1 |
+| Por que etapa e não série? | A série só existe nos arquivos de 2023 em diante; com série, 2015 a 2022 não seriam comparáveis. | 1 |
+| Por que usar o IDEB e não os microdados do SAEB? | O SAEB mascara escola e município; o IDEB por escola traz o código real e casa com o Censo. | 2 |
+| Por que a dimensão tempo tem `tipoAno`? | O mesmo número de ano significa coisas diferentes em cada fonte (ano-censo, ano letivo, edição do IDEB, Censo Demográfico); o tipo explícito evita misturar. A junção entre estrelas usa o atributo ano. | 2 |
+| O Ideb do município calculado no DW é o oficial? | Não. O valor por escola é oficial; a média entre escolas é aproximação, porque o INEP calcula a rede com todos os alunos, e a média de N × P não é o produto das médias. | 2 |
+| Por que a população é semiaditiva se só há 2022? | População é retrato: somar dois Censos contaria as mesmas pessoas. A regra vale quando outro Censo entrar. | 3 |
+| Por que docentes não somam entre etapas nem entre escolas? | O mesmo professor atua em mais de uma etapa e em mais de uma escola; a soma entre escolas conta vínculos, não pessoas. | 3 |
+| Por que não há fato sem fato nem dimensão degenerada? | Não há identificador de matrícula ou turma nos dados públicos; e a oferta de etapa, candidata a fato sem fato, é o mesmo que haver linha de matrícula. | 3 |
+| Como fazem drill-across entre grãos diferentes (escola e município)? | Agregam a estrela de escola até o município antes de juntar, pelo código do município, que tem os mesmos valores em `escola` e `localizacao`. | 4 |
+| Como a taxa passa de 100%? | É a taxa bruta: o numerador inclui alunos fora da idade e de outros municípios. A taxa líquida exigiria a idade do aluno por etapa, que o Censo público não traz. | 4 |
+| Que peso usam nas médias e qual a limitação? | Matrícula da mesma escola, etapa e ano (turmas, no AFD). A taxa de rendimento é calculada sobre o fim do ano, e o peso é a matrícula de maio. | 4 |
 
 ## 5. Antes da apresentação
 
