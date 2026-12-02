@@ -1,0 +1,7 @@
+pyspark>=3.5
+pandas>=2.0   # leitura das planilhas Excel (ingestão), gráficos e dados sintéticos
+numpy
+openpyxl
+requests
+matplotlib
+xlrd   # só para planilhas .xls antigas de F2

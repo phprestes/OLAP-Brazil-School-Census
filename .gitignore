@@ -1,9 +1,19 @@
 # Dados nunca entram no repositório (licença CC BY-ND do INEP e volume).
-data/*
-!data/*/
-data/*/*
-!data/*/.gitkeep
+# Brutos, staging e tratados são recriados pelos scripts de etl/.
 dados/
+*.parcial
+
+# Teste com dados sintéticos (tests/gerar_dados_sinteticos.py)
+tests/dados/
+tests/resultados/
+
+# Resultados das consultas (gerados por analise/graficos.py)
+analise/resultados/
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
 
 # Python e Spark
 __pycache__/
