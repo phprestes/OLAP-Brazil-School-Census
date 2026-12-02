@@ -92,7 +92,7 @@ O Censo Escolar, levantamento anual do INEP com todas as escolas do país, é a 
 
 % ======================== 2. ESQUEMAS ========================
 \section{Esquemas estrela revisados}\label{sec:esquemas}
-A Figura~\ref{fig:esquemas} mostra os cinco esquemas estrela, que formam uma constelação de fatos com sete dimensões compartilhadas; as representações individuais dos esquemas estrela encontram-se no Apêndice~\ref{ap:esquemas} (Figuras~\ref{fig:estrela1} a~\ref{fig:estrela5}) Em cada tabela de fatos, o \textbf{fato} é o evento de negócio que cada linha representa, e as \textbf{medidas numéricas} são os valores que o descrevem: (1)~\texttt{atendimentoEscolar}, o atendimento de alunos em uma etapa, por uma escola, em um ano; (2)~\texttt{desempenhoEscolar}, o resultado de uma escola, em uma etapa, em uma edição do IDEB; (3)~\texttt{formacaoDocente}, a distribuição das docências de uma escola, etapa e ano por grupo de adequação da formação~\cite{inep_afd2014}; (4)~\texttt{populacao}, a residência de pessoas de uma idade em um município; e (5)~\texttt{infraestruturaEscola}, as condições físicas de uma escola em um ano. O grão é a escola e a etapa, o nível mais fino publicado de forma uniforme no período, porque os microdados públicos não trazem dados por aluno~\cite{inep_leiame,inep_nt5_2021}.
+A Figura~\ref{fig:esquemas} mostra os cinco esquemas estrela, que formam uma constelação de fatos com sete dimensões, cinco delas compartilhadas por mais de uma estrela (\texttt{tempo}, \texttt{escola}, \texttt{localizacao}, \texttt{etapa} e \texttt{infraestrutura}); as representações individuais dos esquemas estrela encontram-se no Apêndice~\ref{ap:esquemas} (Figuras~\ref{fig:estrela1} a~\ref{fig:estrela5}). Em cada tabela de fatos, o \textbf{fato} é o evento de negócio que cada linha representa, e as \textbf{medidas numéricas} são os valores que o descrevem: (1)~\texttt{atendimentoEscolar}, o atendimento de alunos em uma etapa, por uma escola, em um ano; (2)~\texttt{desempenhoEscolar}, o resultado de uma escola, em uma etapa, em uma edição do IDEB; (3)~\texttt{formacaoDocente}, a distribuição das docências de uma escola, etapa e ano por grupo de adequação da formação~\cite{inep_afd2014}; (4)~\texttt{populacao}, a residência de pessoas de uma idade em um município; e (5)~\texttt{infraestruturaEscola}, as condições físicas de uma escola em um ano. Nas estrelas 1 a 3, o grão é a escola e a etapa, o nível mais fino publicado de forma uniforme no período, porque os microdados públicos não trazem dados por aluno~\cite{inep_leiame,inep_nt5_2021}; a estrela 4 tem grão de município e idade, e a estrela 5, de escola e ano.
 
 \begin{figure}[H]
 \centering
@@ -120,7 +120,7 @@ A Figura~\ref{fig:esquemas} mostra os cinco esquemas estrela, que formam uma con
  \textcolor{blue!70!black}{qtPessoas [S]}};
 \node[nm] at (f4.north west) {Estrela 4: populacao};
 % ---------------- dimensões à esquerda
-\node[dim] (t) at (-5.6,10.2) {\textbf{PK:} chaveTempo\\data, dia, mes, trimestre, semestre, ano, fase\\[1pt]\textit{data $\prec$ mes $\prec$ trimestre $\prec$ semestre $\prec$ ano $\prec$ fase}};
+\node[dim] (t) at (-5.6,10.2) {\textbf{PK:} chaveTempo\\data, dia, mes, trimestre, semestre, ano, fase\\[1pt]\textit{data $\prec$ mes $\prec$ trimestre $\prec$ semestre $\prec$ ano $\prec$ fase} (mês, trimestre e semestre qualificados pelo ano)};
 \node[nm] at (t.north west) {tempo};
 \node[dim] (x) at (-5.6,6.8) {\textbf{PK:} chaveEtapa\\etapaDetalhada, nivel, faixaEtariaReferencia\\[1pt]\textit{etapaDetalhada $\prec$ nivel}};
 \node[nm] at (x.north west) {etapa};
@@ -157,11 +157,12 @@ As medidas não aditivas (taxas, notas, IDEB e \texttt{pcDocencias}) são agrega
 \begin{tabularx}{\textwidth}{@{}L{3.6cm}X@{}}
 \toprule
 \textbf{Mudança realizada} & \textbf{Justificativa} \\\midrule
-Matrícula, turmas e docentes, e rendimento e distorção reunidos em \texttt{atendimentoEscolar} & Os três esquemas tinham as mesmas dimensões e o mesmo grão (escola $\times$ etapa $\times$ ano): a chave de \texttt{infraestrutura} depende só de escola e ano. Medidas assim pertencem à mesma tabela de fatos, mesmo sendo de naturezas diferentes; separá-las repetia as chaves e exigia \emph{drill-across} para medidas da mesma linha. A matrícula, peso das taxas, passou a ficar na mesma linha delas. \\\addlinespace
-\texttt{tempo} única, no nível de dia, sem \texttt{tipoAno} & Os dados do \emph{data warehouse} são históricos, e a dimensão deve ter o maior detalhe possível e não depender das fontes. Cada fato aponta para a data de referência do seu ano (Seção~\ref{sec:etl}). \\\addlinespace
-Geografia retirada de \texttt{escola} e posta só em \texttt{localizacao}, ligada a todas as tabelas de fatos & Antes, a população só se juntava à matrícula comparando atributos de duas dimensões diferentes. Com \texttt{localizacao} compartilhada, a junção é feita pela chave da mesma dimensão, em uma junção estrela. \\\addlinespace
+Matrícula, turmas e docentes, e rendimento e distorção reunidos em \texttt{atendimentoEscolar} & Os três esquemas descreviam a mesma escola, etapa e ano: na primeira entrega, o rendimento apontava para o ano letivo e só ele tinha \texttt{infraestrutura}, mas o ano letivo $t$ é o do Censo $t$ (Seção~\ref{sec:transformacao}) e a chave de \texttt{infraestrutura} depende só de escola e ano, então vale para os três. Medidas no mesmo grão pertencem à mesma tabela de fatos, mesmo sendo de naturezas diferentes; separá-las repetia as chaves e exigia \emph{drill-across} para medidas da mesma linha. A matrícula, peso das taxas, passou a ficar na mesma linha delas. As estrelas foram renumeradas de 1 a 5. \\\addlinespace
+\texttt{tempo} única, no nível de dia, sem \texttt{tipoAno} & Os dados do \emph{data warehouse} são históricos, e a dimensão deve ter o maior detalhe possível e não depender das fontes. A hierarquia passa a ser data $\prec$ mês $\prec$ trimestre $\prec$ semestre $\prec$ ano $\prec$ fase. Cada fato aponta para a data de referência do seu ano, inclusive as taxas do ano letivo $t$, que apontam para a data do Censo $t$ (Seção~\ref{sec:transformacao}). \\\addlinespace
+Geografia retirada de \texttt{escola} e posta só em \texttt{localizacao}, ligada a todas as tabelas de fatos & Antes, a população só se juntava à matrícula comparando atributos de duas dimensões diferentes. Com \texttt{localizacao} compartilhada, a junção é feita pela chave da mesma dimensão, em uma junção estrela. O mesmo vale para os demais \emph{drill-across}, que agora juntam as estrelas pelas chaves das dimensões compartilhadas, e não por atributos. \\\addlinespace
 \texttt{qtMatriculas} e \texttt{qtTurmas} passam a ser aditivas & Uma matrícula é um registro anual; o ETL grava a contagem de registros por escola, etapa e ano, e a soma entre anos dá as matrículas registradas no período, e não alunos distintos. \\\addlinespace
-Q8 reclassificada como \emph{drill-across} & Compara medidas de duas tabelas de fatos (\texttt{taxaAbandono} e \texttt{ideb}) pelas dimensões em comum; os filtros de território e rede são apenas \emph{slice and dice} auxiliares. \\
+Q8 reclassificada como \emph{drill-across} & Compara medidas de duas tabelas de fatos (\texttt{taxaAbandono} e \texttt{ideb}) pelas dimensões em comum; os filtros de território e rede são apenas \emph{slice and dice} auxiliares. Passou a usar SP e só biblioteca e banda larga, porque em São Carlos as escolas de anos finais se espalhavam por perfis com uma ou duas escolas cada. \\\addlinespace
+Q1 e Q2 sobem só até o total carregado e a UF & Com \texttt{localizacao} como única hierarquia geográfica, Q1 vai do município ao total carregado e Q2, classificada só como \emph{roll-up}, compara o município à UF; o nível da escola sai da Q1, e o país depende de carregar todas as UFs. \\
 \bottomrule
 \end{tabularx}
 \caption{Mudanças realizadas em relação à primeira entrega.}\label{tab:mudancas}
@@ -184,21 +185,19 @@ Tornar \texttt{qtDocentes} aditiva & Somar entre etapas contaria duas vezes o pr
 
 % ======================== 3. ETL ========================
 \section{Processo de ETL}\label{sec:etl}
-O ETL segue o padrão ELT: os arquivos das fontes são extraídos, carregados sem alteração em uma área de \emph{staging} e só então transformados e carregados no \emph{data warehouse}. Ele usa quatro fontes públicas: \textbf{F1}, os microdados do Censo Escolar~\cite{inep_microdados_ce}; \textbf{F2}, os indicadores de rendimento e de distorção idade-série~\cite{inep_rendimento,inep_tdi} e de adequação da formação docente~\cite{inep_afd2014}; \textbf{F3}, o IDEB por escola~\cite{inep_ideb}; e \textbf{F4}, a tabela 9514 do SIDRA e a API de Localidades do IBGE~\cite{ibge_sidra9514,ibge_localidades}. A implementação cobre as cinco estrelas e, portanto, as quatro fontes. O período e o recorte territorial são parâmetros: o pipeline aceita qualquer intervalo de 2015 a 2025 e qualquer conjunto de UFs ou municípios. A carga atual cobre os anos de 2022 a 2025 e o estado de São Paulo, com as edições de 2023 e 2025 do IDEB e a população do Censo Demográfico de 2022.
-
-% Substitui a Tabela \ref{tab:etl} (Passos do processo de ETL).
-% Troquem também, no texto, as referências a "Tabela~\ref{tab:etl}" por
-% "Seções~\ref{sec:extracao} a~\ref{sec:carga}" (ou removam a frase).
+O ETL segue o padrão ELT, organizado em um \emph{lakehouse} medalhão: os arquivos das fontes são extraídos e carregados sem alteração na camada \textbf{bronze}; a limpeza, a integração e a despivotagem gravam a camada \textbf{silver}; as dimensões e os fatos com chaves artificiais formam a camada \textbf{gold}, que é carregada no \emph{data warehouse}. Ele usa quatro fontes públicas: \textbf{F1}, os microdados do Censo Escolar~\cite{inep_microdados_ce}; \textbf{F2}, os indicadores de rendimento e de distorção idade-série~\cite{inep_rendimento,inep_tdi} e de adequação da formação docente~\cite{inep_afd2014}; \textbf{F3}, o IDEB por escola~\cite{inep_ideb}; e \textbf{F4}, a tabela 9514 do SIDRA e a API de Localidades do IBGE~\cite{ibge_sidra9514,ibge_localidades}. A implementação cobre as cinco estrelas e, portanto, as quatro fontes. O período e o recorte territorial são parâmetros: o pipeline foi projetado para os anos de 2015 a 2025 (o indicador de formação docente existe a partir de 2016) e para qualquer conjunto de UFs ou municípios, e foi testado com 2022 a 2025. A carga atual cobre os anos de 2022 a 2025 e o estado de São Paulo, com as edições de 2023 e 2025 do IDEB e a população do Censo Demográfico de 2022.
 
 \subsection{Extração}\label{sec:extracao}
 
 \paragraph{E1 -- Extração.}
-Baixa os pacotes anuais de F1 e as planilhas anuais de F2 (rendimento, distorção e formação docente); o arquivo por escola do IDEB da edição de 2025, que traz todas as edições, um por etapa (F3); e, de F4, a lista de municípios da API de Localidades e a população por idade do SIDRA, em lotes de 100 municípios por chamada. Grava os arquivos sem alterá-los, separados por fonte e ano, e extrai dos pacotes só as tabelas usadas. Downloads interrompidos são refeitos com novas tentativas.
+Baixa os pacotes anuais de F1 e as planilhas anuais de F2 (rendimento, distorção e formação docente); de F3, os arquivos por escola da edição de 2025 do IDEB, um por etapa, que trazem todas as edições; e, de F4, a lista de municípios da API de Localidades e a população por idade do SIDRA, em lotes de 100 municípios por chamada. Grava os arquivos sem alterá-los na camada bronze, separados por fonte e ano, e extrai dos pacotes só as tabelas usadas. Downloads interrompidos são refeitos com novas tentativas, e uma fonte que falha não interrompe as demais.
 
-\paragraph{E2 -- Carga na \emph{staging}.}
-Lê os arquivos brutos (CSV, XLSX e JSON) e grava cada um em Parquet na área de \emph{staging}, sem alterar os valores. A ingestão é incremental: só reconverte os arquivos que mudaram. Como o Parquet é colunar, a transformação lê só as cerca de 50 colunas que usa das cerca de 400 de F1.
+\paragraph{E2 -- Carga na camada bronze.}
+Lê os arquivos originais (CSV, XLSX e JSON) e grava cada um em Parquet, ainda na camada bronze, com todas as colunas como texto e sem alterar os valores. A ingestão é incremental: só reconverte os arquivos que mudaram. Como o Parquet é colunar, a transformação lê só as cerca de 50 colunas que usa das cerca de 400 de F1.
 
 \subsection{Transformação}\label{sec:transformacao}
+
+Os passos T1 a T3 gravam a camada silver: tabelas limpas e integradas, no grão de cada fonte e já no recorte territorial. Os passos T4 e T5 gravam a camada gold.
 
 \paragraph{T1 -- Limpeza.}
 Converte \cod{--}, \cod{***}, \cod{ND}, \cod{-} e o código 88888 em nulo; troca a vírgula decimal por ponto e padroniza os tipos; normaliza os nomes das escolas; descarta as notas de rodapé das planilhas; e converte a idade do SIDRA (``Menos de 1 ano'', ``1 ano'', ``12 anos'') em inteiro, descartando o total, os grupos de idade e os meses.
@@ -212,7 +211,7 @@ Resolve três tipos de conflito:
 \end{itemize}
 
 \paragraph{T3 -- Despivotagem.}
-F1 e F2 têm uma coluna por etapa (\cod{QT_MAT_FUND_AF}, \cod{1_CAT_FUN_AF}, \ldots); a formação docente, uma por etapa e grupo (\cod{FUN_AF_CAT_1}); e o IDEB, uma por medida e edição (\cod{VL_OBSERVADO_2023}). Cada coluna vira uma linha (escola, etapa, ano e, na formação docente, grupo), e um de-para associa o nome da coluna à etapa. Matrícula zero ou nula não gera linha.
+F1 e F2 têm uma coluna por etapa (\cod{QT_MAT_FUND_AF}, \cod{1_CAT_FUN_AF}, \ldots); a formação docente, uma por etapa e grupo (\cod{FUN_AF_CAT_1}); e o IDEB, uma por medida e edição (\cod{VL_OBSERVADO_2023}). Cada coluna vira uma linha (escola, etapa, ano e, na formação docente, grupo), e um de-para associa o nome da coluna à etapa. Matrícula zero ou nula não gera linha. A formação docente da educação infantil fica fora, porque o indicador não separa creche e pré-escola.
 
 \paragraph{T4 -- Dimensões.}
 Gera o calendário diário de \texttt{tempo} e as linhas fixas de \texttt{etapa}, \texttt{faixaEtaria} e \texttt{grupoAdequacao}; cria \texttt{localizacao} a partir da lista de municípios de F4; cria uma linha de \texttt{infraestrutura} por combinação distinta dos dez indicadores \cod{IN_*} (nulo significa ``não informado''); e versiona \texttt{escola}: se o nome, a zona ou a dependência mudam, cria uma nova linha com nova chave artificial (dimensão que muda lentamente, tipo 2). As chaves artificiais são numeradas em uma ordem fixa e se repetem a cada execução.
@@ -220,9 +219,9 @@ Gera o calendário diário de \texttt{tempo} e as linhas fixas de \texttt{etapa}
 \paragraph{T5 -- Fatos.}
 Monta \texttt{atendimentoEscolar} a partir das linhas de matrícula, turmas e docentes de F1 e liga a elas as planilhas de rendimento e de distorção de F2, juntadas por (escola, etapa, ano); as taxas ficam nulas nas etapas sem rendimento. Monta \texttt{desempenhoEscolar} com as edições do IDEB dentro do período, \texttt{formacaoDocente} com as linhas despivotadas da formação docente, \texttt{infraestruturaEscola} com uma linha por escola com matrícula no ano e \texttt{populacao} por município e idade (0 a 17 anos).
 
-Em seguida, troca os códigos naturais pelas chaves artificiais: a escola pela versão vigente no ano, o município da escola por \texttt{chaveLocalizacao} e a combinação de indicadores do ano por \texttt{chaveInfraestrutura}. Linhas de F2 e F3 de escolas sem registro no Censo do mesmo ano são descartadas, com aviso.
+Em seguida, troca os códigos naturais pelas chaves artificiais: a escola pela versão vigente no ano, o município da escola por \texttt{chaveLocalizacao} e a combinação de indicadores do ano por \texttt{chaveInfraestrutura}. Linhas de F2 e F3 de escolas do recorte sem registro no Censo do mesmo ano, ou de etapas sem matrícula, são descartadas, com aviso.
 
-O tempo é resolvido como um conflito \emph{semântico}: o Censo do ano $t$, as taxas do ano letivo $t$ e a edição $t$ do IDEB apontam para a data de referência do Censo $t$, a última quarta-feira de maio (substituível por ano, se o Leia-me do pacote informar outra); a população aponta para a data de referência do Censo Demográfico de 2022 (31/07/2022). Ao final, grava um CSV por tabela.
+O tempo é resolvido como um conflito \emph{semântico}: o Censo do ano $t$, as taxas do ano letivo $t$ e a edição $t$ do IDEB apontam para a data de referência do Censo $t$, a última quarta-feira de maio (substituível por ano, se o Leia-me do pacote informar outra); a população aponta para a data de referência do Censo Demográfico de 2022 (31/07/2022). Ao final, grava a camada gold em Parquet e exporta um CSV por tabela, no formato da carga.
 
 \subsection{Carga e validação}\label{sec:carga}
 
@@ -230,7 +229,7 @@ O tempo é resolvido como um conflito \emph{semântico}: o Censo do ano $t$, as 
 Cria as tabelas com scripts SQL, com chaves primárias, chaves estrangeiras e restrições de domínio (taxas entre 0 e 100, matrícula positiva). Carrega primeiro as dimensões e depois as tabelas de fatos, em lote (\texttt{\textbackslash copy}), em uma única transação: as tabelas são esvaziadas e recarregadas por inteiro, para que a execução possa ser repetida.
 
 \paragraph{C2 -- Validação.}
-Um script SQL confere a soma de matrículas por município e ano com as sinopses do INEP e a população por faixa etária com os totais do SIDRA. Verifica também se cada escola tem uma única versão vigente por ano, se as taxas só existem nas etapas com rendimento, se aprovação, reprovação e abandono somam cerca de 100\%, se os cinco grupos de formação docente somam cerca de 100\% e qual a cobertura das taxas e do IDEB. A existência das chaves estrangeiras e os limites das taxas são garantidos pelas restrições do banco.
+Um script SQL confere a soma de matrículas por município, ano e nível com os totais publicados no próprio F1 (\cod{QT_MAT_INF} e \cod{QT_MAT_FUND}) e a população por idade com os grupos de idade publicados pelo SIDRA (0 a 4, 5 a 9 e 10 a 14 anos); esses totais são carregados à parte, fora do esquema estrela. Verifica também se cada escola tem uma única versão vigente por ano em todas as tabelas de fatos, se as taxas só existem nas etapas com rendimento, se aprovação, reprovação e abandono somam cerca de 100\%, se os cinco grupos de formação docente somam cerca de 100\% e qual a cobertura das taxas e do IDEB. A existência das chaves estrangeiras e os limites das taxas são garantidos pelas restrições do banco.
 
 Na carga atual, todas as verificações de consistência retornaram zero linhas com problema, e as taxas de rendimento e de distorção estão presentes em cerca de 98\% das linhas das etapas com rendimento. Para São Carlos, a soma de matrículas no ensino fundamental em 2024 (28.258) e a população de 0 a 3 anos (10.626) coincidem com os valores levantados na primeira entrega. A Tabela~\ref{tab:volume} mostra o volume carregado.
 
@@ -253,7 +252,7 @@ Na carga atual, todas as verificações de consistência retornaram zero linhas 
 
 % ======================== 4. PIPELINE ========================
 \section{Pipeline de implementação}\label{sec:pipeline}
-A Figura~\ref{fig:pipeline} mostra o pipeline no modelo C4 (\url{https://c4model.com/}), no nível de contêineres. O \textbf{Extrator} (Python, com a biblioteca \texttt{requests}) executa o passo E1 e grava os arquivos originais na área de \textbf{dados brutos}. O contêiner de \textbf{processamento} (Apache Spark, com PySpark) executa o passo E2, gravando os dados brutos em Parquet na \textbf{área de \emph{staging}}, o que permite refazer as transformações sem baixar as fontes de novo; as planilhas XLSX passam antes pelo \texttt{pandas}, porque o Spark não lê Excel sem pacotes extras. O mesmo contêiner executa os passos T1 a T5 e grava um CSV por tabela, já com as chaves artificiais, na área de \textbf{dados tratados}. O Spark roda em modo local por padrão e pode usar um \emph{cluster} sem mudança no código. A carga (C1) é feita pelo cliente \texttt{psql}, com \texttt{\textbackslash copy}, no \textbf{data warehouse} (PostgreSQL), criado com scripts SQL de definição das tabelas; a validação (C2) é outro script SQL. O contêiner de \textbf{análise} (Python, com \texttt{pandas} e \texttt{matplotlib}) executa as consultas em SQL, grava os resultados em tabelas e gera os gráficos que chegam ao gestor ou analista. Período, UFs, municípios, endereços das fontes e de-paras por ano ficam em um arquivo de configuração. Os scripts ficam em um repositório Git, e cada etapa pode ser executada de forma independente e repetida. Um gerador de dados sintéticos permite testar o pipeline inteiro sem baixar as fontes, em pastas e banco separados.
+A Figura~\ref{fig:pipeline} mostra o pipeline no modelo C4 (\url{https://c4model.com/}), no nível de contêineres. O \textbf{Extrator} (Python, com a biblioteca \texttt{requests}) executa o passo E1 e grava os arquivos originais na camada bronze do \textbf{\emph{lakehouse}}; como o servidor do INEP não envia o certificado intermediário da RNP, o extrator o soma ao repositório de certificados, sem desligar a verificação TLS. O contêiner de \textbf{processamento} (Apache Spark, com PySpark) executa o passo E2, gravando a cópia fiel em Parquet na bronze, o que permite refazer as transformações sem baixar as fontes de novo; as planilhas XLSX passam antes pelo \texttt{pandas}, porque o Spark não lê Excel sem pacotes extras. O mesmo contêiner executa os passos T1 a T3, que gravam a camada silver, e T4 e T5, que gravam a camada gold, em Parquet e em um CSV por tabela, já com as chaves artificiais. O Spark roda em modo local por padrão e pode usar um \emph{cluster} sem mudança no código. A carga (C1) é feita pelo cliente \texttt{psql}, com \texttt{\textbackslash copy}, no \textbf{data warehouse} (PostgreSQL), criado com scripts SQL de definição das tabelas; a validação (C2) é outro script SQL. O contêiner de \textbf{análise} (Python, com \texttt{pandas} e \texttt{matplotlib}) executa as consultas em SQL, grava os resultados em tabelas e gera os gráficos que chegam ao gestor ou analista. Período, UFs, municípios, endereços das fontes e de-paras por ano ficam em um arquivo de configuração (\texttt{config/pipeline.yaml}). O código fica em um repositório Git, com um script numerado por passo (\texttt{01\_extrair} a \texttt{07\_consultas}) e um \texttt{Makefile}; cada passo lê só a camada anterior e pode ser executado de forma independente e repetida. Testes automatizados cobrem cada passo, e um gerador de dados sintéticos permite testar o pipeline inteiro sem baixar as fontes, em pastas e banco separados.
 
 \begin{figure}[H]
 \centering
@@ -271,12 +270,14 @@ A Figura~\ref{fig:pipeline} mostra o pipeline no modelo C4 (\url{https://c4model
 % fronteira do sistema
 \draw[dashed,gray!50!black,rounded corners] (-3.6,-4.6) rectangle (7.6,4.0);
 \node[font=\scriptsize\bfseries,anchor=north west,text=gray!30!black] at (-3.55,3.95) {Data warehouse do Censo Escolar [sistema de software]};
+\draw[dotted,gray!60!black,rounded corners] (0.45,-2.0) rectangle (3.35,3.45);
+\node[font=\tiny\itshape,anchor=north,text=gray!30!black] at (1.9,3.42) {\emph{lakehouse} medalhão};
 % contêineres
 \node[cont] (ext1) at (-1.8,2.2) {\textbf{Extrator}\\{[Python, requests]}\\baixa arquivos e chama APIs (E1)};
-\node[db]   (bru)  at (1.9,2.2)  {\textbf{Dados brutos}\\{[ZIP, CSV, XLSX, JSON]}\\arquivos originais por fonte e ano};
-\node[cont] (spk)  at (5.6,2.2)  {\textbf{Processamento}\\{[Apache Spark, PySpark]}\\ingestão (E2) e transformação (T1--T5)};
-\node[db]   (stg)  at (5.6,-0.6) {\textbf{Área de staging}\\{[Parquet]}\\dados brutos em formato colunar};
-\node[db]   (trt)  at (1.9,-0.6) {\textbf{Dados tratados}\\{[CSV]}\\dimensões e fatos com chaves};
+\node[db]   (bru)  at (1.9,2.2)  {\textbf{Bronze}\\{[ZIP, CSV, XLSX, JSON; Parquet]}\\arquivos originais e cópia fiel};
+\node[cont] (spk)  at (5.6,2.2)  {\textbf{Processamento}\\{[Apache Spark, PySpark]}\\E2 e T1--T5};
+\node[db]   (stg)  at (5.6,-0.6) {\textbf{Silver}\\{[Parquet]}\\limpos, integrados e despivotados};
+\node[db]   (trt)  at (1.9,-0.6) {\textbf{Gold}\\{[Parquet, CSV]}\\dimensões e fatos com chaves};
 \node[db]   (dw)   at (1.9,-3.3) {\textbf{Data warehouse}\\{[PostgreSQL]}\\dimensões e fatos};
 \node[cont] (an)   at (-1.8,-3.3) {\textbf{Análise}\\{[Python, pandas, matplotlib]}\\consultas, tabelas e gráficos};
 % fluxos
@@ -284,23 +285,23 @@ A Figura~\ref{fig:pipeline} mostra o pipeline no modelo C4 (\url{https://c4model
 \draw[seta] (ibge.east) -- node[rot,below,sloped]{dados [HTTPS/JSON]} ([yshift=-3mm]ext1.west);
 \draw[seta] (ext1) -- node[rot,above]{grava} (bru);
 \draw[seta] (bru) -- node[rot,above]{lê} (spk);
-\draw[seta,{Stealth}-{Stealth}] (spk) -- node[rot,right]{grava e lê} (stg);
-\draw[seta] (spk.south west) -- node[rot,above,sloped]{grava} (trt.north east);
+\draw[seta,{Stealth}-{Stealth}] (spk) -- node[rot,right]{grava e lê (T1--T3)} (stg);
+\draw[seta] (spk.south west) -- node[rot,above,sloped]{grava (T4--T5)} (trt.north east);
 \draw[seta] (trt) -- node[rot,right]{carga [psql, \texttt{\textbackslash copy}]} (dw);
 \draw[seta,{Stealth}-{Stealth}] (an) -- node[rot,above]{consultas e} node[rot,below]{resultados [SQL]} (dw);
 \draw[seta] (an) -- node[rot,above]{gráficos e tabelas} (ges);
 \end{tikzpicture}
-\caption{Pipeline de implementação no modelo C4, nível de contêineres. Fora da fronteira tracejada estão os sistemas externos (cinza) e o usuário (azul-escuro); dentro dela, os contêineres do sistema, com a tecnologia entre colchetes, e os depósitos de dados (cilindros). As setas indicam o fluxo de atividades e de dados, das fontes até os resultados entregues ao gestor.}\label{fig:pipeline}
+\caption{Pipeline de implementação no modelo C4, nível de contêineres. Fora da fronteira tracejada estão os sistemas externos (cinza) e o usuário (azul-escuro); dentro dela, os contêineres do sistema, com a tecnologia entre colchetes, e os depósitos de dados (cilindros). As camadas bronze e gold ficam no \emph{lakehouse} (pontilhado), junto com a silver. As setas indicam o fluxo de atividades e de dados, das fontes até os resultados entregues ao gestor.}\label{fig:pipeline}
 \end{figure}
 
 
 % ======================== 5. CONSULTAS ========================
 \section{Consultas}\label{sec:consultas}
-Foram implementadas as cinco estrelas e as oito consultas da primeira entrega, que cobrem as operações exigidas: \emph{drill-down} e \emph{roll-up} (Q1 e Q2), \emph{slice and dice} (Q3), \emph{pivot} (Q4) e \emph{drill-across} (Q5 a Q8). As consultas que comparam um mesmo momento (Q1, Q4a e Q7) usam o último ano carregado (2025), porque matrículas, turmas e salas são estoques e não se somam no tempo; Q5 e Q8 usam a última edição do IDEB (2025); Q6 fica em 2022, ano do Censo Demográfico; Q2, Q3 e Q4b percorrem todos os anos carregados (2022 a 2025). Como a carga atual cobre só o estado de São Paulo, o topo da hierarquia geográfica é o total carregado, que coincide com a UF; com todas as UFs carregadas, o mesmo nível passa a ser o país. Os gráficos estão no Apêndice~\ref{ap:graficos}.
+Foram implementadas as cinco estrelas e as oito consultas da primeira entrega, que cobrem as operações exigidas: \emph{drill-down} e \emph{roll-up} (Q1 e Q2), \emph{slice and dice} (Q3), \emph{pivot} (Q4) e \emph{drill-across} (Q5 a Q8). As consultas que mostram um retrato (Q1, Q4a e Q7) usam o último ano carregado (2025): matrículas e turmas se somam no tempo, mas a soma de vários anos conta registros de vários Censos, e as salas são estoques; Q5 usa a última edição do IDEB com formação docente e Q8, a última edição do IDEB (ambas 2025); Q6 fica em 2022, ano do Censo Demográfico; Q2, Q3 e Q4b percorrem todos os anos carregados (2022 a 2025). Como a carga atual cobre só o estado de São Paulo, o topo da hierarquia geográfica é o total carregado, que coincide com a UF; com todas as UFs carregadas, o mesmo nível passa a ser o país. Os gráficos estão no Apêndice~\ref{ap:graficos}.
 
 \paragraph{Q1: distribuição das matrículas no território (\emph{drill-down} e \emph{roll-up}; Figuras~\ref{fig:q1a} e~\ref{fig:q1b}).} \emph{Motivação:} apoia a decisão (i). Para planejar vagas, o gestor precisa saber quantas matrículas cada etapa tem e onde elas se concentram, e comparar o município com o estado. \emph{Operação:} é \emph{drill-down} porque desce em duas hierarquias, do total carregado à UF e ao município em \texttt{localizacao}, e de \texttt{nivel} a \texttt{etapaDetalhada} em \texttt{etapa}, mostrando dados mais detalhados; o caminho inverso, do município ao total, é o \emph{roll-up}, calculado com os subtotais de \texttt{ROLLUP}. A medida \texttt{qtMatriculas} é somada em cada nível, o que é válido porque ela é aditiva.
 
-\paragraph{Q2: abandono e distorção por rede comparados à UF (\emph{roll-up}; Figura~\ref{fig:q2}).} \emph{Motivação:} apoia a decisão (iv). O abandono e a distorção são os principais sinais de falha no fluxo escolar, e saber se o município está pior que o estado, e em qual rede, orienta a busca ativa e o reforço. \emph{Operação:} é \emph{roll-up} porque agrega as taxas de escola para município e UF na hierarquia de \texttt{localizacao}, mantendo a abertura por \texttt{dependencia} e por ano. As taxas são não aditivas: em cada nível, usa-se a média ponderada por \texttt{qtMatriculas}, que está na mesma linha, sem as linhas com taxa nula.
+\paragraph{Q2: abandono e distorção por rede comparados à UF (\emph{roll-up}; Figura~\ref{fig:q2}).} \emph{Motivação:} apoia a decisão (iv). O abandono e a distorção são os principais sinais de falha no fluxo escolar, e saber se o município está pior que o estado, e em qual rede, orienta a busca ativa e o reforço. \emph{Operação:} é \emph{roll-up} porque agrega as taxas das escolas para o município e a UF, subindo na hierarquia de \texttt{localizacao}, mantendo a abertura por \texttt{dependencia} e por ano. As taxas são não aditivas: em cada nível, usa-se a média ponderada por \texttt{qtMatriculas}, que está na mesma linha, sem as linhas com taxa nula.
 
 \paragraph{Q3: turmas e docentes por rede e etapa em um município (\emph{slice and dice}; Figura~\ref{fig:q3}).} \emph{Motivação:} apoia a decisão (iii). É a informação direta para dimensionar a contratação de professores e a abertura de turmas em cada rede. \emph{Operação:} é \emph{slice and dice} porque restringe o cubo a um subconjunto, sem mudar o nível de agregação: o \emph{slice} fixa um valor de \texttt{localizacao} (São Carlos), e o \emph{dice} seleciona faixas de valores em \texttt{etapa} (anos finais e médio), \texttt{escola} (redes estadual e municipal) e \texttt{tempo} (2022 a 2025). \texttt{qtDocentes} é somada só dentro de cada etapa.
 
@@ -308,9 +309,9 @@ Foram implementadas as cinco estrelas e as oito consultas da primeira entrega, q
 
 \paragraph{Q5: priorização de escolas por desempenho, fluxo e formação docente (\emph{drill-across}; Figura~\ref{fig:q5}).} \emph{Motivação:} apoia a decisão (v). Escolas que combinam IDEB baixo, abandono e distorção altos e muitos professores sem formação adequada são as candidatas a apoio prioritário. \emph{Operação:} é \emph{drill-across} porque compara medidas de três tabelas de fatos, \texttt{taxaAbandono} e \texttt{taxaDistorcao} (\texttt{atendimentoEscolar}), \texttt{ideb} (\texttt{desempenhoEscolar}) e \texttt{pcDocencias} (\texttt{formacaoDocente}), pelas dimensões em comum \texttt{tempo}, \texttt{escola} e \texttt{etapa}. Cada estrela é agregada em separado no grão comum (escola $\times$ etapa $\times$ ano), e os resultados são juntados pelas chaves dessas dimensões. O percentual de docências fora do grupo~1 é a soma de \texttt{pcDocencias} dos grupos 2 a 5 dentro de cada escola; no grão da escola, as medidas não precisam de peso. Fatias: São Carlos, anos finais e a última edição do IDEB; a lista é ordenada pelo IDEB e, em seguida, pelo abandono, para que as escolas prioritárias apareçam primeiro.
 
-\paragraph{Q6: taxa de escolarização bruta por etapa e município (\emph{drill-across}; Figura~\ref{fig:q6}).} \emph{Motivação:} apoia a decisão (i). Mostra onde a cobertura de vagas é incompleta (por exemplo, na creche), o que orienta onde abrir vagas e acompanhar as metas do Plano Nacional de Educação. \emph{Operação:} é \emph{drill-across} porque compara medidas de duas tabelas de fatos diferentes, \texttt{qtMatriculas} (\texttt{atendimentoEscolar}) e \texttt{qtPessoas} (\texttt{populacao}), por meio das dimensões em comum \texttt{localizacao} e \texttt{tempo}. Cada estrela é agregada em separado por município, ano (2022) e faixa de idade da etapa, e os resultados são juntados pela \texttt{chaveLocalizacao}; a etapa se liga à faixa etária por \texttt{faixaEtariaReferencia}. A taxa (matrículas $\div$ população) é calculada depois das somas, porque razões não são aditivas~\cite{inep_dicionario_ind}. Ela pode passar de 100\%, porque conta alunos com atraso e alunos que moram em outros municípios; só valores abaixo de 100\% indicam cobertura incompleta.
+\paragraph{Q6: taxa de escolarização bruta por etapa e município (\emph{drill-across}; Figura~\ref{fig:q6}).} \emph{Motivação:} apoia a decisão (i). Mostra onde a cobertura de vagas é incompleta (por exemplo, na creche), o que orienta onde abrir vagas e acompanhar as metas do Plano Nacional de Educação. \emph{Operação:} é \emph{drill-across} porque compara medidas de duas tabelas de fatos diferentes, \texttt{qtMatriculas} (\texttt{atendimentoEscolar}) e \texttt{qtPessoas} (\texttt{populacao}), por meio das dimensões em comum \texttt{localizacao} e \texttt{tempo}. Cada estrela é agregada em separado por município, ano (2022) e faixa de idade da etapa, e os resultados são juntados pela \texttt{chaveLocalizacao}; a etapa se liga à faixa etária por \texttt{faixaEtariaReferencia}. O ano é comparado pelo atributo \texttt{ano} de \texttt{tempo}, porque a matrícula aponta para a data do Censo Escolar (25/05/2022) e a população, para a do Censo Demográfico (31/07/2022). A taxa (matrículas $\div$ população) é calculada depois das somas, porque razões não são aditivas~\cite{inep_dicionario_ind}. Ela pode passar de 100\%, porque conta alunos com atraso e alunos que moram em outros municípios; só valores abaixo de 100\% indicam cobertura incompleta.
 
-\paragraph{Q7: turmas e matrículas por sala e por equipamento (\emph{drill-across}; Figura~\ref{fig:q7}).} \emph{Motivação:} apoia as decisões (iii) e (vi). Quantas turmas cada sala sustenta e quantos alunos dividem cada equipamento multimídia indicam onde faltam salas ou equipamentos em cada rede. \emph{Operação:} é \emph{drill-across} porque compara medidas de duas tabelas de fatos, \texttt{qtTurmas} e \texttt{qtMatriculas} (\texttt{atendimentoEscolar}) e \texttt{qtSalasUtilizadas} e \texttt{qtEquipMultimidia} (\texttt{infraestruturaEscola}), pelas dimensões em comum \texttt{tempo}, \texttt{escola} e \texttt{localizacao}. Cada estrela é somada em separado por rede, em São Carlos e no último ano carregado, e as razões são calculadas depois das somas. Só entram as escolas que informaram salas, para que numerador e denominador venham do mesmo conjunto de escolas. Como a sala é usada em mais de um turno, turmas por sala é a leitura principal.
+\paragraph{Q7: turmas e matrículas por sala e por equipamento (\emph{drill-across}; Figura~\ref{fig:q7}).} \emph{Motivação:} apoia as decisões (iii) e (vi). Quantas turmas cada sala sustenta e quantos alunos dividem cada equipamento multimídia indicam onde faltam salas ou equipamentos em cada rede. \emph{Operação:} é \emph{drill-across} porque compara medidas de duas tabelas de fatos, \texttt{qtTurmas} e \texttt{qtMatriculas} (\texttt{atendimentoEscolar}) e \texttt{qtSalasUtilizadas} e \texttt{qtEquipMultimidia} (\texttt{infraestruturaEscola}), pelas dimensões em comum \texttt{tempo}, \texttt{escola} e \texttt{localizacao}. Cada estrela é somada em separado por rede, em São Carlos e no último ano carregado, e as razões são calculadas depois das somas. Cada razão usa só as escolas que informaram o seu denominador (salas ou equipamentos multimídia), para que numerador e denominador venham do mesmo conjunto de escolas. Como a sala é usada em mais de um turno, turmas por sala é a leitura principal.
 
 \paragraph{Q8: desempenho e abandono por perfil de infraestrutura (\emph{drill-across}; Figura~\ref{fig:q8}).} \emph{Motivação:} apoia a decisão (vi). Comparar o IDEB e o abandono de escolas com e sem biblioteca e banda larga indica se esses investimentos acompanham melhores resultados. \emph{Operação:} é \emph{drill-across} porque compara medidas de duas tabelas de fatos, \texttt{taxaAbandono} (\texttt{atendimentoEscolar}) e \texttt{ideb} (\texttt{desempenhoEscolar}), pelos atributos da dimensão compartilhada \texttt{infraestrutura} (\texttt{temBiblioteca} e \texttt{temBandaLarga}) e pela rede. Cada estrela é agregada em separado por perfil e rede, com média ponderada por \texttt{qtMatriculas} de \texttt{atendimentoEscolar}, e os resultados são juntados pelo perfil e pela rede. Território (SP), etapa (anos finais) e ano (última edição do IDEB) são apenas filtros de \emph{slice and dice}.
 
@@ -372,8 +373,8 @@ Relação das bases de dados e portais usados no projeto. A lista segue as fonte
 \appendix
 \counterwithin{figure}{section}
 
-\section{Esquemas estrela corrigidos}\label{ap:esquemas}
-Representações individuais dos cinco esquemas estrela corrigidos apresentados de forma integrada na Seção~\ref{sec:esquemas}.
+\section{Esquemas estrela revisados}\label{ap:esquemas}
+Representações individuais dos cinco esquemas estrela revisados apresentados de forma integrada na Seção~\ref{sec:esquemas}.
 
 \begin{figure}[H]
 \centering
@@ -386,7 +387,7 @@ Representações individuais dos cinco esquemas estrela corrigidos apresentados 
 \facttab{f}{0,0.4}{atendimentoEscolar}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveLocalizacao (PK, FK)\\chaveEtapa (PK, FK)\\chaveInfraestrutura (PK, FK)}{qtMatriculas\\qtTurmas\\qtDocentes\\taxaAprovacao\\taxaReprovacao\\taxaAbandono\\taxaDistorcao}
 \draw (t)--(f); \draw (x)--(f); \draw (e)--(f); \draw (i)--(f); \draw (l)--(f);
 \end{tikzpicture}
-\caption{Esquema estrela corrigido -- Estrela 1: \texttt{atendimentoEscolar}.}\label{fig:estrela1}
+\caption{Esquema estrela revisado -- Estrela 1: \texttt{atendimentoEscolar}.}\label{fig:estrela1}
 \end{figure}
 
 \begin{figure}[H]
@@ -400,7 +401,7 @@ Representações individuais dos cinco esquemas estrela corrigidos apresentados 
 \facttab{f}{0,0.4}{desempenhoEscolar}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveLocalizacao (PK, FK)\\chaveEtapa (PK, FK)\\chaveInfraestrutura (PK, FK)}{notaMatematica\\notaPortugues\\notaPadronizada\\indicadorRendimento\\ideb}
 \draw (t)--(f); \draw (x)--(f); \draw (e)--(f); \draw (i)--(f); \draw (l)--(f);
 \end{tikzpicture}
-\caption{Esquema estrela corrigido -- Estrela 2: \texttt{desempenhoEscolar}.}\label{fig:estrela2}
+\caption{Esquema estrela revisado -- Estrela 2: \texttt{desempenhoEscolar}.}\label{fig:estrela2}
 \end{figure}
 
 \begin{figure}[H]
@@ -414,7 +415,7 @@ Representações individuais dos cinco esquemas estrela corrigidos apresentados 
 \facttab{f}{0,0.4}{formacaoDocente}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveLocalizacao (PK, FK)\\chaveEtapa (PK, FK)\\chaveGrupoAdequacao (PK, FK)}{pcDocencias}
 \draw (t)--(f); \draw (x)--(f); \draw (e)--(f); \draw (g)--(f); \draw (l)--(f);
 \end{tikzpicture}
-\caption{Esquema estrela corrigido -- Estrela 3: \texttt{formacaoDocente}.}\label{fig:estrela3}
+\caption{Esquema estrela revisado -- Estrela 3: \texttt{formacaoDocente}.}\label{fig:estrela3}
 \end{figure}
 
 \begin{figure}[H]
@@ -426,7 +427,7 @@ Representações individuais dos cinco esquemas estrela corrigidos apresentados 
 \facttab{f}{0,0.2}{populacao}{chaveTempo (PK, FK)\\chaveLocalizacao (PK, FK)\\chaveFaixaEtaria (PK, FK)}{qtPessoas}
 \draw (t)--(f); \draw (a)--(f); \draw (l)--(f);
 \end{tikzpicture}
-\caption{Esquema estrela corrigido -- Estrela 4: \texttt{populacao}.}\label{fig:estrela4}
+\caption{Esquema estrela revisado -- Estrela 4: \texttt{populacao}.}\label{fig:estrela4}
 \end{figure}
 
 \begin{figure}[H]
@@ -439,7 +440,7 @@ Representações individuais dos cinco esquemas estrela corrigidos apresentados 
 \facttab{f}{0,0.2}{infraestruturaEscola}{chaveTempo (PK, FK)\\chaveEscola (PK, FK)\\chaveLocalizacao (PK, FK)\\chaveInfraestrutura (PK, FK)}{qtSalasUtilizadas\\qtEquipDvd\\qtEquipSom\\qtEquipTv\\qtEquipMultimidia}
 \draw (t)--(f); \draw (l)--(f); \draw (e)--(f); \draw (i)--(f);
 \end{tikzpicture}
-\caption{Esquema estrela corrigido -- Estrela 5: \texttt{infraestruturaEscola}.}\label{fig:estrela5}
+\caption{Esquema estrela revisado -- Estrela 5: \texttt{infraestruturaEscola}.}\label{fig:estrela5}
 \end{figure}
 
 
@@ -468,7 +469,7 @@ Resultados das consultas da Seção~\ref{sec:consultas}, gerados por \texttt{ana
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{figuras/Q3.png}
-\caption{Q3 (\emph{slice and dice}): turmas por rede e etapa em São Carlos, nos anos finais e no médio, de 2022 a 2025.}\label{fig:q3}
+\caption{Q3 (\emph{slice and dice}): turmas por rede e etapa em São Carlos, nos anos finais e no médio, de 2022 a 2025. Os vínculos docentes estão na tabela da consulta.}\label{fig:q3}
 \end{figure}
 
 \begin{figure}[htbp]
