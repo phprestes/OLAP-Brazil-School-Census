@@ -2,7 +2,9 @@
 -- Consultas analíticas Q1 a Q8 (docs/05-consultas.md)
 -- Uso: make consultas   (src/censo_dw/c04_serving/consultas.py executa cada bloco Qx e gera
 --      os gráficos), ou psql -d censo_dw -f src/sql/03_consultas.sql
--- Parâmetros de exemplo: São Carlos (SP), código IBGE 3548906.
+-- O recorte são variáveis do psql; o padrão é o do relatório: São Carlos (código IBGE 3548906),
+-- SP e o último ano (ano NULL). Outro recorte: psql -v cod_municipio=3550308 -v ano=2023 ...
+-- O painel (src/painel/) executa estes mesmos blocos, com as variáveis como parâmetros.
 --
 -- Q1a, Q1b, Q4a e Q7 mostram um retrato: o último ano carregado. As
 -- matrículas e turmas são aditivas no tempo, mas a soma de anos conta
@@ -11,6 +13,18 @@
 -- em 2022, ano do Censo Demográfico. Q2, Q3 e Q4b percorrem todos os anos.
 -- Cada consulta devolve a coluna ano.
 -- =====================================================================
+\if :{?cod_municipio}
+\else
+  \set cod_municipio 3548906
+\endif
+\if :{?uf}
+\else
+  \set uf SP
+\endif
+\if :{?ano}
+\else
+  \set ano NULL
+\endif
 
 -- ---------------------------------------------------------------------
 -- Q1a  ROLL-UP na hierarquia de localizacao (município -> UF -> total)
@@ -18,8 +32,8 @@
 --      ROLLUP gera os subtotais de cada nível da hierarquia. O topo é
 --      "Total carregado": soma só as UFs carregadas (UFS em config.py).
 -- ---------------------------------------------------------------------
-WITH ref AS (                           -- último ano carregado
-    SELECT MAX(t.ano) AS ano
+WITH ref AS (                           -- o ano escolhido ou, sem ele, o último carregado
+    SELECT COALESCE(:ano, MAX(t.ano)) AS ano
     FROM atendimentoEscolar f JOIN tempo t ON t.chaveTempo = f.chaveTempo
 )
 SELECT t.ano, e.nivel,
@@ -32,18 +46,18 @@ JOIN tempo t       ON t.chaveTempo = f.chaveTempo
 JOIN localizacao l ON l.chaveLocalizacao = f.chaveLocalizacao
 JOIN etapa e       ON e.chaveEtapa = f.chaveEtapa
 JOIN ref           ON ref.ano = t.ano
-GROUP BY t.ano, e.nivel, ROLLUP (l.uf, l.municipio)
--- mostra o total carregado, a UF e o município de exemplo
+GROUP BY t.ano, e.nivel, ROLLUP (l.uf, (l.codMunicipio, l.municipio))
+-- mostra o total carregado, a UF e o município
 HAVING GROUPING(l.uf) = 1
-    OR (l.uf = 'SP' AND (GROUPING(l.municipio) = 1 OR l.municipio = 'São Carlos'))
+    OR (l.uf = :'uf' AND (GROUPING(l.municipio) = 1 OR l.codMunicipio = :cod_municipio))
 ORDER BY e.nivel, GROUPING(l.uf) DESC, GROUPING(l.municipio) DESC;
 
 -- ---------------------------------------------------------------------
 -- Q1b  DRILL-DOWN na hierarquia de etapa (nível -> etapa detalhada),
 --      dentro de São Carlos (nível município de localizacao), no último ano.
 -- ---------------------------------------------------------------------
-WITH ref AS (                           -- último ano carregado
-    SELECT MAX(t.ano) AS ano
+WITH ref AS (                           -- o ano escolhido ou, sem ele, o último carregado
+    SELECT COALESCE(:ano, MAX(t.ano)) AS ano
     FROM atendimentoEscolar f JOIN tempo t ON t.chaveTempo = f.chaveTempo
 )
 SELECT t.ano, e.nivel, e.etapaDetalhada,
@@ -53,7 +67,7 @@ JOIN tempo t       ON t.chaveTempo = f.chaveTempo
 JOIN localizacao l ON l.chaveLocalizacao = f.chaveLocalizacao
 JOIN etapa e       ON e.chaveEtapa = f.chaveEtapa
 JOIN ref           ON ref.ano = t.ano
-WHERE l.codMunicipio = 3548906
+WHERE l.codMunicipio = :cod_municipio
 GROUP BY t.ano, ROLLUP (e.nivel, e.etapaDetalhada)
 -- etapas na ordem escolar (chaveEtapa); subtotal ao fim de cada nível, total por último
 ORDER BY GROUPING(e.nivel), MIN(MIN(e.chaveEtapa)) OVER (PARTITION BY e.nivel),
@@ -75,8 +89,8 @@ WITH base AS (
     WHERE e.etapaDetalhada = 'Anos finais'
 ),
 niveis AS (
-    SELECT 'Município' AS nivel, * FROM base WHERE codMunicipio = 3548906
-    UNION ALL SELECT 'UF', * FROM base WHERE uf = 'SP'
+    SELECT 'Município' AS nivel, * FROM base WHERE codMunicipio = :cod_municipio
+    UNION ALL SELECT 'UF', * FROM base WHERE uf = :'uf'
 )
 SELECT nivel, ano, dependencia,
        ROUND(SUM(taxaAbandono * qtMatriculas) FILTER (WHERE taxaAbandono IS NOT NULL)
@@ -101,7 +115,7 @@ JOIN tempo t       ON t.chaveTempo = f.chaveTempo
 JOIN escola es     ON es.chaveEscola = f.chaveEscola
 JOIN localizacao l ON l.chaveLocalizacao = f.chaveLocalizacao
 JOIN etapa e       ON e.chaveEtapa = f.chaveEtapa
-WHERE l.codMunicipio = 3548906
+WHERE l.codMunicipio = :cod_municipio
   AND e.etapaDetalhada IN ('Anos finais', 'Ensino médio')
   AND es.dependencia IN ('Estadual', 'Municipal')
 GROUP BY t.ano, es.dependencia, e.etapaDetalhada
@@ -111,8 +125,8 @@ ORDER BY t.ano, e.etapaDetalhada, es.dependencia;
 -- Q4a  PIVOT, primeira visão: etapas nas linhas, redes nas colunas
 --      (matrículas em São Carlos, último ano carregado).
 -- ---------------------------------------------------------------------
-WITH ref AS (                           -- último ano carregado
-    SELECT MAX(t.ano) AS ano
+WITH ref AS (                           -- o ano escolhido ou, sem ele, o último carregado
+    SELECT COALESCE(:ano, MAX(t.ano)) AS ano
     FROM atendimentoEscolar f JOIN tempo t ON t.chaveTempo = f.chaveTempo
 )
 SELECT t.ano, e.etapaDetalhada,
@@ -126,7 +140,7 @@ JOIN escola es     ON es.chaveEscola = f.chaveEscola
 JOIN localizacao l ON l.chaveLocalizacao = f.chaveLocalizacao
 JOIN etapa e       ON e.chaveEtapa = f.chaveEtapa
 JOIN ref           ON ref.ano = t.ano
-WHERE l.codMunicipio = 3548906
+WHERE l.codMunicipio = :cod_municipio
 GROUP BY t.ano, e.chaveEtapa, e.etapaDetalhada
 ORDER BY e.chaveEtapa;
 
@@ -154,7 +168,7 @@ JOIN tempo t       ON t.chaveTempo = f.chaveTempo
 JOIN escola es     ON es.chaveEscola = f.chaveEscola
 JOIN localizacao l ON l.chaveLocalizacao = f.chaveLocalizacao
 JOIN etapa e       ON e.chaveEtapa = f.chaveEtapa
-WHERE e.etapaDetalhada = 'Anos finais' AND l.codMunicipio = 3548906
+WHERE e.etapaDetalhada = 'Anos finais' AND l.codMunicipio = :cod_municipio
 GROUP BY es.dependencia
 ORDER BY es.dependencia;
 
@@ -168,7 +182,7 @@ ORDER BY es.dependencia;
 WITH ref AS MATERIALIZED (              -- última edição do IDEB com formação docente no mesmo ano; calculada uma vez
     SELECT MAX(t.ano) AS ano
     FROM desempenhoEscolar d JOIN tempo t ON t.chaveTempo = d.chaveTempo
-    WHERE d.chaveTempo IN (SELECT chaveTempo FROM formacaoDocente)
+    WHERE d.chaveTempo IN (SELECT chaveTempo FROM formacaoDocente) AND t.ano <= COALESCE(:ano, t.ano)
 ),
 fluxo AS (                              -- Estrela 1
     SELECT chaveTempo, chaveEscola, chaveEtapa, chaveLocalizacao,
@@ -196,7 +210,7 @@ JOIN etapa e     ON e.chaveEtapa = d.chaveEtapa
 JOIN escola es   ON es.chaveEscola = d.chaveEscola
 JOIN localizacao l ON l.chaveLocalizacao = fl.chaveLocalizacao
 JOIN ref         ON ref.ano = t.ano
-WHERE e.etapaDetalhada = 'Anos finais' AND l.codMunicipio = 3548906
+WHERE e.etapaDetalhada = 'Anos finais' AND l.codMunicipio = :cod_municipio
   AND d.ideb IS NOT NULL AND fl.taxaAbandono IS NOT NULL AND fl.taxaDistorcao IS NOT NULL
 ORDER BY d.ideb, fl.taxaAbandono DESC;      -- escolas prioritárias primeiro
 
@@ -230,7 +244,7 @@ SELECT 2022 AS ano, l.municipio, l.uf, mat.etapaDetalhada, mat.faixa,
 FROM mat
 JOIN pop         ON pop.chaveLocalizacao = mat.chaveLocalizacao AND pop.faixa = mat.faixa
 JOIN localizacao l ON l.chaveLocalizacao = mat.chaveLocalizacao
-WHERE l.codMunicipio = 3548906          -- retire este filtro para ver todos os municípios
+WHERE l.codMunicipio = :cod_municipio   -- retire este filtro para ver todos os municípios
 ORDER BY l.municipio, mat.chaveEtapa;
 
 -- ---------------------------------------------------------------------
@@ -241,8 +255,8 @@ ORDER BY l.municipio, mat.chaveEtapa;
 --      denominador (salas ou equipamentos), para numerador e denominador
 --      virem do mesmo conjunto de escolas.
 -- ---------------------------------------------------------------------
-WITH ref AS (                           -- último ano carregado
-    SELECT MAX(t.ano) AS ano
+WITH ref AS (                           -- o ano escolhido ou, sem ele, o último carregado
+    SELECT COALESCE(:ano, MAX(t.ano)) AS ano
     FROM atendimentoEscolar f JOIN tempo t ON t.chaveTempo = f.chaveTempo
 ),
 informou AS (                           -- o que cada escola informou no ano
@@ -277,7 +291,7 @@ JOIN infra i       USING (chaveTempo, chaveLocalizacao, dependencia)
 JOIN tempo t       ON t.chaveTempo = a.chaveTempo
 JOIN localizacao l ON l.chaveLocalizacao = a.chaveLocalizacao
 JOIN ref           ON ref.ano = t.ano
-WHERE l.codMunicipio = 3548906
+WHERE l.codMunicipio = :cod_municipio
 ORDER BY a.dependencia;
 
 -- ---------------------------------------------------------------------
@@ -291,6 +305,7 @@ ORDER BY a.dependencia;
 WITH ref AS MATERIALIZED (              -- última edição do IDEB; calculada uma vez
     SELECT MAX(t.ano) AS ano
     FROM desempenhoEscolar d JOIN tempo t ON t.chaveTempo = d.chaveTempo
+    WHERE t.ano <= COALESCE(:ano, t.ano)
 ),
 perfil AS (
     SELECT chaveInfraestrutura,
@@ -315,7 +330,7 @@ fluxo AS (                              -- Estrela 1
     JOIN perfil p USING (chaveInfraestrutura)
     JOIN escola es ON es.chaveEscola = f.chaveEscola
     JOIN localizacao l ON l.chaveLocalizacao = f.chaveLocalizacao
-    WHERE l.uf = 'SP'
+    WHERE l.uf = :'uf'
     GROUP BY 1, 2
 ),
 desempenho AS (                         -- Estrela 2 (peso: matrículas da Estrela 1)
@@ -329,7 +344,7 @@ desempenho AS (                         -- Estrela 2 (peso: matrículas da Estre
     JOIN localizacao l ON l.chaveLocalizacao = d.chaveLocalizacao
     JOIN atendimentoEscolar a ON a.chaveTempo = d.chaveTempo AND a.chaveEscola = d.chaveEscola
                               AND a.chaveEtapa = d.chaveEtapa
-    WHERE l.uf = 'SP' AND d.ideb IS NOT NULL
+    WHERE l.uf = :'uf' AND d.ideb IS NOT NULL
     GROUP BY 1, 2
 )
 SELECT (SELECT ano FROM ref) AS ano, fl.dependencia, fl.perfil, de.escolas_ideb,

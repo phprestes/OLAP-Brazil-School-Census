@@ -21,12 +21,20 @@ def blocos(arquivo: Path, padrao: str) -> list[tuple[tuple, str]]:
     return saida
 
 
+def cabecalho(arquivo: Path, padrao: str) -> str:
+    """Os meta-comandos do psql antes do primeiro bloco (por exemplo, os \\set dos padrões)."""
+    antes = re.split(r"\n-- " + padrao, "\n" + Path(arquivo).read_text(encoding="utf-8"))[0]
+    return "\n".join(l.strip() for l in antes.splitlines() if l.strip().startswith("\\"))
+
+
 def _base(banco: str) -> list[str]:
     return ["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-d", banco]
 
 
 def consultar(banco: str, sql: str) -> pd.DataFrame:
-    r = subprocess.run(_base(banco) + ["--csv", "-c", sql], capture_output=True, text=True,
+    # pela entrada padrão, e não por -c, para o psql interpolar as variáveis (:ano, :'uf')
+    r = subprocess.run(_base(banco) + ["--csv", "-f", "-"], input=sql.rstrip().rstrip(";") + ";\n",
+                       capture_output=True, text=True,
                        check=True, env={**os.environ, "PGCLIENTENCODING": "UTF8"})
     return pd.read_csv(io.StringIO(r.stdout)) if r.stdout.strip() else pd.DataFrame()
 

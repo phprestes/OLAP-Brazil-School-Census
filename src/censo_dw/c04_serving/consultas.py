@@ -169,7 +169,9 @@ def gerar_graficos(resultados: dict[str, pd.DataFrame], figuras: Path):
 
 def executar(nome_banco: str, resultados: Path, figuras: Path) -> dict[str, pd.DataFrame]:
     resultados.mkdir(parents=True, exist_ok=True)
-    r = {rotulo: banco.consultar(nome_banco, sql) for (rotulo,), sql in banco.blocos(ARQUIVO, ROTULO)}
+    padroes = banco.cabecalho(ARQUIVO, ROTULO)
+    r = {rotulo: banco.consultar(nome_banco, f"{padroes}\n{sql}")
+         for (rotulo,), sql in banco.blocos(ARQUIVO, ROTULO)}
     for rotulo, df in r.items():
         df.to_csv(resultados / f"{rotulo}.csv", index=False)
         log.info("%s\n%s\n", rotulo, df.to_string(index=False))

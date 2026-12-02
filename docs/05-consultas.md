@@ -31,7 +31,7 @@ Estrelas: 1 `atendimentoEscolar`, 2 `desempenhoEscolar`, 3 `formacaoDocente`, 4 
 - Q6 fica em 2022, ano do Censo Demográfico.
 - Q2, Q3 e Q4b percorrem todos os anos carregados.
 
-**Território.** Os exemplos fixam São Carlos (3548906) ou SP no SQL. Com só SP carregado, o topo da hierarquia geográfica é o "total carregado", que coincide com a UF; com todas as UFs carregadas, o mesmo nível é o país. Os números de exemplo abaixo foram levantados nos arquivos oficiais na 1ª entrega; os da carga atual estão no relatório 02.
+**Território.** O recorte fica em variáveis do psql no topo de `03_consultas.sql`: `cod_municipio` (padrão São Carlos, 3548906), `uf` (padrão SP) e `ano` (padrão NULL, o último ano). Outro recorte: `psql -d censo_dw -v cod_municipio=3550308 -v ano=2023 -f src/sql/03_consultas.sql`. Com só SP carregado, o topo da hierarquia geográfica é o "total carregado", que coincide com a UF; com todas as UFs carregadas, o mesmo nível é o país. Os números de exemplo abaixo foram levantados nos arquivos oficiais na 1ª entrega; os da carga atual estão no relatório 02.
 
 ## Q1: distribuição das matrículas no território (drill-down e roll-up)
 
@@ -119,11 +119,11 @@ A comparação é descritiva, não prova de causa. Perfis com uma ou duas escola
 
 O painel é um app Dash separado do pipeline, em `src/painel/`. Ele consulta o PostgreSQL ao vivo e mostra as oito consultas para o **município e o ano** escolhidos, a quem decide no município. Sobe com `make painel` (Docker Compose), num banco próprio, `censo_dw_painel`, que o serviço `carga` preenche com os mesmos `01_criar_tabelas.sql` e `02_carregar.sql` do passo C1. Para desenvolver, `make painel-local` roda o app contra o banco local. A execução está no `README.md`.
 
-**Consultas parametrizadas.** Cada bloco de `src/sql/03_consultas.sql` tem uma versão em `src/painel/sql/<Qx>.sql`, com a mesma agregação e o recorte em parâmetros: município (`cod_municipio`), ano (`ano`) e UF do município (`uf`). Um teste de integração confere que, para São Carlos e os anos padrão, o app devolve os mesmos números do `03_consultas.sql`, que continua servindo ao relatório. O ano escolhido vale assim:
+**Mesmo SQL do relatório.** O app não tem cópia das consultas: lê os blocos de `src/sql/03_consultas.sql` e troca as variáveis do psql (`:cod_municipio`, `:'uf'`, `:ano`) por parâmetros do psycopg. Sem filtro, o recorte é o do relatório (São Carlos, SP, último ano), e os números são os das figuras. Testes de integração conferem que o app e o `psql` devolvem o mesmo resultado no recorte padrão e em outro recorte. O ano escolhido vale assim:
 
 | Consulta | Ano |
 |---|---|
-| Q1, Q4a, Q7 | o ano escolhido (retrato) |
+| Q1, Q4a, Q7 | o ano escolhido (retrato); sem ele, o último carregado |
 | Q2, Q3, Q4b | todos os anos; o escolhido fica destacado no gráfico |
 | Q5 | a última edição do IDEB com formação docente até o ano escolhido; a nota diz qual |
 | Q8 | a última edição do IDEB até o ano escolhido, na UF do município |

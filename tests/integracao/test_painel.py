@@ -26,7 +26,8 @@ def db(cfg_carregado):
 
 
 def _relatorio() -> dict[str, pd.DataFrame]:
-    return {g[0]: psql.consultar(BANCO, sql) for g, sql in psql.blocos(ARQUIVO, ROTULO)}
+    padroes = psql.cabecalho(ARQUIVO, ROTULO)
+    return {g[0]: psql.consultar(BANCO, f"{padroes}\n{sql}") for g, sql in psql.blocos(ARQUIVO, ROTULO)}
 
 
 def _igual(app: pd.DataFrame, rel: pd.DataFrame):
@@ -79,3 +80,12 @@ def test_papel_do_app_le_mas_nao_escreve(papel):
                     "CREATE TABLE intrusa (x int)"]:
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 conn.execute(sql)
+
+
+def test_mesmos_numeros_do_relatorio_em_outro_recorte(db):
+    padroes = "\\set cod_municipio 3550308\n\\set ano 2023\n" + psql.cabecalho(ARQUIVO, ROTULO)
+    rel = {g[0]: psql.consultar(BANCO, f"{padroes}\n{sql}") for g, sql in psql.blocos(ARQUIVO, ROTULO)}
+    app = consultas.resultados(db, 3550308, 2023, "SP")
+    assert any(not df.empty for df in rel.values())
+    for nome, df in rel.items():
+        _igual(app[nome], df)

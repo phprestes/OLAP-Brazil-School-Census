@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 from painel import consultas
@@ -26,11 +28,23 @@ def test_resultados_passa_o_recorte_a_cada_consulta():
     assert params["Q8"] == {"ano": 2023, "uf": "SP"}
 
 
-def test_sql_do_app_nao_fixa_municipio_nem_uf():
+def test_app_executa_o_sql_do_relatorio():
+    raiz = Path(__file__).resolve().parents[3]
+    assert consultas.arquivo() == raiz / "src" / "sql" / "03_consultas.sql"
+    assert list(consultas.blocos()) == NOMES
     for nome in NOMES:
         sql = consultas.ler(nome)
-        assert "3548906" not in sql and "'SP'" not in sql
-        assert "%(" in sql
+        assert "%(" in sql and ":cod_municipio" not in sql and ":'uf'" not in sql and ":ano" not in sql
+
+
+def test_variaveis_do_psql_viram_parametros_do_psycopg():
+    assert consultas.para_psycopg("a = :cod_municipio AND b = :'uf' AND COALESCE(:ano, 1) AND x::numeric") == \
+        "a = %(cod_municipio)s AND b = %(uf)s AND COALESCE(%(ano)s, 1) AND x::numeric"
+
+
+def test_caminho_do_sql_vem_do_ambiente(monkeypatch, tmp_path):
+    monkeypatch.setenv("PAINEL_SQL", str(tmp_path / "03_consultas.sql"))
+    assert consultas.arquivo() == tmp_path / "03_consultas.sql"
 
 
 def test_consultas_de_apoio_dos_filtros():

@@ -1,33 +1,46 @@
-"""Consultas Q1–Q8 parametrizadas pelo recorte escolhido no painel."""
+"""Consultas Q1–Q8: os mesmos blocos de src/sql/03_consultas.sql, com o recorte do painel."""
+import os
+import re
 from pathlib import Path
 
 import pandas as pd
 
 SQL = Path(__file__).with_name("sql")
+ROTULO = re.compile(r"\n-- ?-{20,}\n-- (Q\d+[ab]?)\b[^\n]*")
+VARIAVEIS = ("cod_municipio", "uf", "ano")
+# :nome e :'nome' do psql viram %(nome)s; o lookbehind preserva os casts (::numeric)
+_VARIAVEL = re.compile(r"(?<!:):'?(" + "|".join(VARIAVEIS) + r")'?(?!\w)")
 
-# parâmetros de cada consulta; Q6 fica em 2022 e Q2, Q3 e Q4b cobrem todos os anos
-PARAMETROS = {
-    "Q1a": ("cod_municipio", "ano", "uf"),
-    "Q1b": ("cod_municipio", "ano"),
-    "Q2": ("cod_municipio", "uf"),
-    "Q3": ("cod_municipio",),
-    "Q4a": ("cod_municipio", "ano"),
-    "Q4b": ("cod_municipio",),
-    "Q5": ("cod_municipio", "ano"),
-    "Q6": ("cod_municipio",),
-    "Q7": ("cod_municipio", "ano"),
-    "Q8": ("ano", "uf"),
-}
+
+def arquivo() -> Path:
+    # no container, src/sql é montado em /sql (compose.yaml)
+    padrao = Path(__file__).resolve().parents[1] / "sql" / "03_consultas.sql"
+    return Path(os.environ.get("PAINEL_SQL", padrao))
+
+
+def para_psycopg(sql: str) -> str:
+    return _VARIAVEL.sub(r"%(\1)s", sql)
+
+
+def blocos() -> dict[str, str]:
+    partes = ROTULO.split("\n" + arquivo().read_text(encoding="utf-8"))
+    saida = {}
+    for nome, corpo in zip(partes[1::2], partes[2::2]):
+        sql = "\n".join(l for l in corpo.splitlines() if not l.strip().startswith("--"))
+        saida[nome] = para_psycopg(sql.strip().rstrip(";").strip())
+    return saida
 
 
 def ler(nome: str) -> str:
-    return (SQL / f"{nome}.sql").read_text(encoding="utf-8")
+    if (SQL / f"{nome}.sql").exists():
+        return (SQL / f"{nome}.sql").read_text(encoding="utf-8")
+    return blocos()[nome]
 
 
 def resultados(db, cod_municipio: int, ano: int, uf: str) -> dict[str, pd.DataFrame]:
     recorte = {"cod_municipio": cod_municipio, "ano": ano, "uf": uf}
-    return {nome: db.consultar(ler(nome), {p: recorte[p] for p in params})
-            for nome, params in PARAMETROS.items()}
+    return {nome: db.consultar(sql, {v: recorte[v] for v in VARIAVEIS if f"%({v})s" in sql})
+            for nome, sql in blocos().items()}
 
 
 def municipios(db) -> pd.DataFrame:

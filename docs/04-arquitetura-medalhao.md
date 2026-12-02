@@ -148,7 +148,7 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │   ├── sql/                  serving (PostgreSQL), na ordem de uso
 │   │   ├── 01_criar_tabelas.sql   DDL das dimensões, fatos e esquema conferencia
 │   │   ├── 02_carregar.sql        \copy da gold
-│   │   ├── 03_consultas.sql       Q1a a Q8
+│   │   ├── 03_consultas.sql       Q1a a Q8; recorte em variáveis do psql (padrão: o do relatório)
 │   │   └── 04_validar.sql         verificações e relatórios do C2
 │   ├── censo_dw/             o pacote: a lógica, testada
 │   │   ├── cli.py            python -m censo_dw <passo>; os scripts chamam main()
@@ -162,11 +162,11 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │   │   └── c05_qualidade/    validacao.py (C2)
 │   └── painel/               app Dash separado; não importa censo_dw
 │       ├── app.py            layout, filtros e callbacks (gunicorn painel.app:server)
-│       ├── consultas.py      Q1–Q8 parametrizadas (sql/Q*.sql) por município, ano e UF
+│       ├── consultas.py      executa os blocos de src/sql/03_consultas.sql com o recorte escolhido
 │       ├── banco.py  config.py   pool psycopg; variáveis de ambiente PAINEL_*
 │       ├── capitulos/        um módulo por capítulo: título-conclusão, gráficos, tabela, nota
 │       ├── figuras.py  estilo.py  formato.py   Plotly, paleta por rede, números pt-BR
-│       ├── sql/carga/        carregar.sh e papel_leitura.sql do serviço carga
+│       ├── sql/              anos.sql e municipios.sql (filtros); carga/: carregar.sh, papel_leitura.sql
 │       └── Dockerfile  compose.yaml  .env.exemplo
 ├── tests/                    espelha src/censo_dw
 │   ├── unit/                 test_config.py e uma pasta por subpacote (c01_bronze/, utils/, ..., painel/)

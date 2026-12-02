@@ -41,6 +41,9 @@ services:
     environment:
       PAINEL_BANCO: host=banco dbname=censo_dw_painel user=painel_leitura password=${PAINEL_SENHA}
       PAINEL_MUNICIPIO: ${PAINEL_MUNICIPIO:-3548906}
+      PAINEL_SQL: /sql/03_consultas.sql
+    volumes:
+      - ../sql:/sql:ro               # o app executa as consultas do relatório
     ports:
       - "127.0.0.1:${PAINEL_PORTA:-8050}:8050"
 
