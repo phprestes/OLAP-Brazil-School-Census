@@ -114,3 +114,25 @@ Como a sala é usada em mais de um turno, turmas por sala é a leitura principal
 - Território (SP), etapa (anos finais) e edição (a última do IDEB) são só filtros de *slice and dice*.
 
 A comparação é descritiva, não prova de causa. Perfis com uma ou duas escolas devem ser lidos com cautela.
+
+## Painel das consultas
+
+`src/pipeline/08_painel.py` (`make painel`) lê os CSVs de `resultados/` e grava `resultados/painel.html`. É uma página única, sem servidor nem banco, para apresentar as consultas a quem decide no município. O código fica em `src/censo_dw/c04_serving/painel.py`.
+
+As consultas viram capítulos, na ordem das perguntas de um gestor: retrato (Q1), vagas (Q6), quem atende (Q4), fluxo (Q2), escolas prioritárias (Q5), turmas e professores (Q3), salas e equipamentos (Q7) e infraestrutura (Q8). Cada capítulo segue o mesmo roteiro de storytelling com dados:
+
+| Parte | Regra |
+|---|---|
+| Título | a conclusão em uma frase, calculada dos dados da consulta (nunca um número fixo no código) |
+| Gráfico | destaca o que o título afirma, na cor de destaque; o contexto fica em cinza |
+| Decisão | a decisão de gestão que o capítulo apoia |
+| Tabela | os mesmos números do gráfico, para ler sem cor nem mouse |
+| Nota | a operação OLAP e o recorte (território, ano, etapa) |
+
+Convenções visuais:
+
+- **Cor fixa por rede** em todo o painel: Estadual, Municipal, Privada e Federal ocupam sempre as mesmas quatro cores. A paleta de referência foi validada para daltonismo nos temas claro e escuro.
+- **Sem eixo duplo.** Medidas de escalas diferentes (turmas por sala e matrículas por equipamento; IDEB e abandono) ficam em painéis lado a lado.
+- **Comparações com muitas séries viram painéis pequenos com a mesma escala:** a Q2 tem um painel por rede, e a Q3, um por etapa.
+- **Na Q8, perfis com menos de 10 escolas saem do gráfico,** mas continuam na tabela, para que uma ou duas escolas não pareçam uma tendência.
+- **Interação:** passar o mouse ou focar com o teclado sobre qualquer marca mostra os valores, e o painel segue o tema claro ou escuro do sistema.

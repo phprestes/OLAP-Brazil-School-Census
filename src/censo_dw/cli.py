@@ -6,7 +6,8 @@ import sys
 from censo_dw.config import carregar
 from censo_dw.log import log
 
-PASSOS = ["extrair", "bronze", "silver", "gold", "banco", "carregar", "validar", "consultas", "tudo"]
+PASSOS = ["extrair", "bronze", "silver", "gold", "banco", "carregar", "validar", "consultas", "painel",
+          "tudo"]
 
 
 def main(argv=None) -> int:
@@ -19,6 +20,7 @@ def main(argv=None) -> int:
     p.add_argument("--forcar", action="store_true", help="bronze: reconverte tudo")
     p.add_argument("--resultados", help="consultas: pasta dos CSVs")
     p.add_argument("--figuras", help="consultas: pasta dos PNGs")
+    p.add_argument("--painel", help="painel: arquivo HTML (padrão: <resultados>/painel.html)")
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -68,6 +70,12 @@ def main(argv=None) -> int:
                 from censo_dw.c04_serving import consultas
                 consultas.executar(nome_banco, Path(a.resultados) if a.resultados else cfg.resultados,
                                  Path(a.figuras) if a.figuras else cfg.figuras)
+            elif passo == "painel":
+                from pathlib import Path
+
+                from censo_dw.c04_serving import painel
+                pasta = Path(a.resultados) if a.resultados else cfg.resultados
+                painel.executar(pasta, Path(a.painel) if a.painel else pasta / "painel.html")
     finally:
         if spark is not None:
             spark.stop()

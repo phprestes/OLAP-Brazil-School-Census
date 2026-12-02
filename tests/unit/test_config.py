@@ -93,7 +93,7 @@ def test_sql_e_scripts_ficam_em_src():
     assert (SQL / "01_criar_tabelas.sql").exists()
     assert sorted(p.name for p in (RAIZ / "src" / "pipeline").glob("0*.py")) == [
         "01_extrair.py", "02_bronze.py", "03_silver.py", "04_gold.py", "05_carregar.py",
-        "06_validar.py", "07_consultas.py"]
+        "06_validar.py", "07_consultas.py", "08_painel.py"]
 
 
 def test_certificado_intermediario_em_config(cfg):

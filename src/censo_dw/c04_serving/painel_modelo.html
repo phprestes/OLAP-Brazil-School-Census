@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Censo Escolar: o que os dados dizem ao município</title>
+<style>
+:root {
+  color-scheme: light;
+  --pagina: #f9f9f9; --superficie: #ffffff; --texto: #191919; --texto-2: #666666;
+  --grade: #e7e7e7; --eixo: #c2c2c2; --borda: rgba(11,11,11,0.10);
+  --destaque: #6a4ce2; --contexto: #b4b4b4;
+  --rede-1: #257de0; --rede-2: #f47230; --rede-3: #00b894; --rede-4: #f2a600;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --pagina: #0b0b0b; --superficie: #191919; --texto: #efefef; --texto-2: #9c9c9c;
+    --grade: #303030; --eixo: #474747; --borda: rgba(255,255,255,0.10);
+    --destaque: #9887ef; --contexto: #5c5c5c;
+    --rede-1: #338ced; --rede-2: #e76624; --rede-3: #00a888; --rede-4: #d28e05;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --pagina: #0b0b0b; --superficie: #191919; --texto: #efefef; --texto-2: #9c9c9c;
+  --grade: #303030; --eixo: #474747; --borda: rgba(255,255,255,0.10);
+  --destaque: #9887ef; --contexto: #5c5c5c;
+  --rede-1: #338ced; --rede-2: #e76624; --rede-3: #00a888; --rede-4: #d28e05;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pagina); color: var(--texto);
+       font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header, main { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 40px; padding-bottom: 8px; display: flex; gap: 16px; align-items: start; }
+header div { flex: 1; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 8px; font-weight: 600; }
+header p, .subtitulo, .nota { color: var(--texto-2); margin: 0; }
+button { font: inherit; color: var(--texto); background: var(--superficie); border: 1px solid var(--borda);
+         border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+nav { max-width: 1040px; margin: 0 auto; padding: 12px 20px 0; display: flex; flex-wrap: wrap; gap: 4px 16px; }
+nav a { color: var(--texto-2); text-decoration: none; font-size: 13px; }
+nav a:hover { color: var(--texto); }
+section { background: var(--superficie); border: 1px solid var(--borda); border-radius: 12px;
+          padding: 24px; margin: 20px 0; }
+.capitulo { color: var(--texto-2); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+h2 { font-size: 20px; line-height: 1.3; margin: 4px 0 6px; font-weight: 600; }
+.decisao { margin: 12px 0 0; }
+.decisao b { font-weight: 600; }
+.graficos { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; }
+.graficos > figure { flex: 1 1 420px; margin: 0; min-width: 0; }
+figcaption { font-size: 13px; color: var(--texto-2); margin-bottom: 6px; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { fill: var(--texto-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+svg text.forte { fill: var(--texto); font-weight: 600; }
+.grade { stroke: var(--grade); stroke-width: 1; }
+.eixo { stroke: var(--eixo); stroke-width: 1; }
+.marca:hover, .marca:focus { opacity: .8; outline: none; }
+.alvo { fill: transparent; }
+.legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--texto-2); margin: 0 0 6px; }
+.legenda span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+                        margin-right: 6px; background: var(--c); vertical-align: -1px; }
+.legenda.linha span::before { height: 2px; width: 14px; vertical-align: 3px; }
+.indicadores { display: flex; flex-wrap: wrap; gap: 12px; width: 100%; }
+.indicador { flex: 1 1 160px; border: 1px solid var(--borda); border-radius: 8px; padding: 12px 14px; }
+.indicador .rotulo { font-size: 13px; color: var(--texto-2); }
+.indicador .valor { font-size: 26px; font-weight: 600; }
+.indicador.heroi .valor { font-size: 48px; line-height: 1.1; }
+.indicador .detalhe { font-size: 13px; color: var(--texto-2); }
+details { margin-top: 16px; }
+summary { cursor: pointer; color: var(--texto-2); font-size: 13px; }
+table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 13px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--grade); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.nota { font-size: 12px; margin-top: 12px; }
+#dica { position: fixed; pointer-events: none; background: var(--superficie); color: var(--texto);
+        border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; font-size: 13px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.12); display: none; max-width: 280px; z-index: 10; }
+#dica .valor { font-weight: 600; font-size: 15px; }
+#dica .linha-chave { display: inline-block; width: 12px; height: 2px; background: var(--c);
+                     vertical-align: 4px; margin-right: 6px; }
+footer { max-width: 1040px; margin: 0 auto; padding: 8px 20px 40px; color: var(--texto-2); font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Censo Escolar: o que os dados dizem ao município</h1>
+    <p>Oito perguntas de gestão respondidas pelo data warehouse do Censo Escolar (INEP e IBGE). Cada título é a resposta; o gráfico mostra a evidência e a tabela, os números.</p>
+  </div>
+  <button id="tema" type="button" aria-label="Alternar tema claro e escuro">Tema</button>
+</header>
+<nav id="indice" aria-label="Capítulos"></nav>
+<main id="painel"></main>
+<footer>Fontes: microdados do Censo Escolar, Indicadores Educacionais e IDEB (INEP); SIDRA 9514 e API de Localidades (IBGE). Gerado por src/pipeline/08_painel.py.</footer>
+<div id="dica" role="tooltip"></div>
+<script id="dados" type="application/json">__DADOS__</script>
+<script>
+"use strict";
+const CAPITULOS = JSON.parse(document.getElementById("dados").textContent);
+const NS = "http://www.w3.org/2000/svg";
+const BR = (v, casas = 0) => v == null || Number.isNaN(v) ? "–"
+  : v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+const cor = c => `var(--${c})`;
+
+function el(tag, attrs = {}, pai) {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (pai) pai.appendChild(e);
+  return e;
+}
+function texto(pai, x, y, conteudo, attrs = {}) {
+  const t = el("text", { x, y, ...attrs }, pai);
+  t.textContent = conteudo;
+  return t;
+}
+function html(tag, classe, conteudo) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (conteudo != null) e.textContent = conteudo;
+  return e;
+}
+
+// Dica: valor primeiro, rótulo depois; também no foco do teclado.
+const dica = document.getElementById("dica");
+function mostrar(ev, linhas) {
+  dica.replaceChildren();
+  for (const l of linhas) {
+    const d = html("div", l.valor ? "valor" : "");
+    if (l.cor) { const k = html("span", "linha-chave"); k.style.setProperty("--c", cor(l.cor)); d.appendChild(k); }
+    d.appendChild(document.createTextNode(l.texto));
+    dica.appendChild(d);
+  }
+  const r = ev.target.getBoundingClientRect?.() || { right: 0, top: 0 };
+  const x = ev.clientX ?? r.right, y = ev.clientY ?? r.top;
+  dica.style.display = "block";
+  dica.style.left = Math.min(x + 14, innerWidth - dica.offsetWidth - 8) + "px";
+  dica.style.top = Math.max(8, y - dica.offsetHeight - 10) + "px";
+}
+const esconder = () => { dica.style.display = "none"; };
+function interativo(alvo, linhas) {
+  alvo.setAttribute("tabindex", "0");
+  alvo.classList.add("marca");
+  alvo.setAttribute("aria-label", linhas.map(l => l.texto).join(", "));
+  const f = ev => mostrar(ev, linhas);
+  alvo.addEventListener("pointermove", f);
+  alvo.addEventListener("focus", f);
+  alvo.addEventListener("pointerleave", esconder);
+  alvo.addEventListener("blur", esconder);
+}
+
+function escala(min, max, de, ate) {
+  return v => de + (max === min ? 0 : (v - min) / (max - min)) * (ate - de);
+}
+function marcas(max, n = 4) {
+  const passo0 = max / n, mag = 10 ** Math.floor(Math.log10(passo0 || 1));
+  const passo = [1, 2, 2.5, 5, 10].map(m => m * mag).find(p => p >= passo0) || mag;
+  const out = [];
+  for (let v = 0; v <= max + 1e-9; v += passo) out.push(+v.toFixed(6));
+  return out;
+}
+// casas decimais pelo passo das marcas: 0,5 não pode virar "1"
+const rotuloMarca = (m, marcasEixo) => BR(m, (marcasEixo[1] - marcasEixo[0]) % 1 ? 1 : 0);
+function barraArredondada(g, x, y, w, h, cls) {
+  // ponta arredondada (4px) do lado do dado; reta na linha de base
+  const r = Math.min(4, w / 2, h / 2);
+  return el("path", { d: `M${x},${y}h${w - r}a${r},${r} 0 0 1 ${r},${r}v${h - 2 * r}a${r},${r} 0 0 1 ${-r},${r}h${-(w - r)}z`,
+                      fill: cls }, g);
+}
+function legenda(series, tipo = "") {
+  const l = html("div", "legenda " + tipo);
+  for (const s of series) { const i = html("span", "", s.nome); i.style.setProperty("--c", cor(s.cor)); l.appendChild(i); }
+  return l;
+}
+
+const DESENHOS = {
+  indicadores(fig, g) {
+    const box = html("div", "indicadores");
+    g.itens.forEach((it, i) => {
+      const c = html("div", "indicador" + (i === 0 ? " heroi" : ""));
+      c.append(html("div", "rotulo", it.rotulo), html("div", "valor", it.valor));
+      if (it.detalhe) c.appendChild(html("div", "detalhe", it.detalhe));
+      box.appendChild(c);
+    });
+    fig.appendChild(box);
+  },
+
+  barras(fig, g, largura) {
+    const rotuloW = 110, banda = 34, esp = 20, h = g.categorias.length * banda + esp;
+    const max = Math.max(...g.valores, g.referencia?.valor || 0) * 1.12;
+    const x = escala(0, max, rotuloW, largura - 8);
+    const svg = el("svg", { viewBox: `0 0 ${largura} ${h}`, role: "img", "aria-label": g.titulo }, fig);
+    const mm = marcas(max);
+    for (const m of mm) {
+      el("line", { x1: x(m), x2: x(m), y1: 0, y2: h - esp, class: "grade" }, svg);
+      texto(svg, x(m), h - 4, rotuloMarca(m, mm), { "text-anchor": "middle" });
+    }
+    g.categorias.forEach((c, i) => {
+      const y0 = i * banda, v = g.valores[i], alt = Math.min(24, banda - 10), y = y0 + (banda - alt) / 2;
+      texto(svg, rotuloW - 8, y0 + banda / 2 + 4, c, { "text-anchor": "end" });
+      barraArredondada(svg, x(0), y, Math.max(0, x(v) - x(0)), alt, cor(g.destaque[i] ? "destaque" : "contexto"));
+      texto(svg, x(v) + 6, y0 + banda / 2 + 4, BR(v, g.casas) + (g.sufixo || ""),
+            { class: g.destaque[i] ? "forte" : "" });
+      interativo(el("rect", { x: 0, y: y0, width: largura, height: banda, class: "alvo" }, svg),
+                 [{ texto: BR(v, g.casas) + (g.sufixo || ""), valor: true }, { texto: c }]);
+    });
+    el("line", { x1: x(0), x2: x(0), y1: 0, y2: h - esp, class: "eixo" }, svg);
+    if (g.referencia) {
+      el("line", { x1: x(g.referencia.valor), x2: x(g.referencia.valor), y1: 0, y2: h - esp,
+                   stroke: "var(--texto-2)", "stroke-width": 1 }, svg);
+    }
+  },
+
+  agrupadas(fig, g, largura) {
+    fig.appendChild(legenda(g.series));
+    const rotuloW = 230, n = g.series.length, alt = 12, banda = n * (alt + 2) + 14, esp = 20;
+    const h = g.categorias.length * banda + esp;
+    const todos = g.series.flatMap(s => s.valores).filter(v => v != null);
+    const max = Math.max(...todos) * 1.15;
+    const x = escala(0, max, rotuloW, largura - 8);
+    const svg = el("svg", { viewBox: `0 0 ${largura} ${h}`, role: "img", "aria-label": g.titulo }, fig);
+    const mm = marcas(max);
+    for (const m of mm) {
+      el("line", { x1: x(m), x2: x(m), y1: 0, y2: h - esp, class: "grade" }, svg);
+      texto(svg, x(m), h - 4, rotuloMarca(m, mm), { "text-anchor": "middle" });
+    }
+    g.categorias.forEach((c, i) => {
+      const y0 = i * banda + 7;
+      texto(svg, rotuloW - 8, y0 + (n * (alt + 2)) / 2 + 3, c, { "text-anchor": "end" });
+      g.series.forEach((s, j) => {
+        const v = s.valores[i];
+        if (v == null) return;
+        const y = y0 + j * (alt + 2);       // 2px de superfície entre barras vizinhas
+        barraArredondada(svg, x(0), y, Math.max(0, x(v) - x(0)), alt, cor(s.cor));
+        texto(svg, x(v) + 4, y + alt - 2, BR(v, g.casas) + (g.sufixo || ""), { "font-size": 11 });
+        interativo(el("rect", { x: rotuloW, y: y - 1, width: largura - rotuloW, height: alt + 2, class: "alvo" }, svg),
+                   [{ texto: BR(v, g.casas) + (g.sufixo || ""), valor: true }, { texto: `${s.nome}, ${c}`, cor: s.cor }]);
+      });
+    });
+    el("line", { x1: x(0), x2: x(0), y1: 0, y2: h - esp, class: "eixo" }, svg);
+  },
+
+  empilhadas(fig, g, largura) {
+    fig.appendChild(legenda(g.series));
+    const rotuloW = 110, banda = 34, alt = 22, h = g.categorias.length * banda;
+    const x = escala(0, 100, rotuloW, largura - 8);
+    const svg = el("svg", { viewBox: `0 0 ${largura} ${h}`, role: "img", "aria-label": g.titulo }, fig);
+    g.categorias.forEach((c, i) => {
+      const y = i * banda + (banda - alt) / 2;
+      texto(svg, rotuloW - 8, y + alt / 2 + 4, c, { "text-anchor": "end" });
+      let acum = 0;
+      g.series.forEach(s => {
+        const v = s.valores[i] || 0;
+        if (v <= 0) return;
+        const x0 = x(acum), w = Math.max(0, x(acum + v) - x0 - 2);   // 2px de superfície entre segmentos
+        el("rect", { x: x0, y, width: w, height: alt, rx: 2, fill: cor(s.cor) }, svg);
+        const tinta = s.cor === "rede-4" ? "#0b0b0b" : "#ffffff";   // rótulo dentro do preenchimento
+        if (w > 44) texto(svg, x0 + 6, y + alt / 2 + 4, BR(v) + "%", { style: "fill:" + tinta });
+        interativo(el("rect", { x: x0, y, width: Math.max(w, 6), height: alt, class: "alvo" }, svg),
+                   [{ texto: BR(v, 1) + "%", valor: true }, { texto: `${s.nome}, ${c}`, cor: s.cor }]);
+        acum += v;
+      });
+    });
+  },
+
+  linhas(fig, g, largura) {
+    const series = g.paineis[0].series;
+    fig.appendChild(legenda(series, "linha"));
+    const valores = g.paineis.flatMap(p => p.series.flatMap(s => s.valores)).filter(v => v != null);
+    const max = Math.max(...valores) * 1.15;
+    const n = g.paineis.length, gap = 24, w = (largura - gap * (n - 1)) / n, h = 200, esq = 44, base = 22;
+    const svg = el("svg", { viewBox: `0 0 ${largura} ${h + (n > 1 ? 18 : 0)}`, role: "img", "aria-label": g.titulo }, fig);
+    g.paineis.forEach((p, k) => {
+      const ox = k * (w + gap), topo = n > 1 ? 18 : 0;
+      if (p.titulo && n > 1) texto(svg, ox + esq, 12, p.titulo, { class: "forte" });
+      const xs = escala(p.x[0], p.x[p.x.length - 1], ox + esq + 8, ox + w - 40);
+      const ys = escala(0, max, topo + h - base, topo + 4);
+      const mm = marcas(max);
+    for (const m of mm) {
+        el("line", { x1: ox + esq, x2: ox + w, y1: ys(m), y2: ys(m), class: "grade" }, svg);
+        if (k === 0) texto(svg, esq - 6, ys(m) + 4, rotuloMarca(m, mm), { "text-anchor": "end" });
+      }
+      p.x.forEach(a => texto(svg, xs(a), topo + h - 4, String(a), { "text-anchor": "middle" }));
+      const fins = [];
+      p.series.forEach(s => {
+        const pts = s.valores.map((v, i) => v == null ? null : [xs(p.x[i]), ys(v)]).filter(Boolean);
+        if (!pts.length) return;
+        el("path", { d: "M" + pts.map(q => q.join(",")).join("L"), fill: "none", stroke: cor(s.cor),
+                     "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+        const [ux, uy] = pts[pts.length - 1];
+        el("circle", { cx: ux, cy: uy, r: 4, fill: cor(s.cor), stroke: "var(--superficie)", "stroke-width": 2 }, svg);
+        fins.push({ s, ux, uy, ultimo: s.valores.filter(v => v != null).at(-1) });
+      });
+      // rótulos finais que colidiriam: fica o da série em destaque (ou o primeiro)
+      const usados = [];
+      fins.sort((a, b) => (b.s.cor === "destaque") - (a.s.cor === "destaque"));
+      for (const f of fins) {
+        if (usados.some(y => Math.abs(y - f.uy) < 14)) continue;
+        usados.push(f.uy);
+        texto(svg, f.ux + 8, f.uy + 4, BR(f.ultimo, g.casas ?? 0) + (g.sufixo || ""),
+              { class: f.s.cor === "destaque" ? "forte" : "" });
+      }
+      // a linha vertical acha o ano; a dica lista todas as séries daquele ano
+      p.x.forEach((a, i) => {
+        const meio = xs(a), larg = (xs(p.x[1] ?? a + 1) - xs(p.x[0])) || 40;
+        const alvo = el("rect", { x: meio - larg / 2, y: topo, width: larg, height: h - base, class: "alvo" }, svg);
+        interativo(alvo, [{ texto: `${p.titulo ? p.titulo + ", " : ""}${a}` },
+          ...p.series.map(s => ({ texto: `${BR(s.valores[i], g.casas ?? 0)}${g.sufixo || ""}  ${s.nome}`, cor: s.cor }))]);
+      });
+    });
+  },
+
+  dispersao(fig, g, largura) {
+    const h = 320, esq = 44, base = 34;
+    const xsV = g.pontos.map(p => p.x), ysV = g.pontos.map(p => p.y);
+    const x0 = Math.floor(Math.min(...xsV) * 2) / 2 - 0.5, x1 = Math.ceil(Math.max(...xsV) * 2) / 2 + 0.5;
+    const ymax = Math.max(...ysV) * 1.15 || 1;
+    const xs = escala(x0, x1, esq, largura - 10), ys = escala(0, ymax, h - base, 8);
+    fig.appendChild(legenda([{ nome: "Prioritária: IDEB abaixo e abandono acima da mediana", cor: "destaque" },
+                             { nome: "Demais escolas", cor: "contexto" }]));
+    const svg = el("svg", { viewBox: `0 0 ${largura} ${h}`, role: "img", "aria-label": g.titulo }, fig);
+    const mm = marcas(ymax);
+    for (const m of mm) {
+      el("line", { x1: esq, x2: largura - 10, y1: ys(m), y2: ys(m), class: "grade" }, svg);
+      texto(svg, esq - 6, ys(m) + 4, rotuloMarca(m, mm), { "text-anchor": "end" });
+    }
+    for (let v = Math.ceil(x0); v <= x1; v += 0.5) texto(svg, xs(v), h - base + 16, BR(v, 1), { "text-anchor": "middle" });
+    texto(svg, (esq + largura) / 2, h - 2, g.eixoX, { "text-anchor": "middle" });
+    texto(svg, esq, 12, g.eixoY, { "text-anchor": "start", dy: -2 });
+    el("line", { x1: xs(g.referencias.x), x2: xs(g.referencias.x), y1: 8, y2: h - base, stroke: "var(--texto-2)", "stroke-width": 1 }, svg);
+    el("line", { x1: esq, x2: largura - 10, y1: ys(g.referencias.y), y2: ys(g.referencias.y), stroke: "var(--texto-2)", "stroke-width": 1 }, svg);
+    texto(svg, xs(g.referencias.x) + 4, 18, "mediana do IDEB");
+    texto(svg, largura - 12, ys(g.referencias.y) - 6, "mediana do abandono", { "text-anchor": "end" });
+    const ordem = [...g.pontos].sort((a, b) => a.destaque - b.destaque);   // destaque por cima
+    for (const p of ordem) {
+      el("circle", { cx: xs(p.x), cy: ys(p.y), r: p.destaque ? 6 : 5, fill: cor(p.destaque ? "destaque" : "contexto"),
+                     stroke: "var(--superficie)", "stroke-width": 2 }, svg);
+      interativo(el("circle", { cx: xs(p.x), cy: ys(p.y), r: 12, class: "alvo" }, svg),
+                 [{ texto: `IDEB ${BR(p.x, 1)} · abandono ${BR(p.y, 1)}%`, valor: true }, { texto: p.rotulo },
+                  ...p.detalhe.map(d => ({ texto: d }))]);
+    }
+    g.pontos.filter(p => p.destaque).slice(0, 3).forEach(p =>
+      texto(svg, xs(p.x) + 9, ys(p.y) + 4, p.rotulo.length > 28 ? p.rotulo.slice(0, 27) + "…" : p.rotulo, { class: "forte" }));
+  },
+};
+
+function tabela(t) {
+  const d = html("details");
+  d.appendChild(html("summary", "", "Ver os números em tabela"));
+  const tb = html("table"), cab = html("tr");
+  const numerica = t.colunas.map((_, j) => t.linhas.every(l => /^[–\d.,%-]+$/.test(l[j])));
+  t.colunas.forEach((c, j) => cab.appendChild(html("th", numerica[j] ? "num" : "", c)));
+  tb.appendChild(cab);
+  for (const l of t.linhas) {
+    const tr = html("tr");
+    l.forEach((v, j) => tr.appendChild(html("td", numerica[j] ? "num" : "", v)));
+    tb.appendChild(tr);
+  }
+  d.appendChild(tb);
+  return d;
+}
+
+function desenhar() {
+  const main = document.getElementById("painel"), nav = document.getElementById("indice");
+  main.replaceChildren(); nav.replaceChildren();
+  const pendentes = [];
+  CAPITULOS.forEach((c, i) => {
+    const s = html("section"); s.id = c.id;
+    s.append(html("div", "capitulo", `${i + 1}. ${c.id}`), html("h2", "", c.titulo));
+    if (c.subtitulo) s.appendChild(html("p", "subtitulo", c.subtitulo));
+    const dec = html("p", "decisao"); dec.append(html("b", "", "Decisão que apoia: "), c.decisao);
+    s.appendChild(dec);
+    const caixa = html("div", "graficos");
+    s.appendChild(caixa);
+    main.appendChild(s);
+    for (const g of c.graficos) {
+      const fig = html("figure");
+      if (g.titulo) fig.appendChild(html("figcaption", "", g.titulo));
+      caixa.appendChild(fig);
+      pendentes.push([fig, g]);
+    }
+    s.append(tabela(c.tabela), html("p", "nota", c.nota));
+    const a = html("a", "", `${i + 1}. ${c.id}`); a.href = "#" + c.id; nav.appendChild(a);
+  });
+  // só depois de todos os gráficos no layout a largura de cada um é a final
+  for (const [fig, g] of pendentes) DESENHOS[g.tipo](fig, g, Math.max(320, fig.clientWidth));
+}
+
+document.getElementById("tema").addEventListener("click", () => {
+  const raiz = document.documentElement;
+  const escuro = raiz.dataset.theme ? raiz.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  raiz.dataset.theme = escuro ? "light" : "dark";
+});
+let espera;
+addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(desenhar, 150); });
+desenhar();
+</script>
+</body>
+</html>

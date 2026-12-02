@@ -5,7 +5,7 @@ ANOS    ?=
 BANCO   ?=
 OPCOES   = $(if $(ANOS),--anos $(ANOS)) $(if $(BANCO),--banco $(BANCO))
 
-.PHONY: setup extrair bronze silver gold banco carregar validar consultas tudo \
+.PHONY: setup extrair bronze silver gold banco carregar validar consultas painel tudo \
         teste teste-integrado sinteticos relatorio
 
 setup:
@@ -20,8 +20,9 @@ banco:     ; $(PY) -m censo_dw banco $(OPCOES)          # cria (ou recria) as ta
 carregar:  ; $(PY) src/pipeline/05_carregar.py $(OPCOES)
 validar:   ; $(PY) src/pipeline/06_validar.py $(OPCOES)
 consultas: ; $(PY) src/pipeline/07_consultas.py $(OPCOES)
+painel:    ; $(PY) src/pipeline/08_painel.py $(OPCOES)
 
-tudo: extrair bronze silver gold carregar validar consultas
+tudo: extrair bronze silver gold carregar validar consultas painel
 
 # sem PostgreSQL
 teste:

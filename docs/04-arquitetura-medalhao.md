@@ -22,8 +22,9 @@ Fontes: INEP (F1, F2, F3) e IBGE (F4)
 SERVING    PostgreSQL: o data warehouse, com PK, FK e restrições de domínio
    │  06_validar      C2   verificações de src/sql/04_validar.sql
    │  07_consultas         Q1 a Q8 (src/sql/03_consultas.sql), tabelas e gráficos
+   │  08_painel            painel HTML com um capítulo por consulta
    ▼
-Gestor ou analista: resultados/*.csv e docs/relatorio/02/figuras/*.png
+Gestor ou analista: resultados/painel.html, resultados/*.csv e docs/relatorio/02/figuras/*.png
 ```
 
 | Camada | Pasta | Passos | Formato | Regra |
@@ -140,7 +141,8 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │   │   ├── 04_gold.py        T4–T5
 │   │   ├── 05_carregar.py    C1
 │   │   ├── 06_validar.py     C2
-│   │   └── 07_consultas.py   Q1–Q8, tabelas e gráficos
+│   │   ├── 07_consultas.py   Q1–Q8, tabelas e gráficos
+│   │   └── 08_painel.py      painel HTML das consultas (resultados/painel.html)
 │   ├── sql/                  serving (PostgreSQL), na ordem de uso
 │   │   ├── 01_criar_tabelas.sql   DDL das dimensões, fatos e esquema conferencia
 │   │   ├── 02_carregar.sql        \copy da gold
@@ -154,7 +156,7 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │       ├── c01_bronze/       extracao_inep.py, extracao_ibge.py (E1), ingestao.py (E2)
 │       ├── c02_silver/       limpeza.py (T1), integracao.py (T2), despivotagem.py (T3)
 │       ├── c03_gold/         dimensoes.py (T4), fatos.py (T5), saida.py (CSV)
-│       ├── c04_serving/      carga.py (C1), consultas.py (Q1–Q8 e gráficos)
+│       ├── c04_serving/      carga.py (C1), consultas.py (Q1–Q8 e gráficos), painel.py (painel HTML)
 │       └── c05_qualidade/    validacao.py (C2)
 ├── tests/                    espelha src/censo_dw
 │   ├── unit/                 test_config.py e uma pasta por subpacote (c01_bronze/, utils/, ...)
@@ -183,7 +185,7 @@ Convenções:
 
 ```bash
 make setup                     # .venv com requirements.txt
-make tudo                      # src/pipeline/01_extrair ... 07_consultas, na ordem
+make tudo                      # src/pipeline/01_extrair ... 08_painel, na ordem
 make gold ANOS=2024            # um passo, sobrescrevendo o período do YAML
 make teste                     # unidade e camadas sobre dados sintéticos
 make teste-integrado           # inclui carga, validação e consultas no PostgreSQL
