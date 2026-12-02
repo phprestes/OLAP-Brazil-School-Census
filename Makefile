@@ -1,5 +1,5 @@
 # Pipeline do DW do Censo Escolar, em camadas (bronze, silver, gold) e PostgreSQL.
-# Cada alvo roda um script numerado de pipeline/. Período, recorte e fontes:
+# Cada alvo roda um script numerado de src/pipeline/. Período, recorte e fontes:
 # config/pipeline.yaml; para sobrescrever: make gold ANOS=2024 BANCO=outro
 PY      ?= .venv/bin/python
 export PYTHONPATH := src:.
@@ -14,14 +14,14 @@ setup:
 	python3 -m venv .venv
 	.venv/bin/pip install -r requirements.txt
 
-extrair:   ; $(PY) pipeline/01_extrair.py $(OPCOES)
-bronze:    ; $(PY) pipeline/02_bronze.py $(OPCOES)
-silver:    ; $(PY) pipeline/03_silver.py $(OPCOES)
-gold:      ; $(PY) pipeline/04_gold.py $(OPCOES)
+extrair:   ; $(PY) src/pipeline/01_extrair.py $(OPCOES)
+bronze:    ; $(PY) src/pipeline/02_bronze.py $(OPCOES)
+silver:    ; $(PY) src/pipeline/03_silver.py $(OPCOES)
+gold:      ; $(PY) src/pipeline/04_gold.py $(OPCOES)
 banco:     ; $(PY) -m censo_dw banco $(OPCOES)          # cria (ou recria) as tabelas
-carregar:  ; $(PY) pipeline/05_carregar.py $(OPCOES)
-validar:   ; $(PY) pipeline/06_validar.py $(OPCOES)
-consultas: ; $(PY) pipeline/07_consultas.py $(OPCOES)
+carregar:  ; $(PY) src/pipeline/05_carregar.py $(OPCOES)
+validar:   ; $(PY) src/pipeline/06_validar.py $(OPCOES)
+consultas: ; $(PY) src/pipeline/07_consultas.py $(OPCOES)
 
 tudo: extrair bronze silver gold carregar validar consultas
 
@@ -33,9 +33,9 @@ teste:
 teste-integrado:
 	$(PY) -m pytest
 
-# dados sintéticos em tests/dados, para rodar o pipeline sem baixar nada
+# dados sintéticos em tests/data, para rodar o pipeline sem baixar nada
 sinteticos:
-	$(PY) -m tests.sinteticos tests/dados
+	$(PY) -m tests.sinteticos tests/data
 
 relatorio:
 	cd docs/relatorio/02 && latexmk -pdf -interaction=nonstopmode -outdir=.build main.tex

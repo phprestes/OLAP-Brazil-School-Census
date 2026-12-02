@@ -1,6 +1,6 @@
 # Modelagem dimensional
 
-O modelo tem **5 estrelas** numa constelação de fatos, **7 dimensões** e **8 consultas** ([`05-consultas.md`](05-consultas.md)). É o modelo do relatório da segunda entrega (`docs/relatorio/02/main.tex`, Seção 2), que traz os desenhos na notação da disciplina. Mudanças devem ser feitas no relatório e aqui ao mesmo tempo, e refletidas em `sql/01_criar_tabelas.sql` e em `src/censo_dw/gold/`.
+O modelo tem **5 estrelas** numa constelação de fatos, **7 dimensões** e **8 consultas** ([`05-consultas.md`](05-consultas.md)). É o modelo do relatório da segunda entrega (`docs/relatorio/02/main.tex`, Seção 2), que traz os desenhos na notação da disciplina. Mudanças devem ser feitas no relatório e aqui ao mesmo tempo, e refletidas em `src/sql/01_criar_tabelas.sql` e em `src/censo_dw/c03_gold/`.
 
 **Convenção de hierarquia.** `a ≺ b` significa que `a` é mais detalhado que `b` (município ≺ UF). *Drill-down* desce a hierarquia; *roll-up* sobe.
 

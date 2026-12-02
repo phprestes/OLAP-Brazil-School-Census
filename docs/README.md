@@ -22,7 +22,7 @@ Os documentos numerados seguem a ordem de leitura: dos dados e perguntas ao mode
 - O modelo é um só. Uma mudança vai, no mesmo trabalho, para:
   - o relatório da entrega corrente (`relatorio/02/main.tex`);
   - `02-modelagem.md`;
-  - `sql/01_criar_tabelas.sql`;
+  - `src/sql/01_criar_tabelas.sql`;
   - o código em `src/censo_dw/`;
   - e é refletida em `05-consultas.md`.
 - Numeração: estrelas 1 a 5 e consultas Q1 a Q8, como no relatório 02.

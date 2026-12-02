@@ -1,6 +1,6 @@
 # Viabilidade: o modelo cabe nos dados?
 
-Verificação do modelo ([`02-modelagem.md`](02-modelagem.md)) contra os arquivos oficiais, com São Carlos como teste. **[V]** conferido nos arquivos; **[P]** pendente. Detalhes das fontes em [`01-dados-e-perguntas.md`](01-dados-e-perguntas.md). A verificação foi feita na 1ª entrega, antes da implementação. Hoje, o passo C2 (`sql/04_validar.sql`) confere a carga contra os totais das fontes a cada execução.
+Verificação do modelo ([`02-modelagem.md`](02-modelagem.md)) contra os arquivos oficiais, com São Carlos como teste. **[V]** conferido nos arquivos; **[P]** pendente. Detalhes das fontes em [`01-dados-e-perguntas.md`](01-dados-e-perguntas.md). A verificação foi feita na 1ª entrega, antes da implementação. Hoje, o passo C2 (`src/sql/04_validar.sql`) confere a carga contra os totais das fontes a cada execução.
 
 ## 1. Estrelas
 

@@ -37,7 +37,7 @@ recorte:
 | silver | as tabelas de F1 e da população ficam só com as UFs e municípios do recorte; F2 e F3 ficam só com as escolas do recorte, na ligação ao Censo |
 | gold | `localizacao` traz todos os municípios do país; fatos e `escola`, só o recorte |
 
-- As consultas fixam São Carlos ou SP no SQL. Para outro território, troque o código IBGE ou a sigla nos blocos de `sql/03_consultas.sql`.
+- As consultas fixam São Carlos ou SP no SQL. Para outro território, troque o código IBGE ou a sigla nos blocos de `src/sql/03_consultas.sql`.
 - Com só SP carregado, o topo do *roll-up* da Q1 aparece como "Total carregado"; com todas as UFs, é o país.
 
 ## 4. Cuidados ao ampliar o escopo

@@ -1,10 +1,10 @@
 # Dados nunca entram no repositório (licença CC BY-ND do INEP e volume).
 # As camadas bronze, silver e gold são recriadas pelos scripts de pipeline/.
-dados/
+data/
 *.parcial
 
 # Dados sintéticos (tests/sinteticos.py)
-tests/dados/
+tests/data/
 
 # Tabelas das consultas (pipeline/07_consultas.py); os gráficos vão para o relatório
 resultados/
@@ -40,7 +40,11 @@ docs/relatorio/*/.build/
 
 # Materiais das aulas e enunciado: não são publicados
 material/
-scc0245projeto1.pdf
 
 # Scratch de planos de execução
 .superpowers/
+
+# Arquivos de agentes de IA: locais, fora do repositório
+.claude/
+CLAUDE.md
+AGENTS.md

@@ -1,6 +1,6 @@
 # Integração entre fontes (T1 a T3)
 
-Regras que a camada silver aplica quando o mesmo dado vem de fontes diferentes ou de anos com codificações diferentes, e a resolução do tempo na gold. As fontes são F1 (Censo), F2 (Indicadores), F3 (IDEB) e F4 (IBGE), como no relatório 02 (Seção 3.2). Os de-paras ficam em `config/pipeline.yaml`; o código, em `src/censo_dw/silver/`.
+Regras que a camada silver aplica quando o mesmo dado vem de fontes diferentes ou de anos com codificações diferentes, e a resolução do tempo na gold. As fontes são F1 (Censo), F2 (Indicadores), F3 (IDEB) e F4 (IBGE), como no relatório 02 (Seção 3.2). Os de-paras ficam em `config/pipeline.yaml`; o código, em `src/censo_dw/c02_silver/`.
 
 ## 1. T1: limpeza (`silver/limpeza.py`)
 

@@ -1,6 +1,6 @@
 """Arquivos FALSOS no formato das fontes, para testar o pipeline sem baixar nada.
 
-Uso: python -m tests.sinteticos [pasta]   (padrão: tests/dados; recusa a pasta dos dados reais)
+Uso: python -m tests.sinteticos [pasta]   (padrão: tests/data; recusa a pasta dos dados reais)
 """
 import json
 import random
@@ -134,5 +134,5 @@ def gerar(dados: Path, semente: int = 42):
 
 
 if __name__ == "__main__":
-    pasta = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "dados"
+    pasta = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent / "data"
     print("Dados sintéticos em", gerar(pasta))

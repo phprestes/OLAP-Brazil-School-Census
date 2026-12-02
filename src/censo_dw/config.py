@@ -9,6 +9,7 @@ import yaml
 
 RAIZ = Path(__file__).resolve().parents[2]   # src/censo_dw/config.py -> raiz
 ARQUIVO_PADRAO = RAIZ / "config" / "pipeline.yaml"
+SQL = RAIZ / "src" / "sql"
 FAIXAS_ESCOLARES = ("0-3", "4-5", "6-10", "11-14", "15-17")
 
 

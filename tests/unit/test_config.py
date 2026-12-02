@@ -29,7 +29,7 @@ def test_um_ano_so(cfg):
 
 
 def test_pasta_de_dados_relativa_e_resolvida_pela_raiz(cfg):
-    assert cfg.dados == RAIZ / "dados"
+    assert cfg.dados == RAIZ / "data"
     assert cfg.usa_dados_reais
 
 
@@ -85,3 +85,17 @@ def test_mapas_do_yaml_ficam_disponiveis(cfg):
     assert cfg.grupos_adequacao[5] == "Sem curso superior completo"
     assert cfg.etapas[5] == ("EJA fundamental", "EJA", None)
     assert cfg.data_censo_demografico == date(2022, 7, 31)
+
+
+def test_sql_e_scripts_ficam_em_src():
+    from censo_dw.config import SQL
+    assert SQL == RAIZ / "src" / "sql"
+    assert (SQL / "01_criar_tabelas.sql").exists()
+    assert sorted(p.name for p in (RAIZ / "src" / "pipeline").glob("0*.py")) == [
+        "01_extrair.py", "02_bronze.py", "03_silver.py", "04_gold.py", "05_carregar.py",
+        "06_validar.py", "07_consultas.py"]
+
+
+def test_certificado_intermediario_em_config(cfg):
+    assert cfg.bruto["http"]["certificado_intermediario"] == "config/rnp.pem"
+    assert (RAIZ / "config" / "rnp.pem").exists()

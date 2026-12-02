@@ -1,6 +1,6 @@
 # Consultas OLAP
 
-São 8 consultas, as mesmas do relatório 02 (Seção 5), implementadas em `sql/03_consultas.sql`. O arquivo tem um bloco por consulta (`Q1a`, `Q1b`, `Q2`, `Q3`, `Q4a`, `Q4b`, `Q5`, `Q6`, `Q7`, `Q8`). `pipeline/07_consultas.py` executa cada bloco, grava o resultado em `resultados/<Qx>.csv` e gera o gráfico em `docs/relatorio/02/figuras/<Qx>.png`.
+São 8 consultas, as mesmas do relatório 02 (Seção 5), implementadas em `src/sql/03_consultas.sql`. O arquivo tem um bloco por consulta (`Q1a`, `Q1b`, `Q2`, `Q3`, `Q4a`, `Q4b`, `Q5`, `Q6`, `Q7`, `Q8`). `src/pipeline/07_consultas.py` executa cada bloco, grava o resultado em `resultados/<Qx>.csv` e gera o gráfico em `docs/relatorio/02/figuras/<Qx>.png`.
 
 O enunciado exige pelo menos 2 *roll-up/drill-down*, 1 *slice and dice*, 1 *pivot* e 1 *drill-across*. As definições seguem a aula de operações analíticas:
 

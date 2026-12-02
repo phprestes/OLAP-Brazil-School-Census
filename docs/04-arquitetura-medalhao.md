@@ -6,7 +6,7 @@ Este documento descreve como os dados vão das fontes até as consultas. Ele seg
 
 ```
 Fontes: INEP (F1, F2, F3) e IBGE (F4)
-   │  01_extrair      E1   download com TLS verificado (cadeia completada com rnp.pem)
+   │  01_extrair      E1   download com TLS verificado (cadeia completada com config/rnp.pem)
    ▼
 01_BRONZE  arquivos/   ZIP, CSV, XLSX e JSON como publicados
            tabelas/    02_bronze   E2   cópia fiel em Parquet, tudo como texto
@@ -20,17 +20,17 @@ Fontes: INEP (F1, F2, F3) e IBGE (F4)
    │  05_carregar     C1   psql \copy numa transação (TRUNCATE + carga)
    ▼
 SERVING    PostgreSQL: o data warehouse, com PK, FK e restrições de domínio
-   │  06_validar      C2   verificações de sql/04_validar.sql
-   │  07_consultas         Q1 a Q8 (sql/03_consultas.sql), tabelas e gráficos
+   │  06_validar      C2   verificações de src/sql/04_validar.sql
+   │  07_consultas         Q1 a Q8 (src/sql/03_consultas.sql), tabelas e gráficos
    ▼
 Gestor ou analista: resultados/*.csv e docs/relatorio/02/figuras/*.png
 ```
 
 | Camada | Pasta | Passos | Formato | Regra |
 |---|---|---|---|---|
-| **Bronze** | `dados/01_bronze/arquivos`, `dados/01_bronze/tabelas` | E1, E2 | arquivos originais; Parquet com colunas de texto | nunca editar; tudo é refeito a partir daqui |
-| **Silver** | `dados/02_silver` | T1, T2, T3 | Parquet | tipos corretos, nulos explícitos, rótulos canônicos, uma linha por grão da fonte |
-| **Gold** | `dados/03_gold/parquet`, `dados/03_gold/csv` | T4, T5 | Parquet e CSV | chaves artificiais, grão único por fato, FKs íntegras |
+| **Bronze** | `data/01_bronze/arquivos`, `data/01_bronze/tabelas` | E1, E2 | arquivos originais; Parquet com colunas de texto | nunca editar; tudo é refeito a partir daqui |
+| **Silver** | `data/02_silver` | T1, T2, T3 | Parquet | tipos corretos, nulos explícitos, rótulos canônicos, uma linha por grão da fonte |
+| **Gold** | `data/03_gold/parquet`, `data/03_gold/csv` | T4, T5 | Parquet e CSV | chaves artificiais, grão único por fato, FKs íntegras |
 | **Serving** | PostgreSQL (`censo_dw`) | C1, C2, consultas | tabelas relacionais | só recebe a gold; recarregado por inteiro |
 
 ### 1.1 Escolhas
@@ -48,14 +48,14 @@ Gestor ou analista: resultados/*.csv e docs/relatorio/02/figuras/*.png
 
 ## 2. Bronze (E1, E2)
 
-- `01_extrair` grava em `dados/01_bronze/arquivos/<fonte>/`:
+- `01_extrair` grava em `data/01_bronze/arquivos/<fonte>/`:
   - F1: um ZIP por ano, do qual extrai só o CSV de escolas. Em 2025, extrai as quatro tabelas por assunto usadas: escola, matrícula, turma e docente.
   - F2: rendimento, distorção e AFD, uma planilha por ano. O AFD existe a partir de 2016.
   - F3: um arquivo por etapa da edição de 2025 do IDEB, que traz todas as edições.
   - F4: a lista de municípios e a população do SIDRA, em lotes de 100 municípios por chamada.
-- **Conexão com o INEP.** O servidor `download.inep.gov.br` envia só o certificado da folha. O extrator soma o intermediário `rnp.pem` ao repositório do `certifi`, e a verificação TLS continua ligada.
+- **Conexão com o INEP.** O servidor `download.inep.gov.br` envia só o certificado da folha. O extrator soma o intermediário `config/rnp.pem` ao repositório do `certifi`, e a verificação TLS continua ligada.
 - **Falhas de rede.** Downloads interrompidos são refeitos com espera crescente. Uma fonte que falha gera aviso e não interrompe as demais.
-- `02_bronze` grava cada arquivo em `dados/01_bronze/tabelas/<fonte>/...` como Parquet, com todas as colunas como texto e sem alterar valores.
+- `02_bronze` grava cada arquivo em `data/01_bronze/tabelas/<fonte>/...` como Parquet, com todas as colunas como texto e sem alterar valores.
   - A conversão é incremental: só reconverte o que mudou (`--forcar` refaz tudo).
   - Nas planilhas do INEP, o pandas acha o cabeçalho técnico abaixo do título e das notas.
 
@@ -98,10 +98,10 @@ As regras de cada passo estão em [`03-integracao.md`](03-integracao.md):
 
 ## 5. Serving e qualidade (C1, C2)
 
-- `05_carregar` cria o banco e as tabelas, se faltarem (`sql/01_criar_tabelas.sql`), e roda `sql/02_carregar.sql`.
+- `05_carregar` cria o banco e as tabelas, se faltarem (`src/sql/01_criar_tabelas.sql`), e roda `src/sql/02_carregar.sql`.
   - A carga carrega primeiro as dimensões, depois os fatos e por fim os totais de conferência (esquema `conferencia`), tudo numa transação.
   - Pode ser repetida quantas vezes for preciso.
-- `06_validar` roda os blocos de `sql/04_validar.sql`:
+- `06_validar` roda os blocos de `src/sql/04_validar.sql`:
 
 | Verificação (deve voltar vazia) | O que pega |
 |---|---|
@@ -121,50 +121,69 @@ Chaves estrangeiras e domínios (taxas de 0 a 100, matrícula > 0) são garantid
 
 ## 6. Estrutura do repositório
 
+Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a lógica e o SQL do serving. Na raiz ficam só a configuração, a documentação, os testes e os arquivos de projeto.
+
 ```
 .
+├── README.md                 visão geral, requisitos e execução
 ├── Makefile                  alvos na ordem do pipeline (make tudo, make teste, ...)
-├── config/pipeline.yaml      período, recorte, URLs, de-paras, datas de referência
-├── pipeline/                 um script por passo, na ordem de execução
-│   ├── 01_extrair.py         E1
-│   ├── 02_bronze.py          E2
-│   ├── 03_silver.py          T1–T3
-│   ├── 04_gold.py            T4–T5
-│   ├── 05_carregar.py        C1
-│   ├── 06_validar.py         C2
-│   └── 07_consultas.py       Q1–Q8, tabelas e gráficos
-├── src/censo_dw/             a lógica, testada; os scripts só a chamam
-│   ├── cli.py  config.py  spark.py  log.py
-│   ├── comum/                http.py (TLS, novas tentativas), banco.py (psql)
-│   ├── bronze/               extracao_inep.py, extracao_ibge.py (E1), ingestao.py (E2)
-│   ├── silver/               limpeza.py (T1), integracao.py (T2), despivotagem.py (T3)
-│   ├── gold/                 dimensoes.py (T4), fatos.py (T5), saida.py (CSV)
-│   ├── serving/              carga.py (C1), consultas.py (Q1–Q8 e gráficos)
-│   └── qualidade/            validacao.py (C2)
-├── sql/
-│   ├── 01_criar_tabelas.sql  DDL das dimensões, fatos e esquema conferencia
-│   ├── 02_carregar.sql       \copy da gold
-│   ├── 03_consultas.sql      Q1a a Q8
-│   └── 04_validar.sql        verificações e relatórios do C2
-├── tests/
-│   ├── unit/                 um arquivo por módulo (Spark local[1])
+├── pyproject.toml            pacote (src/) e configuração do pytest
+├── requirements.txt
+├── config/
+│   ├── pipeline.yaml         período, recorte, URLs, de-paras, datas de referência
+│   └── rnp.pem               intermediário TLS do servidor do INEP
+├── src/
+│   ├── pipeline/             um script por passo, na ordem de execução; só chamam o pacote
+│   │   ├── 01_extrair.py     E1
+│   │   ├── 02_bronze.py      E2
+│   │   ├── 03_silver.py      T1–T3
+│   │   ├── 04_gold.py        T4–T5
+│   │   ├── 05_carregar.py    C1
+│   │   ├── 06_validar.py     C2
+│   │   └── 07_consultas.py   Q1–Q8, tabelas e gráficos
+│   ├── sql/                  serving (PostgreSQL), na ordem de uso
+│   │   ├── 01_criar_tabelas.sql   DDL das dimensões, fatos e esquema conferencia
+│   │   ├── 02_carregar.sql        \copy da gold
+│   │   ├── 03_consultas.sql       Q1a a Q8
+│   │   └── 04_validar.sql         verificações e relatórios do C2
+│   └── censo_dw/             o pacote: a lógica, testada
+│       ├── cli.py            python -m censo_dw <passo>; os scripts chamam main()
+│       ├── config.py         leitura do YAML e caminhos (camadas, src/sql)
+│       ├── spark.py  log.py  sessão Spark e mensagens
+│       ├── utils/            http.py (TLS, novas tentativas), banco.py (psql)
+│       ├── c01_bronze/       extracao_inep.py, extracao_ibge.py (E1), ingestao.py (E2)
+│       ├── c02_silver/       limpeza.py (T1), integracao.py (T2), despivotagem.py (T3)
+│       ├── c03_gold/         dimensoes.py (T4), fatos.py (T5), saida.py (CSV)
+│       ├── c04_serving/      carga.py (C1), consultas.py (Q1–Q8 e gráficos)
+│       └── c05_qualidade/    validacao.py (C2)
+├── tests/                    espelha src/censo_dw
+│   ├── unit/                 test_config.py e uma pasta por subpacote (c01_bronze/, utils/, ...)
 │   ├── integracao/           camadas sobre dados sintéticos; fluxo com PostgreSQL
 │   └── sinteticos.py         gerador de arquivos falsos no formato das fontes
-├── dados/                    fora do git: 01_bronze/, 02_silver/, 03_gold/
-├── resultados/               fora do git: CSV das consultas
-└── docs/                     documentação numerada, relatórios e apresentações
+├── docs/                     documentação numerada, relatórios e apresentações por entrega
+├── data/                     fora do git: 01_bronze/, 02_silver/, 03_gold/
+└── resultados/               fora do git: CSV das consultas
 ```
+
+| Onde mexer | Quando |
+|---|---|
+| `config/pipeline.yaml` | nova fonte, novo ano com layout diferente, outro recorte |
+| `src/censo_dw/cNN_<camada>/` | regra de limpeza, integração, dimensão ou fato |
+| `src/sql/` | tabela do serving, consulta ou verificação de qualidade |
+| `src/pipeline/` | só para um passo novo; a lógica vai para o pacote |
 
 Convenções:
 - código e nomes em português;
 - `snake_case` nos módulos e `camelCase` nas colunas do modelo (como no relatório);
-- comentários curtos explicando o porquê; explicações longas ficam em `docs/`.
+- comentários curtos explicando o porquê; explicações longas ficam em `docs/`;
+- as camadas do pacote são numeradas na ordem do pipeline com o prefixo `c` (de camada), porque um nome de módulo Python não pode começar com dígito: `from censo_dw.c02_silver import limpeza`;
+- os testes de `tests/unit/` espelham os subpacotes de `src/censo_dw/` (`tests/unit/c02_silver/`, ...).
 
 ## 7. Execução
 
 ```bash
 make setup                     # .venv com requirements.txt
-make tudo                      # 01_extrair ... 07_consultas, na ordem
+make tudo                      # src/pipeline/01_extrair ... 07_consultas, na ordem
 make gold ANOS=2024            # um passo, sobrescrevendo o período do YAML
 make teste                     # unidade e camadas sobre dados sintéticos
 make teste-integrado           # inclui carga, validação e consultas no PostgreSQL

@@ -23,26 +23,26 @@ O entregável corrente é o relatório da 2ª entrega, [`docs/relatorio/02/`](do
 ## Estrutura
 
 ```
-config/pipeline.yaml   período, recorte, URLs, de-paras e datas de referência
-pipeline/              um script por passo, na ordem: 01_extrair ... 07_consultas
-src/censo_dw/          a lógica, por camada: bronze/, silver/, gold/, serving/, qualidade/
-sql/                   01_criar_tabelas, 02_carregar, 03_consultas, 04_validar
-tests/                 unit/, integracao/ e o gerador de dados sintéticos
+config/                pipeline.yaml (período, recorte, URLs, de-paras) e rnp.pem
+src/pipeline/          um script por passo, na ordem: 01_extrair ... 07_consultas
+src/sql/               01_criar_tabelas, 02_carregar, 03_consultas, 04_validar
+src/censo_dw/          o pacote, com as camadas numeradas: c01_bronze, c02_silver,
+                       c03_gold, c04_serving, c05_qualidade; utils/ (http, psql)
+tests/                 unit/ (espelha src/censo_dw), integracao/ e dados sintéticos
 docs/                  documentação numerada, relatórios e apresentações
-dados/                 fora do git: 01_bronze/, 02_silver/, 03_gold/
+data/                  fora do git: 01_bronze/, 02_silver/, 03_gold/
 resultados/            fora do git: CSV das consultas
-rnp.pem                certificado intermediário do servidor do INEP (ver abaixo)
 ```
 
 | Script | Passo | Lê | Grava |
 |---|---|---|---|
-| `pipeline/01_extrair.py` | E1 | portais do INEP e do IBGE | `dados/01_bronze/arquivos` |
-| `pipeline/02_bronze.py` | E2 | arquivos originais | `dados/01_bronze/tabelas` (Parquet, texto) |
-| `pipeline/03_silver.py` | T1–T3 | bronze | `dados/02_silver` (limpo, integrado, despivotado) |
-| `pipeline/04_gold.py` | T4–T5 | silver | `dados/03_gold/parquet` e `csv` (dimensões e fatos) |
-| `pipeline/05_carregar.py` | C1 | gold em CSV | PostgreSQL (`psql \copy`) |
-| `pipeline/06_validar.py` | C2 | PostgreSQL | relatório; termina com erro se houver problema |
-| `pipeline/07_consultas.py` | Q1–Q8 | PostgreSQL | `resultados/*.csv` e `docs/relatorio/02/figuras/*.png` |
+| `src/pipeline/01_extrair.py` | E1 | portais do INEP e do IBGE | `data/01_bronze/arquivos` |
+| `src/pipeline/02_bronze.py` | E2 | arquivos originais | `data/01_bronze/tabelas` (Parquet, texto) |
+| `src/pipeline/03_silver.py` | T1–T3 | bronze | `data/02_silver` (limpo, integrado, despivotado) |
+| `src/pipeline/04_gold.py` | T4–T5 | silver | `data/03_gold/parquet` e `csv` (dimensões e fatos) |
+| `src/pipeline/05_carregar.py` | C1 | gold em CSV | PostgreSQL (`psql \copy`) |
+| `src/pipeline/06_validar.py` | C2 | PostgreSQL | relatório; termina com erro se houver problema |
+| `src/pipeline/07_consultas.py` | Q1–Q8 | PostgreSQL | `resultados/*.csv` e `docs/relatorio/02/figuras/*.png` |
 
 ## Requisitos
 
@@ -58,9 +58,9 @@ rnp.pem                certificado intermediário do servidor do INEP (ver abaix
 
 O Spark roda em modo local (`local[*]`). Variáveis opcionais:
 - `SPARK_DRIVER_MEMORY`: padrão `4g`; use `8g` com todas as UFs.
-- `SPARK_MASTER`: para rodar num cluster, por exemplo `spark://<mestre>:7077`. Nesse caso, a pasta `dados/` precisa estar num volume visto por todos os nós.
+- `SPARK_MASTER`: para rodar num cluster, por exemplo `spark://<mestre>:7077`. Nesse caso, a pasta `data/` precisa estar num volume visto por todos os nós.
 
-**Certificado do INEP.** O servidor `download.inep.gov.br` não envia o certificado intermediário da RNP, e o download falharia com erro de SSL. O extrator soma o `rnp.pem` (`http.certificado_intermediario` no YAML) ao repositório do `certifi`, com a verificação TLS sempre ligada. Não é preciso instalar nada no sistema.
+**Certificado do INEP.** O servidor `download.inep.gov.br` não envia o certificado intermediário da RNP, e o download falharia com erro de SSL. O extrator soma o `config/rnp.pem` (`http.certificado_intermediario` no YAML) ao repositório do `certifi`, com a verificação TLS sempre ligada. Não é preciso instalar nada no sistema.
 
 ## Como executar
 
@@ -83,18 +83,18 @@ make validar
 make consultas
 ```
 
-Cada passo lê só a camada anterior e pode ser repetido. Os scripts aceitam as mesmas opções (`python pipeline/04_gold.py --help`).
+Cada passo lê só a camada anterior e pode ser repetido. Os scripts aceitam as mesmas opções (`python src/pipeline/04_gold.py --help`).
 
 ## Testes
 
 ```bash
 make teste              # unidade e camadas em Spark sobre dados sintéticos
 make teste-integrado    # inclui carga, validação e consultas no banco censo_dw_teste
-make sinteticos         # gera tests/dados para rodar os scripts sem baixar nada:
-python pipeline/02_bronze.py --dados tests/dados --anos 2022-2024
+make sinteticos         # gera tests/data para rodar os scripts sem baixar nada:
+python src/pipeline/02_bronze.py --data tests/data --anos 2022-2024
 ```
 
-Os dados sintéticos são falsos e ficam separados dos reais: arquivos em `tests/dados`, banco `censo_dw_teste`. O gerador se recusa a escrever na pasta `dados/`.
+Os dados sintéticos são falsos e ficam separados dos reais: arquivos em `tests/data`, banco `censo_dw_teste`. O gerador se recusa a escrever na pasta `data/`.
 
 ## Dados
 

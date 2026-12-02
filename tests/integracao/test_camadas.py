@@ -2,8 +2,8 @@
 import pandas as pd
 import pytest
 
-from censo_dw import gold, silver
-from censo_dw.bronze import ingestao
+from censo_dw import c02_silver, c03_gold
+from censo_dw.c01_bronze import ingestao
 from censo_dw.config import carregar
 from tests.sinteticos import gerar
 
@@ -18,8 +18,8 @@ def cfg(spark, tmp_path_factory):
     gerar(pasta)
     c = carregar(dados=pasta, anos="2022-2024")
     ingestao.executar(c, spark)
-    silver.executar(c, spark)
-    gold.executar(c, spark)
+    c02_silver.executar(c, spark)
+    c03_gold.executar(c, spark)
     return c
 
 

@@ -9,7 +9,7 @@ recorte:
   municipios: []              # códigos IBGE de 7 dígitos; vazio = todos os municípios das UFs
 
 pastas:
-  dados: dados                # 01_bronze/, 02_silver/ e 03_gold/ ficam aqui
+  dados: data                 # 01_bronze/, 02_silver/ e 03_gold/ ficam aqui
   resultados: resultados      # CSVs das consultas
   figuras: docs/relatorio/02/figuras
 
@@ -26,7 +26,7 @@ http:
   espera_inicial: 10          # segundos; dobra a cada tentativa
   # download.inep.gov.br não envia o intermediário da RNP; ele é somado ao
   # repositório do certifi e a verificação TLS continua ligada
-  certificado_intermediario: rnp.pem
+  certificado_intermediario: config/rnp.pem
 
 fontes:
   f1:                         # microdados do Censo Escolar

@@ -3,11 +3,11 @@ import subprocess
 
 import pytest
 
-from censo_dw import gold, silver
-from censo_dw.bronze import ingestao
-from censo_dw.comum import banco
-from censo_dw.qualidade import validacao
-from censo_dw.serving import carga, consultas
+from censo_dw import c02_silver, c03_gold
+from censo_dw.c01_bronze import ingestao
+from censo_dw.utils import banco
+from censo_dw.c05_qualidade import validacao
+from censo_dw.c04_serving import carga, consultas
 from censo_dw.config import carregar
 from tests.sinteticos import gerar
 
@@ -29,8 +29,8 @@ def cfg_carregado(spark, tmp_path_factory):
     gerar(pasta)
     cfg = carregar(dados=pasta, anos="2022-2024")
     ingestao.executar(cfg, spark)
-    silver.executar(cfg, spark)
-    gold.executar(cfg, spark)
+    c02_silver.executar(cfg, spark)
+    c03_gold.executar(cfg, spark)
     subprocess.run(["dropdb", "--if-exists", BANCO], check=True)
     carga.executar(cfg, BANCO, criar_tabelas=True)
     return cfg
