@@ -123,10 +123,19 @@ def test_retrato_permite_drill_down_do_nivel_para_a_etapa(resultados):
     assert barras["drill"]["Ensino fundamental"]["valores"] == [180.0, 120.0]
 
 
-def test_titulo_de_vagas_aponta_a_menor_cobertura(resultados):
+def test_titulo_de_vagas_cita_as_etapas_abaixo_de_100_como_taxa_bruta(resultados):
     c = _montar(resultados)["Q6"]
-    assert c["titulo"] == "A creche atende 57% das crianças de 0 a 3 anos em São Carlos"
+    assert c["titulo"] == ("Em 2022, as matrículas em São Carlos equivaliam a 57% das crianças de 0 a 3 anos "
+                           "na creche e a 91% das de 4 a 5 anos na pré-escola")
     assert c["graficos"][0]["destaque"] == [True, True, False]
+
+
+def test_vagas_sem_etapa_abaixo_de_100(resultados):
+    resultados["Q6"]["taxa_escolarizacao_bruta"] = [140.0, 101.0, 105.0]
+    c = _montar(resultados)["Q6"]
+    assert c["titulo"] == ("Em 2022, as matrículas em São Carlos superavam a população na idade "
+                           "de todas as etapas")
+    assert not any(c["graficos"][0]["destaque"])
 
 
 def test_vagas_avisa_que_fica_em_2022(resultados):
@@ -135,7 +144,21 @@ def test_vagas_avisa_que_fica_em_2022(resultados):
 
 def test_titulo_do_fluxo_aponta_a_rede_acima_da_uf(resultados):
     assert _montar(resultados)["Q2"]["titulo"] == (
-        "Na rede estadual, o abandono nos anos finais do município (1,2%) supera o da UF (1,0%) em 2025")
+        "Na rede estadual, o abandono nos anos finais de São Carlos (1,2%) supera o de SP (1,0%) em 2025")
+
+
+def test_fluxo_com_empate_nao_diz_que_fica_abaixo(resultados):
+    q = resultados["Q2"]
+    q.loc[(q["nivel"] == "Município") & (q["ano"] == 2025) & (q["dependencia"] == "Estadual"), "abandono"] = 1.0
+    assert _montar(resultados)["Q2"]["titulo"] == \
+        "Em nenhuma rede o abandono nos anos finais de São Carlos supera o de SP em 2025"
+
+
+def test_fluxo_com_todas_as_redes_abaixo(resultados):
+    q = resultados["Q2"]
+    q.loc[(q["nivel"] == "Município") & (q["ano"] == 2025) & (q["dependencia"] == "Estadual"), "abandono"] = 0.5
+    assert _montar(resultados)["Q2"]["titulo"] == \
+        "Em todas as redes, o abandono nos anos finais de São Carlos fica abaixo do de SP em 2025"
 
 
 def test_fluxo_usa_o_ano_escolhido(resultados):
@@ -160,8 +183,21 @@ def test_escolas_prioritarias_abaixo_da_mediana_de_ideb_e_acima_da_de_abandono(r
     c = _montar(resultados)["Q5"]
     assert c["titulo"].startswith("2 escolas de anos finais combinam IDEB abaixo da mediana")
     assert [p["rotulo"] for p in c["graficos"][0]["pontos"] if p["destaque"]] == ["ESCOLA A", "ESCOLA <C>"]
-    primeira = c["graficos"][0]["pontos"][0]
-    assert (primeira["cor"], primeira["tamanho"]) == (40.0, 300.0)
+    assert c["graficos"][0]["pontos"][0]["tamanho"] == 300.0
+
+
+def test_prioritarias_no_singular_e_nenhuma(resultados):
+    q = resultados["Q5"]
+    q.loc[q["nomeescola"] == "ESCOLA <C>", "taxaabandono"] = 0.1
+    assert _montar(resultados)["Q5"]["titulo"].startswith("1 escola de anos finais combina IDEB abaixo")
+    q["taxaabandono"] = 0.0
+    assert _montar(resultados)["Q5"]["titulo"].startswith("Nenhuma escola de anos finais combina IDEB abaixo")
+
+
+def test_prioritarias_com_poucas_escolas_viram_aviso(resultados):
+    resultados["Q5"] = resultados["Q5"].iloc[:3]
+    c = _montar(resultados)["Q5"]
+    assert "titulo" not in c and "escolas" in c["aviso"]
 
 
 def test_ideb_de_edicao_anterior_ao_ano_escolhido_aparece_na_nota(resultados):
@@ -172,7 +208,7 @@ def test_ideb_de_edicao_anterior_ao_ano_escolhido_aparece_na_nota(resultados):
 
 def test_infraestrutura_omite_perfis_com_poucas_escolas_so_no_grafico(resultados):
     c = _montar(resultados)["Q8"]
-    assert all("não informada" not in cat for cat in c["graficos"][0]["categorias"])
+    assert c["graficos"][0]["categorias"] == ["Biblioteca e banda larga", "Nenhum dos dois"]
     assert any("não informada" in str(linha[2]) for linha in c["tabela"]["linhas"])
 
 
@@ -201,3 +237,69 @@ def test_titulo_de_quem_atende_lista_as_etapas_de_cada_rede(resultados):
 def test_aviso_do_ideb_explica_a_falta_de_edicao(resultados):
     resultados["Q5"] = resultados["Q5"].iloc[0:0]
     assert "IDEB" in _montar(resultados, 2022)["Q5"]["aviso"]
+
+
+def test_infraestrutura_diz_a_uf_e_descreve_as_duas_redes(resultados):
+    c = _montar(resultados)["Q8"]
+    assert c["titulo"] == ("Em SP, na rede municipal, escolas com biblioteca e banda larga têm abandono menor: "
+                           "0,6%, contra 0,9% nas que não têm nenhum dos dois")
+    resultados["Q8"] = pd.concat([resultados["Q8"], pd.read_csv(io.StringIO(
+        "ano,dependencia,perfil,escolas_ideb,ideb_medio,abandono\n"
+        "2025,Estadual,sem biblioteca / sem banda larga,144,5.21,1.27\n"))])
+    assert _montar(resultados)["Q8"]["titulo"] == (
+        "Em SP, escolas com biblioteca e banda larga têm abandono menor na rede municipal (0,6% contra 0,9%), "
+        "mas maior na estadual (1,8% contra 1,3%)")
+
+
+def test_salas_com_empate_destacam_as_duas_redes(resultados):
+    c = _montar(resultados)["Q7"]
+    assert c["titulo"] == ("As redes estadual e municipal têm a maior ocupação das salas: "
+                           "1,46 e 1,45 turmas por sala em 2025")
+    assert c["graficos"][0]["categorias"] == ["Estadual", "Municipal", "Federal"]
+    assert c["graficos"][0]["destaque"] == [True, True, False]
+    assert not any(c["graficos"][1]["destaque"])
+
+
+def test_salas_sem_equipamento_informado_omitem_o_segundo_grafico(resultados):
+    resultados["Q7"]["matriculas_por_multimidia"] = float("nan")
+    assert len(_montar(resultados)["Q7"]["graficos"]) == 1
+
+
+def test_turmas_deixam_claro_que_sao_so_as_redes_publicas(resultados):
+    assert _montar(resultados)["Q3"]["titulo"] == (
+        "A rede estadual mantém 476 das 506 turmas públicas (estaduais e municipais) "
+        "de anos finais e ensino médio em São Carlos, 2025")
+
+
+def test_cada_capitulo_diz_o_recorte(resultados):
+    c = _montar(resultados)
+    assert c["Q5"]["recorte"] == "São Carlos · anos finais · IDEB 2025"
+    assert c["Q8"]["recorte"] == "SP · anos finais · IDEB 2025"
+    assert c["Q6"]["recorte"] == "São Carlos · 2022"
+    assert all("São Carlos" in c[q]["recorte"] for q in ["Q1", "Q2", "Q3", "Q4", "Q7"])
+
+
+def test_redes_sempre_na_mesma_ordem(resultados):
+    c = _montar(resultados)
+    ordem = list(CORES_REDE)
+    nomes = [[s["nome"] for s in c["Q4"]["graficos"][0]["series"]],
+             [s["nome"] for s in c["Q4"]["graficos"][1]["paineis"][0]["series"]],
+             *[[s["nome"] for s in p["series"]] for p in c["Q3"]["graficos"][0]["paineis"]]]
+    for n in nomes:
+        assert n == sorted(n, key=ordem.index)
+
+
+def test_prioritarias_com_nome_sao_as_de_maior_abandono(resultados, monkeypatch):
+    from painel.capitulos import prioridades
+    monkeypatch.setattr(prioridades, "MAX_ROTULOS", 1)
+    q = resultados["Q5"]
+    q.loc[q["nomeescola"] == "ESCOLA <C>", "taxaabandono"] = 5.0
+    pontos = _montar(resultados)["Q5"]["graficos"][0]["pontos"]
+    assert [p["rotulo"] for p in pontos if p["nome_visivel"]] == ["ESCOLA <C>"]
+
+
+def test_prioritarias_na_mesma_altura_nao_ganham_dois_nomes(resultados):
+    q = resultados["Q5"]
+    q.loc[q["nomeescola"] == "ESCOLA <C>", "taxaabandono"] = 4.0
+    pontos = _montar(resultados)["Q5"]["graficos"][0]["pontos"]
+    assert sum(p["nome_visivel"] for p in pontos) == 1

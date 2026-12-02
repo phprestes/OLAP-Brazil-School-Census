@@ -1,19 +1,15 @@
 """Q1: quantas matrículas há e em que nível elas se concentram."""
-import pandas as pd
-
 from painel.capitulos.comum import tabela
 from painel.formato import numero, porcentagem
 
 
-def _municipio(q1a: pd.DataFrame) -> str:
-    nomes = [t for t in q1a["territorio"].unique() if t != "Total carregado" and len(t) > 2]
-    return nomes[0] if nomes else "o município"
-
-
-def montar(r: dict, ano: int) -> dict:
+def montar(r: dict, ano: int, onde: dict) -> dict:
     q1a, q1b = r["Q1a"], r["Q1b"]
-    mun, ano = _municipio(q1a), int(q1a["ano"].max())
-    local = q1a[q1a["territorio"] == mun]
+    mun, ano = onde["municipio"], int(q1a["ano"].max())
+    niveis = q1b[q1b["nivel"].notna() & q1b["etapadetalhada"].isna()]
+    # indicadores na ordem escolar das barras, não na alfabética da Q1a
+    ordem = {n: i for i, n in enumerate(niveis["nivel"])}
+    local = q1a[q1a["territorio"] == mun].sort_values("nivel", key=lambda s: s.map(ordem).fillna(len(ordem)))
     total = local["matriculas"].sum()
     maior = local.loc[local["matriculas"].idxmax()]
     uf = q1a[q1a["territorio"].str.len() == 2]
@@ -25,10 +21,10 @@ def montar(r: dict, ano: int) -> dict:
         indicadores.append({"rotulo": n["nivel"], "valor": porcentagem(100 * n["matriculas"] / total),
                             "detalhe": detalhe})
     etapas = q1b.dropna(subset=["etapadetalhada"])
-    niveis = q1b[q1b["nivel"].notna() & q1b["etapadetalhada"].isna()]
     drill = {n: {"categorias": list(d["etapadetalhada"]), "valores": [float(v) for v in d["matriculas"]]}
              for n, d in etapas.groupby("nivel", sort=False)}
     return {
+        "recorte": f"{mun} · {ano}",
         "titulo": (f"{mun} tem {numero(total)} matrículas na educação básica em {ano}, "
                    f"{porcentagem(100 * maior['matriculas'] / total)} delas no {maior['nivel'].lower()}"),
         "decisao": "Planejar vagas e turmas por etapa: onde a demanda se concentra hoje.",

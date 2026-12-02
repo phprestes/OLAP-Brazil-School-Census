@@ -99,3 +99,24 @@ def test_banco_fora_do_ar_mostra_mensagem_na_pagina():
     assert "banco" in _textos(painel_app.criar_app(BancoFora(), CFG).layout()).lower()
     filhos, q1 = painel_app.montar_capitulos(BancoFora(), 3548906, 2024, "SP")
     assert q1 is None and "banco" in " ".join(_textos(f) for f in filhos).lower()
+
+
+def test_recorte_desconhecido_volta_ao_padrao():
+    filtros = {"municipios": MUNICIPIOS, "padrao": list(PADRAO), "ufs": {"3548906": "SP", "3550308": "SP"}}
+    assert painel_app.recorte(3550308, filtros) == (3550308, "SP")
+    assert painel_app.recorte(9999999, filtros) == (3548906, "SP")
+
+
+def test_pool_limita_o_tempo_de_cada_consulta(monkeypatch):
+    from painel import banco
+    criado = {}
+
+    class PoolFalso:
+        def __init__(self, conninfo, **kw):
+            criado.update(kw)
+    monkeypatch.setattr(banco, "ConnectionPool", PoolFalso)
+    try:
+        banco.Banco("dbname=x").consultar("SELECT 1")
+    except AttributeError:
+        pass
+    assert "statement_timeout" in criado["kwargs"]["options"]

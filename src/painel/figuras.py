@@ -5,7 +5,11 @@ import plotly.graph_objects as go
 from dash import dcc, html
 from plotly.subplots import make_subplots
 
-from painel.estilo import CONTEXTO, DESTAQUE, TEXTO_2, layout_base
+from painel.estilo import CONTEXTO, CORES_REDE, DESTAQUE, TEXTO, TEXTO_2, layout_base
+from painel.formato import numero
+
+
+RANK = {nome: i for i, nome in enumerate(CORES_REDE)}
 
 
 def _formato(g: dict, eixo: str) -> str:
@@ -13,13 +17,19 @@ def _formato(g: dict, eixo: str) -> str:
 
 
 def _layout(fig: go.Figure, altura: int, **extra) -> go.Figure:
-    fig.update_layout(**layout_base(), height=altura, **extra)
+    fig.update_layout(**{**layout_base(), **extra}, height=altura)
     return fig
 
 
 def barras(g: dict) -> go.Figure:
-    cores = [DESTAQUE if d else CONTEXTO for d in g.get("destaque", [False] * len(g["valores"]))]
+    destaque = g.get("destaque", [False] * len(g["valores"]))
+    cores = [DESTAQUE if d else CONTEXTO for d in destaque]
+    # só a barra que o título cita ganha o número; o resto fica no tooltip e na tabela
+    rotulos = [f"{numero(v, g.get('casas', 0))}{g.get('sufixo', '')}" if d and v is not None else ""
+               for v, d in zip(g["valores"], destaque)]
     fig = go.Figure(go.Bar(x=g["valores"], y=g["categorias"], orientation="h", marker_color=cores,
+                           text=rotulos, textposition="outside", cliponaxis=False,
+                           textfont={"color": TEXTO},
                            hovertemplate=f"%{{y}}: {_formato(g, 'x')}<extra></extra>"))
     if g.get("referencia"):
         ref = g["referencia"]
@@ -36,7 +46,9 @@ def _barras_por_rede(g: dict, modo: str) -> go.Figure:
                             hovertemplate=f"%{{fullData.name}}, %{{y}}: {_formato(g, 'x')}<extra></extra>")
                      for s in g["series"]])
     alturas = len(g["categorias"]) * (1 if modo == "stack" else len(g["series"]))
-    _layout(fig, 90 + 24 * alturas + 12 * len(g["categorias"]), barmode=modo)
+    # o Plotly inverte a legenda do empilhado; normal mantém a ordem fixa das redes
+    _layout(fig, 90 + 24 * alturas + 12 * len(g["categorias"]), barmode=modo,
+            legend={**layout_base()["legend"], "traceorder": "normal"})
     fig.update_yaxes(autorange="reversed")
     return fig
 
@@ -58,6 +70,8 @@ def linhas(g: dict) -> go.Figure:
         for s in p["series"]:
             fig.add_trace(go.Scatter(x=p["x"], y=s["valores"], name=s["nome"], mode="lines+markers",
                                      line_color=s["cor"], legendgroup=s["nome"],
+                                     # a legenda segue a ordem fixa das redes, não a do primeiro painel
+                                     legendrank=RANK.get(s["nome"], 1000),
                                      showlegend=None if s["nome"] not in vistos else False,
                                      hovertemplate=f"%{{fullData.name}}, %{{x}}: {_formato(g, 'y')}<extra></extra>"),
                           row=1, col=col)
@@ -72,24 +86,26 @@ def linhas(g: dict) -> go.Figure:
 
 
 def dispersao(g: dict) -> go.Figure:
-    # como na figura do relatório: cor = docências fora do grupo 1, área = matrículas
+    # prioritárias em destaque e com nome; as demais em cinza; área = matrículas
     fig = go.Figure()
     maior = max(p["tamanho"] for p in g["pontos"])
-    for prioritaria, borda, nome in [(True, DESTAQUE, "Prioritárias"), (False, CONTEXTO, "Demais escolas")]:
+    for prioritaria, cor, nome in [(False, CONTEXTO, "Demais escolas"), (True, DESTAQUE, "Prioritárias")]:
         pts = [p for p in g["pontos"] if p["destaque"] == prioritaria]
+        # texto e tooltip do Plotly interpretam HTML; o nome da escola vem dos dados
         fig.add_trace(go.Scatter(
-            x=[p["x"] for p in pts], y=[p["y"] for p in pts], mode="markers", name=nome,
-            marker={"color": [p["cor"] for p in pts], "coloraxis": "coloraxis",
-                    "size": [p["tamanho"] for p in pts], "sizemode": "area",
-                    "sizeref": 2 * maior / 30 ** 2, "sizemin": 4,
-                    "line": {"color": borda, "width": 2.5 if prioritaria else 0.5}},
-            # o tooltip do Plotly interpreta HTML; o nome da escola vem dos dados
-            text=["<br>".join([f"<b>{escape(p['rotulo'])}</b>", *map(escape, p["detalhe"])]) for p in pts],
-            hovertemplate=f"%{{text}}<br>{g['eixoX']} %{{x:,.1f}}, {g['eixoY']} %{{y:,.1f}}<extra></extra>"))
+            x=[p["x"] for p in pts], y=[p["y"] for p in pts], name=nome,
+            mode="markers+text" if prioritaria else "markers",
+            marker={"color": cor, "size": [p["tamanho"] for p in pts], "sizemode": "area",
+                    "sizeref": 2 * maior / 30 ** 2, "sizemin": 6, "opacity": 0.9,
+                    "line": {"color": "white", "width": 1}},
+            text=[escape(p["rotulo"]) if p.get("nome_visivel") else "" for p in pts] if prioritaria else None,
+            textposition="middle right", textfont={"color": TEXTO, "size": 11},
+            hovertext=["<br>".join([f"<b>{escape(p['rotulo'])}</b>", *map(escape, p["detalhe"])]) for p in pts],
+            hovertemplate=f"%{{hovertext}}<br>{g['eixoX']} %{{x:,.1f}}, {g['eixoY']} %{{y:,.1f}}<extra></extra>"))
     ref = g["referencias"]
     fig.add_vline(x=ref["x"], line_dash="dot", line_color=TEXTO_2)
     fig.add_hline(y=ref["y"], line_dash="dot", line_color=TEXTO_2)
-    _layout(fig, 420, coloraxis={"colorscale": "Viridis", "colorbar": {"title": {"text": g["eixoCor"]}}})
+    _layout(fig, 420)
     fig.update_xaxes(title_text=g["eixoX"])
     fig.update_yaxes(title_text=g["eixoY"])
     return fig
@@ -122,18 +138,19 @@ def _grafico(cid: str, i: int, g: dict):
                         config={"displayModeBar": False, "responsive": True})]
     if g.get("drill"):
         filhos.append(html.Button("Voltar aos níveis", id=f"{cid.lower()}-voltar", className="voltar"))
-    return html.Figure(filhos)
+    return html.Figure(filhos, **{"aria-label": g["titulo"]})
 
 
-def _tabela(t: dict) -> html.Details:
+def _tabela(t: dict, rotulo: str) -> html.Details:
     return html.Details([
-        html.Summary("Ver os números"),
-        html.Table([html.Thead(html.Tr([html.Th(c) for c in t["colunas"]])),
+        html.Summary(f"Ver os números: {rotulo.lower()}"),
+        html.Table([html.Caption(rotulo), html.Thead(html.Tr([html.Th(c) for c in t["colunas"]])),
                     html.Tbody([html.Tr([html.Td(v) for v in linha]) for linha in t["linhas"]])])])
 
 
 def secao(c: dict) -> html.Section:
-    cabecalho = html.Div(f"{c['id']} · {c['rotulo']}", className="capitulo-rotulo")
+    cabecalho = html.Div(" · ".join([c["id"], c["rotulo"], *([c["recorte"]] if c.get("recorte") else [])]),
+                         className="capitulo-rotulo")
     if "aviso" in c:
         return html.Section(id=c["id"], className="capitulo", children=[
             cabecalho, html.P(c["aviso"], className="aviso")])
@@ -143,6 +160,6 @@ def secao(c: dict) -> html.Section:
         *([html.P(c["subtitulo"], className="subtitulo")] if c.get("subtitulo") else []),
         html.Div(className="graficos", children=[_grafico(c["id"], i, g) for i, g in enumerate(c["graficos"])]),
         html.P([html.B("Decisão: "), c["decisao"]], className="decisao"),
-        _tabela(c["tabela"]),
+        _tabela(c["tabela"], c["rotulo"]),
         html.P(c["nota"], className="nota"),
     ])

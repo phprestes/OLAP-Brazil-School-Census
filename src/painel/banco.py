@@ -4,6 +4,8 @@ from decimal import Decimal
 import pandas as pd
 from psycopg_pool import ConnectionPool
 
+TEMPO_MAXIMO_MS = 30_000
+
 
 def _numerica(serie: pd.Series) -> bool:
     valores = serie.dropna()
@@ -19,7 +21,9 @@ class Banco:
     def consultar(self, sql: str, params: dict | None = None) -> pd.DataFrame:
         if self._pool is None:
             # abre na primeira consulta, para importar o app sem banco
-            self._pool = ConnectionPool(self.conninfo, min_size=1, max_size=4, open=True)
+            # um filtro que dispare uma consulta lenta não prende a conexão do pool
+            self._pool = ConnectionPool(self.conninfo, min_size=1, max_size=4, open=True,
+                                        kwargs={"options": f"-c statement_timeout={TEMPO_MAXIMO_MS}"})
         with self._pool.connection() as conn, conn.cursor() as cur:
             cur.execute(sql, params or {})
             df = pd.DataFrame.from_records(cur.fetchall(), columns=[c.name for c in cur.description])

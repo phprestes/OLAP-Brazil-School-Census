@@ -22,6 +22,8 @@ def layout_base() -> dict:
         "margin": {"l": 8, "r": 8, "t": 28, "b": 8},
         "hoverlabel": {"bgcolor": "white", "font": {"color": TEXTO}},
         "legend": {"orientation": "h", "y": 1.02, "yanchor": "bottom", "x": 0},
-        "xaxis": {"gridcolor": GRADE, "zeroline": False, "automargin": True},
-        "yaxis": {"gridcolor": GRADE, "zeroline": False, "automargin": True},
+        # ",~f" com separators ",." dá 10.000 e 1,5, em vez de 10k
+        "xaxis": {"gridcolor": GRADE, "zeroline": False, "automargin": True, "tickformat": ",~f"},
+        "yaxis": {"gridcolor": GRADE, "zeroline": False, "automargin": True, "tickformat": ",~f"},
+        "barcornerradius": 4,
     }

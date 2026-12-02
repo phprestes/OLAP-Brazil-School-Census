@@ -41,3 +41,26 @@ def ano_da_serie(q: pd.DataFrame, ano: int) -> int:
 def edicao_ideb(q: pd.DataFrame, ano: int) -> str:
     edicao = int(q["ano"].max())
     return f"Edição {edicao} do IDEB" + (f", a última até {ano}" if edicao != ano else "")
+
+
+def local(r: dict) -> dict:
+    """Nome do município e sigla da UF do recorte, lidos das próprias consultas."""
+    mun = uf = None
+    q1a = r.get("Q1a")
+    if q1a is not None and not q1a.empty:
+        territorios = [t for t in q1a["territorio"].unique() if t != "Total carregado"]
+        uf = next((t for t in territorios if len(t) == 2), None)
+        mun = next((t for t in territorios if len(t) > 2), None)
+    q6 = r.get("Q6")
+    if q6 is not None and not q6.empty:
+        mun, uf = mun or q6["municipio"].iloc[0], uf or q6["uf"].iloc[0]
+    return {"municipio": mun or "o município", "uf": uf or "a UF"}
+
+
+def na_ordem_das_redes(nomes) -> list:
+    return sorted(nomes, key=lambda n: REDES.index(n) if n in REDES else len(REDES))
+
+
+def intervalo(anos) -> str:
+    anos = sorted(int(a) for a in anos)
+    return str(anos[0]) if anos[0] == anos[-1] else f"{anos[0]} a {anos[-1]}"

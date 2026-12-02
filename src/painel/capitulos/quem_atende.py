@@ -1,11 +1,13 @@
 """Q4: que rede atende cada etapa, e como isso muda no tempo."""
-from painel.capitulos.comum import rede, tabela, valores
+from painel.capitulos.comum import na_ordem_das_redes, rede, tabela, valores
 from painel.formato import lista, minusculo
 
 
-def montar(r: dict, ano: int) -> dict:
-    q = r["Q4a"].fillna(0)
-    redes = [c for c in ["municipal", "estadual", "federal", "privada"] if c in q.columns]
+def montar(r: dict, ano: int, onde: dict) -> dict:
+    q = r["Q4a"].copy()
+    redes = [n.lower() for n in na_ordem_das_redes(c.capitalize() for c in q.columns
+                                                   if c in {"municipal", "estadual", "federal", "privada"})]
+    q[redes] = q[redes].astype(float).fillna(0)
     dominante = {}
     for _, e in q.iterrows():
         dominante.setdefault(max(redes, key=lambda c: e[c]), []).append(minusculo(e["etapadetalhada"]))
@@ -23,8 +25,9 @@ def montar(r: dict, ano: int) -> dict:
                          "ano_destaque": ano,
                          "paineis": [{"x": [int(a) for a in t.columns],
                                       "series": [{**rede(nome), "valores": valores(linha)}
-                                                 for nome, linha in t.iterrows()]}]})
+                                                 for nome, linha in t.loc[na_ordem_das_redes(t.index)].iterrows()]}]})
     return {
+        "recorte": f"{onde['municipio']} · {int(q['ano'].max())}",
         "titulo": "; ".join(partes),
         "decisao": "Repartir responsabilidades entre município e estado, etapa por etapa.",
         "graficos": graficos,

@@ -54,29 +54,41 @@ def test_empilhadas_e_agrupadas():
 
 
 DISPERSAO = {"tipo": "dispersao", "titulo": "T", "eixoX": "IDEB", "eixoY": "Abandono (%)",
-             "eixoCor": "Docências fora do grupo 1 (%)", "referencias": {"x": 5.0, "y": 1.0}, "pontos": [
+             "referencias": {"x": 5.0, "y": 1.0}, "pontos": [
                  {"x": 4.0, "y": 2.0, "rotulo": "ESCOLA <C>", "destaque": True, "detalhe": ["d"],
-                  "cor": 40.0, "tamanho": 300.0},
+                  "nome_visivel": True, "tamanho": 300.0},
                  {"x": 6.0, "y": 0.5, "rotulo": "ESCOLA B", "destaque": False, "detalhe": [],
-                  "cor": 20.0, "tamanho": 200.0}]}
+                  "nome_visivel": False, "tamanho": 200.0}]}
 
 
-def test_dispersao_separa_as_prioritarias_e_escapa_o_nome_no_tooltip():
+def test_dispersao_destaca_as_prioritarias_com_nome_e_escapa_o_tooltip():
     fig = figuras.figura(DISPERSAO)
-    prioritarias = next(t for t in fig.data if t.name == "Prioritárias")
-    assert "ESCOLA &lt;C&gt;" in prioritarias.text[0]
-    assert prioritarias.marker.line.color == DESTAQUE
+    por_nome = {t.name: t for t in fig.data}
+    prioritarias = por_nome["Prioritárias"]
+    assert "ESCOLA &lt;C&gt;" in prioritarias.hovertext[0]
+    assert prioritarias.marker.color == DESTAQUE and por_nome["Demais escolas"].marker.color == CONTEXTO
+    assert list(prioritarias.text) == ["ESCOLA &lt;C&gt;"] and "text" in prioritarias.mode
+    assert list(prioritarias.marker.size) == [300.0] and prioritarias.marker.sizemode == "area"
     assert len(fig.layout.shapes) == 2
 
 
-def test_dispersao_como_no_relatorio_cor_pelas_docencias_e_tamanho_pelas_matriculas():
-    fig = figuras.figura(DISPERSAO)
-    por_nome = {t.name: t for t in fig.data}
-    assert list(por_nome["Prioritárias"].marker.color) == [40.0]
-    assert list(por_nome["Demais escolas"].marker.color) == [20.0]
-    assert list(por_nome["Prioritárias"].marker.size) == [300.0]
-    assert por_nome["Prioritárias"].marker.sizemode == "area"
-    assert fig.layout.coloraxis.colorbar.title.text == "Docências fora do grupo 1 (%)"
+def test_barras_rotulam_so_as_destacadas():
+    assert list(figuras.figura(BARRAS).data[0].text) == ["50,0%", ""]
+
+
+def test_empilhadas_mantem_a_ordem_das_redes_na_legenda():
+    fig = figuras.figura({"tipo": "empilhadas", "titulo": "T", "categorias": ["X"], "series": [
+        {"nome": "Estadual", "cor": CORES_REDE["Estadual"], "valores": [60.0]}]})
+    assert fig.layout.legend.traceorder == "normal"
+
+
+def test_eixos_numericos_com_milhar_brasileiro():
+    assert figuras.figura(BARRAS).layout.xaxis.tickformat == ",~f"
+
+
+def test_rotulo_do_capitulo_mostra_o_recorte():
+    s = figuras.secao({**CAPITULO, "recorte": "São Carlos · anos finais"})
+    assert "Q5 · Escolas prioritárias · São Carlos · anos finais" in _textos(s)
 
 
 CAPITULO = {"id": "Q5", "rotulo": "Escolas prioritárias", "titulo": "2 escolas…", "subtitulo": "",
@@ -136,3 +148,11 @@ def test_grafico_tem_a_altura_da_figura():
 def test_legenda_das_linhas_fica_acima_dos_titulos_dos_paineis():
     fig = figuras.figura(LINHAS)
     assert fig.layout.legend.yref == "container" and fig.layout.margin.t >= 64
+
+
+def test_linhas_ordenam_a_legenda_pela_ordem_fixa_das_redes():
+    fig = figuras.figura({**LINHAS, "paineis": [
+        {"titulo": "A", "x": [2022], "series": [{"nome": "Municipal", "cor": CORES_REDE["Municipal"], "valores": [1.0]}]},
+        {"titulo": "B", "x": [2022], "series": [{"nome": "Estadual", "cor": CORES_REDE["Estadual"], "valores": [2.0]}]}]})
+    rank = {t.name: t.legendrank for t in fig.data}
+    assert rank["Estadual"] < rank["Municipal"]

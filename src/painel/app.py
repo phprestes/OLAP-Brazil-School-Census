@@ -71,13 +71,20 @@ def montar_capitulos(db, municipio: int, ano: int, uf: str) -> tuple[list, dict 
     return [indice(caps), *[figuras.secao(c) for c in caps]], q1
 
 
-def _cabecalho(filtros: list) -> html.Header:
-    return html.Header([
+def recorte(municipio, filtros: dict) -> tuple[int, str]:
+    """O município pedido e a sua UF; um código fora da lista volta ao padrão."""
+    if str(municipio) not in filtros["ufs"]:
+        municipio = filtros["padrao"][0]
+    return int(municipio), filtros["ufs"][str(municipio)]
+
+
+def _cabecalho(filtros: list) -> list:
+    # a barra de filtros fica fora do header para o sticky valer na página inteira
+    return [html.Header([
         html.H1("Censo Escolar: o que os dados dizem ao município"),
         html.P("Oito perguntas de gestão respondidas pelo data warehouse do Censo Escolar (INEP e IBGE). "
                "Cada título é a resposta; o gráfico mostra a evidência e a tabela, os números."),
-        html.Div(className="filtros", children=filtros),
-    ])
+    ]), html.Div(className="filtros", children=filtros)]
 
 
 def layout(db, cfg: Config):
@@ -86,9 +93,9 @@ def layout(db, cfg: Config):
         anos = consultas.anos(db)
     except psycopg.Error:
         log.exception("falha ao consultar o banco")
-        return html.Div([_cabecalho([]), html.Main(_sem_banco())])
+        return html.Div([*_cabecalho([]), html.Main(_sem_banco())])
     if municipios.empty or not anos:
-        return html.Div([_cabecalho([]), html.Main(html.P(
+        return html.Div([*_cabecalho([]), html.Main(html.P(
             "O banco ainda não tem dados. Rode a carga (make painel-carga) e recarregue a página.",
             className="aviso"))])
     codigos = [int(c) for c in municipios["codmunicipio"]]
@@ -107,7 +114,7 @@ def layout(db, cfg: Config):
         dcc.Location(id="url", refresh=False),
         dcc.Store(id="filtros", data={"municipios": codigos, "anos": anos, "padrao": padrao, "ufs": ufs}),
         dcc.Store(id="q1"),
-        _cabecalho(filtros),
+        *_cabecalho(filtros),
         dcc.Loading(html.Main(id="capitulos"), type="dot"),
         html.Footer(FONTES),
     ])
@@ -132,7 +139,9 @@ def criar_app(db=None, cfg: Config | None = None) -> Dash:
     @app.callback(Output("capitulos", "children"), Output("q1", "data"),
                   Input("municipio", "value"), Input("ano", "value"), State("filtros", "data"))
     def atualizar(municipio, ano, filtros):
-        return montar_capitulos(db, municipio, ano, filtros["ufs"][str(municipio)])
+        municipio, uf = recorte(municipio, filtros)
+        ano = ano if ano in filtros["anos"] else filtros["padrao"][1]
+        return montar_capitulos(db, municipio, ano, uf)
 
     @app.callback(Output(GRAFICO_Q1, "figure"),
                   Input(GRAFICO_Q1, "clickData"), Input("q1-voltar", "n_clicks"), State("q1", "data"),

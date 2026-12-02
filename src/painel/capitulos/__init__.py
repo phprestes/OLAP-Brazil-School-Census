@@ -3,7 +3,7 @@ import logging
 
 import pandas as pd
 
-from painel.capitulos import (fluxo, infraestrutura, prioridades, quem_atende, retrato, salas, turmas,
+from painel.capitulos import (comum, fluxo, infraestrutura, prioridades, quem_atende, retrato, salas, turmas,
                               vagas)
 
 log = logging.getLogger(__name__)
@@ -25,14 +25,14 @@ ORDEM = [
 
 
 def montar(resultados: dict[str, pd.DataFrame], ano: int) -> list[dict]:
-    saida = []
+    saida, onde = [], comum.local(resultados)
     for cid, rotulo, modulo, precisa, *aviso in ORDEM:
         base = {"id": cid, "rotulo": rotulo}
         if any(resultados.get(n) is None or resultados[n].empty for n in precisa):
             saida.append({**base, "aviso": aviso[0] if aviso else SEM_DADOS})
             continue
         try:
-            saida.append({**base, "subtitulo": "", **modulo.montar(resultados, ano)})
+            saida.append({**base, "subtitulo": "", **modulo.montar(resultados, ano, onde)})
         except Exception:
             # um capítulo com dados incompletos não pode derrubar os outros
             log.exception("%s: falha ao montar o capítulo", cid)

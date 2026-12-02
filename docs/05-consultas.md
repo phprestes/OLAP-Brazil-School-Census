@@ -135,27 +135,40 @@ As consultas viram capítulos, na ordem das perguntas de um gestor: retrato (Q1)
 
 | Parte | Regra |
 |---|---|
-| Título | a conclusão em uma frase, calculada dos dados do recorte (nunca um número fixo no código) |
-| Gráfico | destaca o que o título afirma, na cor de destaque; o contexto fica em cinza |
+| Rótulo | a consulta, o tema e o recorte (território, etapa, ano ou edição do IDEB), por exemplo "Q5 · Escolas prioritárias · São Carlos · anos finais · IDEB 2025" |
+| Título | a conclusão em uma frase, calculada dos dados do recorte (nunca um número fixo no código), com o território e o ano |
+| Gráfico | destaca o que o título afirma, na cor de destaque, e só essa barra traz o número; o contexto fica em cinza |
 | Decisão | a decisão de gestão que o capítulo apoia |
 | Tabela | os mesmos números do gráfico, para ler sem cor nem mouse |
-| Nota | a operação OLAP e o recorte (território, ano, etapa) |
+| Nota | a operação OLAP e as tabelas de fatos envolvidas |
+
+O título não afirma mais do que os dados sustentam:
+
+- **Q2:** com o abandono do município acima do da UF em alguma rede, nomeia a rede; com empate (na casa decimal do título), diz que nenhuma rede supera a UF; só diz "abaixo" quando todas as redes ficam abaixo.
+- **Q3:** conta só as turmas das redes públicas (estadual e municipal), e o título diz isso.
+- **Q5:** concorda em número ("1 escola", "nenhuma escola"). Com menos de 4 escolas de anos finais com IDEB, as medianas caem sobre as próprias escolas, e o capítulo vira um aviso.
+- **Q6:** lê a taxa bruta como matrículas em relação à população da idade, não como cobertura, porque ela inclui alunos fora da idade e de outros municípios. O título cita todas as etapas abaixo de 100% e o ano do Censo Demográfico (2022).
+- **Q7:** redes a menos de 0,05 turma por sala da maior contam como empate e são destacadas juntas.
+- **Q8:** é um contexto da UF, não do município: o título começa por ela e descreve as redes municipal e estadual, inclusive quando a relação entre infraestrutura e abandono muda de sinal de uma rede para a outra.
 
 As etapas e redes de cada consulta são as do relatório (por exemplo, anos finais em Q2, Q5 e Q8); o painel só troca o município e o ano.
 
 Interação:
 
-- **Filtros:** município (com busca) e ano. O recorte fica na URL (`?municipio=3548906&ano=2024`), para compartilhar uma visão; um valor inválido na URL volta ao padrão (São Carlos, último ano), e a URL é corrigida.
+- **Filtros:** município (com busca) e ano, numa barra que fica fixa no topo ao rolar. O recorte fica na URL (`?municipio=3548906&ano=2024`), para compartilhar uma visão; um valor inválido na URL volta ao padrão (São Carlos, último ano), e a URL é corrigida. O servidor confere de novo o município e o ano recebidos do navegador.
 - **Drill-down na Q1:** clicar num nível de ensino mostra as suas etapas; "Voltar aos níveis" refaz o *roll-up*.
 - **Legenda:** clicar numa rede a esconde ou mostra; passar o mouse sobre uma marca mostra o valor em formato brasileiro.
 - **Sem dados:** um capítulo sem dados para o recorte (por exemplo, sem edição do IDEB até o ano) mostra um aviso no lugar do gráfico; com o banco fora do ar, a página diz isso em vez de ficar vazia.
 
 Convenções visuais:
 
-- **Cor fixa por rede** em todo o painel: Estadual, Municipal, Privada e Federal ocupam sempre as mesmas quatro cores, de uma paleta validada para daltonismo.
+- **Cor e ordem fixas por rede** em todo o painel: Estadual, Municipal, Privada e Federal ocupam sempre as mesmas quatro cores, de uma paleta validada para daltonismo, e aparecem nessa ordem nas legendas.
 - **Sem eixo duplo.** Medidas de escalas diferentes (turmas por sala e matrículas por equipamento; IDEB e abandono) ficam em gráficos lado a lado.
 - **Comparações com muitas séries viram painéis pequenos com a mesma escala:** a Q2 tem um painel por rede, e a Q3, um por etapa.
-- **Como nas figuras do relatório:** na Q5, a cor de cada escola é o percentual de docências fora do grupo 1 e a área do ponto, as matrículas; as prioritárias ganham contorno na cor de destaque. A Q4b tem as redes nas linhas e os anos de 2015 a 2025 nas colunas, e os anos sem dados saem do gráfico.
+- **Q5:** as escolas prioritárias ficam na cor de destaque, com o nome ao lado (até 5, das de maior abandono para baixo, pulando as que ficariam na mesma altura de outro nome), e as demais em cinza; a área do ponto é a matrícula. O percentual de docências fora do grupo 1, que na figura do relatório é a cor, fica no tooltip e na tabela, para a cor servir só ao destaque.
+- **Q8:** os perfis têm nomes curtos no gráfico ("Biblioteca e banda larga", "Só biblioteca", "Só banda larga", "Nenhum dos dois"), e o abandono vem antes do IDEB, porque é dele que o título fala.
+- **Eixos** em formato brasileiro (10.000; 1,5), sem abreviações como "10k".
+- A Q4b tem as redes nas linhas e os anos de 2015 a 2025 nas colunas, e os anos sem dados saem do gráfico.
 - **Na Q8, perfis com menos de 10 escolas saem do gráfico,** mas continuam na tabela, para que uma ou duas escolas não pareçam uma tendência.
 
-**Acesso.** O app conecta como `painel_leitura`, um papel só com `SELECT`, recriado a cada carga porque `01_criar_tabelas.sql` apaga as permissões junto com as tabelas. As senhas ficam em `src/painel/.env`, fora do git (modelo em `src/painel/.env.exemplo`), e a porta só abre em `localhost`.
+**Acesso.** No compose, o app conecta como `painel_leitura`, um papel só com `SELECT`, recriado a cada carga porque `01_criar_tabelas.sql` apaga as permissões junto com as tabelas; `make painel-local` usa o usuário do desenvolvedor. Cada consulta tem limite de 30 s (`statement_timeout`). As senhas ficam em `src/painel/.env`, fora do git (modelo em `src/painel/.env.exemplo`), e a porta só abre em `localhost`.
