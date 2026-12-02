@@ -129,7 +129,7 @@ O painel é um app Dash separado do pipeline, em `src/painel/`. Ele consulta o P
 | Q8 | a última edição do IDEB até o ano escolhido, na UF do município |
 | Q6 | sempre 2022, ano do Censo Demográfico; a nota avisa que o filtro não se aplica |
 
-Q5 e Q8 calculam o ano de referência uma vez só (`WITH ref AS MATERIALIZED`), no app e em `03_consultas.sql`: sem isso, o PostgreSQL recalculava o máximo a cada linha, e a Q5 levava 64 s em São Paulo e 2 s em São Carlos, em vez de menos de meio segundo.
+Q5 e Q8 calculam o ano de referência uma vez só (`WITH ref AS MATERIALIZED`): sem isso, o PostgreSQL recalculava o máximo a cada linha, e a Q5 levava 64 s em São Paulo e 2 s em São Carlos, em vez de menos de meio segundo.
 
 As consultas viram capítulos, na ordem das perguntas de um gestor: retrato (Q1), vagas (Q6), quem atende (Q4), fluxo (Q2), escolas prioritárias (Q5), turmas e professores (Q3), salas e equipamentos (Q7) e infraestrutura (Q8). Cada capítulo segue o mesmo roteiro de storytelling com dados:
 
