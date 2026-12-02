@@ -1,0 +1,111 @@
+from dash import dcc, html
+
+from painel import figuras
+from painel.estilo import CONTEXTO, CORES_REDE, DESTAQUE
+
+
+def _componentes(c):
+    yield c
+    filhos = getattr(c, "children", None)
+    for f in filhos if isinstance(filhos, list) else [filhos] if filhos is not None else []:
+        if isinstance(f, str):
+            yield f
+        else:
+            yield from _componentes(f)
+
+
+def _textos(c):
+    return " ".join(x for x in _componentes(c) if isinstance(x, str))
+
+
+BARRAS = {"tipo": "barras", "titulo": "T", "categorias": ["A", "B"], "valores": [50.0, 120.0],
+          "destaque": [True, False], "referencia": {"valor": 100, "rotulo": "100%"}, "casas": 1, "sufixo": "%"}
+LINHAS = {"tipo": "linhas", "titulo": "T", "ano_destaque": 2023, "casas": 0, "paineis": [
+    {"titulo": "Anos finais", "x": [2022, 2023], "series": [
+        {"nome": "Estadual", "cor": CORES_REDE["Estadual"], "valores": [1.0, 2.0]},
+        {"nome": "Municipal", "cor": CORES_REDE["Municipal"], "valores": [3.0, None]}]},
+    {"titulo": "Ensino médio", "x": [2022, 2023], "series": [
+        {"nome": "Estadual", "cor": CORES_REDE["Estadual"], "valores": [4.0, 5.0]}]}]}
+
+
+def test_barras_destacam_o_que_o_titulo_afirma():
+    fig = figuras.figura(BARRAS)
+    assert list(fig.data[0].marker.color) == [DESTAQUE, CONTEXTO]
+    assert any(s.x0 == 100 for s in fig.layout.shapes)
+    assert fig.layout.separators == ",."
+
+
+def test_linhas_em_paineis_pequenos_com_a_cor_da_rede_e_o_ano_destacado():
+    fig = figuras.figura(LINHAS)
+    assert {t.name: t.line.color for t in fig.data} == {"Estadual": CORES_REDE["Estadual"],
+                                                        "Municipal": CORES_REDE["Municipal"]}
+    assert sum(t.showlegend is not False for t in fig.data) == 2
+    assert sum(1 for s in fig.layout.shapes if s.x0 == 2023) == 2
+
+
+def test_empilhadas_e_agrupadas():
+    series = [{"nome": "Estadual", "cor": CORES_REDE["Estadual"], "valores": [60.0]},
+              {"nome": "Privada", "cor": CORES_REDE["Privada"], "valores": [40.0]}]
+    assert figuras.figura({"tipo": "empilhadas", "titulo": "T", "categorias": ["X"],
+                           "series": series}).layout.barmode == "stack"
+    fig = figuras.figura({"tipo": "agrupadas", "titulo": "T", "categorias": ["X"], "casas": 2,
+                          "series": series})
+    assert fig.layout.barmode == "group" and fig.data[1].marker.color == CORES_REDE["Privada"]
+
+
+def test_dispersao_separa_as_prioritarias_e_escapa_o_nome_no_tooltip():
+    fig = figuras.figura({"tipo": "dispersao", "titulo": "T", "eixoX": "IDEB", "eixoY": "Abandono (%)",
+                          "referencias": {"x": 5.0, "y": 1.0}, "pontos": [
+                              {"x": 4.0, "y": 2.0, "rotulo": "ESCOLA <C>", "destaque": True, "detalhe": ["d"]},
+                              {"x": 6.0, "y": 0.5, "rotulo": "ESCOLA B", "destaque": False, "detalhe": []}]})
+    prioritarias = next(t for t in fig.data if t.marker.color == DESTAQUE)
+    assert "ESCOLA &lt;C&gt;" in prioritarias.text[0]
+    assert len(fig.layout.shapes) == 2
+
+
+CAPITULO = {"id": "Q5", "rotulo": "Escolas prioritárias", "titulo": "2 escolas…", "subtitulo": "",
+            "decisao": "Quais escolas apoiar.", "graficos": [BARRAS, LINHAS],
+            "tabela": {"colunas": ["Escola"], "linhas": [["ESCOLA <C>"]]}, "nota": "Q5, drill-across."}
+
+
+def test_secao_tem_titulo_decisao_graficos_tabela_e_nota():
+    s = figuras.secao(CAPITULO)
+    assert isinstance(s, html.Section) and s.id == "Q5"
+    textos = _textos(s)
+    assert "2 escolas…" in textos and "Quais escolas apoiar." in textos and "Q5, drill-across." in textos
+    assert "ESCOLA <C>" in textos
+    graficos = [c for c in _componentes(s) if isinstance(c, dcc.Graph)]
+    assert [g.id for g in graficos] == [{"tipo": "grafico", "capitulo": "Q5", "i": 0},
+                                        {"tipo": "grafico", "capitulo": "Q5", "i": 1}]
+
+
+def test_secao_com_aviso_so_mostra_o_aviso():
+    s = figuras.secao({"id": "Q7", "rotulo": "Salas e equipamentos", "aviso": "Sem dados."})
+    assert "Sem dados." in _textos(s)
+    assert not [c for c in _componentes(s) if isinstance(c, dcc.Graph)]
+
+
+def test_indicadores_viram_cartoes():
+    s = figuras.secao({**CAPITULO, "graficos": [{"tipo": "indicadores", "itens": [
+        {"rotulo": "Matrículas", "valor": "400"}, {"rotulo": "Fundamental", "valor": "75%", "detalhe": "70% na UF"}]}]})
+    assert "400" in _textos(s) and "70% na UF" in _textos(s)
+    assert not [c for c in _componentes(s) if isinstance(c, dcc.Graph)]
+
+
+def test_drill_tem_botao_de_voltar():
+    s = figuras.secao({**CAPITULO, "id": "Q1", "graficos": [{**BARRAS, "drill": {"A": {"categorias": ["a1"],
+                                                                                        "valores": [1.0]}}}]})
+    botoes = [c for c in _componentes(s) if isinstance(c, html.Button)]
+    assert [b.id for b in botoes] == ["q1-voltar"]
+
+
+def test_todos_os_capitulos_viram_secoes():
+    import io
+
+    import pandas as pd
+
+    from painel import capitulos
+    from tests.unit.painel.test_capitulos import CSV
+    resultados = {k: pd.read_csv(io.StringIO(v)) for k, v in CSV.items()}
+    secoes = [figuras.secao(c) for c in capitulos.montar(resultados, 2025)]
+    assert [s.id for s in secoes] == ["Q1", "Q6", "Q4", "Q2", "Q5", "Q3", "Q7", "Q8"]
