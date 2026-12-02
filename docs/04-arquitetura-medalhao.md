@@ -190,6 +190,8 @@ make teste-integrado           # inclui carga, validação e consultas no Postgr
 make relatorio                 # compila docs/relatorio/02
 ```
 
+`make relatorio` usa `pdflatex` e `bibtex` e precisa do pacote de idioma português (`texlive-lang-portuguese`). Sem ele, compile no Overleaf (`main.tex`, `referencias.bib` e `figuras/`).
+
 Cada passo lê só a camada anterior, então pode ser repetido isoladamente. Todos os passos são idempotentes.
 
 ## 8. Riscos

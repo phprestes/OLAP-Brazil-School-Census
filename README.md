@@ -55,6 +55,7 @@ resultados/            fora do git: CSV das consultas
 
 - **Java 17 ou 21**, exigido pelo Spark (confira com `java -version`).
 - **Python 3.10+**. O `make setup` cria a `.venv` com o `requirements.txt`.
+- Para compilar o relatório (`make relatorio`): `pdflatex`, `bibtex` e `texlive-lang-portuguese`; sem eles, use o Overleaf.
 
 O Spark roda em modo local (`local[*]`). Variáveis opcionais:
 - `SPARK_DRIVER_MEMORY`: padrão `4g`; use `8g` com todas as UFs.
