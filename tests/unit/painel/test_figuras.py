@@ -109,3 +109,14 @@ def test_todos_os_capitulos_viram_secoes():
     resultados = {k: pd.read_csv(io.StringIO(v)) for k, v in CSV.items()}
     secoes = [figuras.secao(c) for c in capitulos.montar(resultados, 2025)]
     assert [s.id for s in secoes] == ["Q1", "Q6", "Q4", "Q2", "Q5", "Q3", "Q7", "Q8"]
+
+
+def test_grafico_tem_a_altura_da_figura():
+    s = figuras.secao(CAPITULO)
+    for g in (c for c in _componentes(s) if isinstance(c, dcc.Graph)):
+        assert g.style["height"] == f"{g.figure.layout.height}px"
+
+
+def test_legenda_das_linhas_fica_acima_dos_titulos_dos_paineis():
+    fig = figuras.figura(LINHAS)
+    assert fig.layout.legend.yref == "container" and fig.layout.margin.t >= 64

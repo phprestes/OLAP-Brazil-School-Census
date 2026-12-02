@@ -196,3 +196,8 @@ def test_titulo_de_quem_atende_lista_as_etapas_de_cada_rede(resultados):
 """))
     assert _montar(resultados)["Q4"]["titulo"] == \
         "A rede municipal lidera em creche, pré-escola e EJA fundamental; a estadual, em anos finais"
+
+
+def test_aviso_do_ideb_explica_a_falta_de_edicao(resultados):
+    resultados["Q5"] = resultados["Q5"].iloc[0:0]
+    assert "IDEB" in _montar(resultados, 2022)["Q5"]["aviso"]

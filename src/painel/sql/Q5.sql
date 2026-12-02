@@ -1,6 +1,6 @@
 -- Q5: drill-across das estrelas 1, 2 e 3 no grão escola x etapa x ano, na última edição do IDEB
 -- com formação docente até o ano escolhido
-WITH ref AS (
+WITH ref AS MATERIALIZED (  -- calcula o ano uma vez; inline, o planner o reexecuta por linha
     SELECT MAX(t.ano) AS ano
     FROM desempenhoEscolar d JOIN tempo t ON t.chaveTempo = d.chaveTempo
     WHERE d.chaveTempo IN (SELECT chaveTempo FROM formacaoDocente) AND t.ano <= %(ano)s

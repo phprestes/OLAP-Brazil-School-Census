@@ -8,25 +8,28 @@ from painel.capitulos import (fluxo, infraestrutura, prioridades, quem_atende, r
 
 log = logging.getLogger(__name__)
 
+SEM_DADOS = "Sem dados para este município e ano."
+SEM_IDEB = "Sem edição do IDEB até este ano, ou sem escolas com IDEB neste recorte."
+
 # ordem das perguntas de um gestor: (id, rótulo, módulo, consultas necessárias)
 ORDEM = [
     ("Q1", "Retrato", retrato, ["Q1a", "Q1b"]),
     ("Q6", "Vagas", vagas, ["Q6"]),
     ("Q4", "Quem atende", quem_atende, ["Q4a"]),
     ("Q2", "Fluxo", fluxo, ["Q2"]),
-    ("Q5", "Escolas prioritárias", prioridades, ["Q5"]),
+    ("Q5", "Escolas prioritárias", prioridades, ["Q5"], SEM_IDEB),
     ("Q3", "Turmas e professores", turmas, ["Q3"]),
     ("Q7", "Salas e equipamentos", salas, ["Q7"]),
-    ("Q8", "Infraestrutura", infraestrutura, ["Q8"]),
+    ("Q8", "Infraestrutura", infraestrutura, ["Q8"], SEM_IDEB),
 ]
 
 
 def montar(resultados: dict[str, pd.DataFrame], ano: int) -> list[dict]:
     saida = []
-    for cid, rotulo, modulo, precisa in ORDEM:
+    for cid, rotulo, modulo, precisa, *aviso in ORDEM:
         base = {"id": cid, "rotulo": rotulo}
         if any(resultados.get(n) is None or resultados[n].empty for n in precisa):
-            saida.append({**base, "aviso": "Sem dados para este município e ano."})
+            saida.append({**base, "aviso": aviso[0] if aviso else SEM_DADOS})
             continue
         try:
             saida.append({**base, "subtitulo": "", **modulo.montar(resultados, ano)})

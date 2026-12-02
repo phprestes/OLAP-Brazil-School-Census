@@ -1,6 +1,6 @@
 -- Q8: drill-across pela dimensão bugiganga (estrelas 1 e 2), por perfil e rede, na UF, na última
 -- edição do IDEB até o ano escolhido; médias ponderadas pelas matrículas
-WITH ref AS (
+WITH ref AS MATERIALIZED (  -- calcula o ano uma vez; inline, o planner o reexecuta por linha
     SELECT MAX(t.ano) AS ano
     FROM desempenhoEscolar d JOIN tempo t ON t.chaveTempo = d.chaveTempo
     WHERE t.ano <= %(ano)s

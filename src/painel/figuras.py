@@ -64,7 +64,9 @@ def linhas(g: dict) -> go.Figure:
             vistos.add(s["nome"])
         if g.get("ano_destaque") in p["x"]:
             fig.add_vline(x=g["ano_destaque"], line_dash="dot", line_color=TEXTO_2, row=1, col=col)
-    _layout(fig, 320)
+    _layout(fig, 340)
+    # a legenda vai para a margem de cima, acima dos títulos dos painéis
+    fig.update_layout(margin_t=72, legend={"yref": "container", "y": 0.99, "yanchor": "top"})
     fig.update_xaxes(dtick=1, tickformat="d")
     return fig
 
@@ -107,8 +109,11 @@ def _indicadores(g: dict) -> html.Div:
 def _grafico(cid: str, i: int, g: dict):
     if g["tipo"] == "indicadores":
         return _indicadores(g)
+    fig = figura(g)
+    # responsive ajusta a largura; sem altura fixa no contêiner, o gráfico colapsa
     filhos = [html.Figcaption(g["titulo"]),
-              dcc.Graph(id={"tipo": "grafico", "capitulo": cid, "i": i}, figure=figura(g),
+              dcc.Graph(id={"tipo": "grafico", "capitulo": cid, "i": i}, figure=fig,
+                        style={"height": f"{fig.layout.height}px"},
                         config={"displayModeBar": False, "responsive": True})]
     if g.get("drill"):
         filhos.append(html.Button("Voltar aos níveis", id=f"{cid.lower()}-voltar", className="voltar"))
