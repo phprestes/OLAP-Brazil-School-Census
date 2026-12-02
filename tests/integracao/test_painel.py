@@ -1,5 +1,9 @@
 """SQL do painel contra o banco de teste: mesmos números de 03_consultas.sql para São Carlos."""
+import subprocess
+from pathlib import Path
+
 import pandas as pd
+import psycopg
 import pytest
 
 from censo_dw.c04_serving.consultas import ARQUIVO, ROTULO
@@ -53,3 +57,28 @@ def test_filtros_listam_municipios_e_anos_carregados(db):
     assert {"codmunicipio", "municipio", "uf"} <= set(m.columns)
     assert SAO_CARLOS in set(m["codmunicipio"])
     assert consultas.anos(db) == [2022, 2023, 2024]
+
+
+PAPEL = "painel_leitura_teste"
+
+
+@pytest.fixture
+def papel(cfg_carregado):
+    script = Path(consultas.SQL / "carga" / "papel_leitura.sql")
+    subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-v", f"papel={PAPEL}", "-v", "senha=teste",
+                    "-d", BANCO, "-f", str(script)], check=True)
+    # roda duas vezes: a carga repete o script a cada subida
+    subprocess.run(["psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-v", f"papel={PAPEL}", "-v", "senha=teste",
+                    "-d", BANCO, "-f", str(script)], check=True)
+    yield PAPEL
+    psql.consultar(BANCO, f"DROP OWNED BY {PAPEL}; DROP ROLE {PAPEL}; SELECT 1")
+
+
+def test_papel_do_app_le_mas_nao_escreve(papel):
+    with psycopg.connect(f"dbname={BANCO}", autocommit=True) as conn:
+        conn.execute(f"SET ROLE {papel}")
+        assert conn.execute("SELECT COUNT(*) FROM tempo").fetchone()[0] > 0
+        for sql in ["INSERT INTO tempo SELECT * FROM tempo LIMIT 1", "DELETE FROM atendimentoEscolar",
+                    "CREATE TABLE intrusa (x int)"]:
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(sql)

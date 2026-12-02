@@ -1,0 +1,48 @@
+# Painel do Censo Escolar: banco próprio (censo_dw_painel), carga com os scripts do passo C1 e app Dash.
+# Uso: make painel (ou docker compose -f src/painel/compose.yaml up --build). Precisa de data/03_gold/csv.
+name: censo-painel
+
+services:
+  banco:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: censo_dw_painel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD em src/painel/.env}
+    volumes:
+      - banco:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d censo_dw_painel"]
+      interval: 2s
+      retries: 30
+
+  carga:
+    image: postgres:17
+    depends_on:
+      banco:
+        condition: service_healthy
+    environment:
+      PGHOST: banco
+      PGUSER: postgres
+      PGDATABASE: censo_dw_painel
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PAINEL_SENHA: ${PAINEL_SENHA:?defina PAINEL_SENHA em src/painel/.env}
+      RECARREGAR: ${RECARREGAR:-0}
+    volumes:
+      - ../sql:/sql:ro
+      - ../../data:/dados:ro
+      - ./sql/carga:/carga:ro
+    entrypoint: ["sh", "/carga/carregar.sh"]
+
+  painel:
+    build: .
+    depends_on:
+      carga:
+        condition: service_completed_successfully
+    environment:
+      PAINEL_BANCO: host=banco dbname=censo_dw_painel user=painel_leitura password=${PAINEL_SENHA}
+      PAINEL_MUNICIPIO: ${PAINEL_MUNICIPIO:-3548906}
+    ports:
+      - "127.0.0.1:${PAINEL_PORTA:-8050}:8050"
+
+volumes:
+  banco:
