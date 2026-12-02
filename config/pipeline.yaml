@@ -1,5 +1,4 @@
-# Configuração única do pipeline (lida por censo_dw/config.py).
-# Detalhes de cada item: docs/04-arquitetura-medalhao.md e docs/03-integracao.md.
+# Detalhes: docs/04-arquitetura-medalhao.md e docs/03-integracao.md.
 
 periodo:
   anos: [2022, 2025]          # intervalo fechado; projetado para 2015–2025, testado com 2022–2025
@@ -24,8 +23,7 @@ spark:
 http:
   tentativas: 5
   espera_inicial: 10          # segundos; dobra a cada tentativa
-  # download.inep.gov.br não envia o intermediário da RNP; ele é somado ao
-  # repositório do certifi e a verificação TLS continua ligada
+  # download.inep.gov.br não envia o intermediário da RNP
   certificado_intermediario: config/rnp.pem
 
 fontes:

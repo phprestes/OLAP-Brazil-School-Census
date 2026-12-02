@@ -1,5 +1,4 @@
-"""Camada silver (T1–T3): lê a bronze e grava em 02_silver tabelas limpas,
-integradas e despivotadas, já no recorte de config/pipeline.yaml."""
+"""Silver (T1–T3): tabelas limpas, integradas e despivotadas, já no recorte territorial."""
 from functools import reduce
 
 from pyspark.sql import DataFrame, SparkSession

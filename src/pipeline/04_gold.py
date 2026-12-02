@@ -1,12 +1,8 @@
-"""T4 e T5: dimensões e fatos com chaves artificiais; grava data/03_gold (Parquet e CSV).
-
-Uso: python src/pipeline/04_gold.py [--anos 2022-2025] [--data data] [--banco censo_dw] ...
-Opções: python -m censo_dw --help. Lógica em censo_dw/; aqui só a ordem do pipeline.
-"""
+"""T4 e T5: dimensões e fatos com chaves artificiais; grava data/03_gold (Parquet e CSV)."""
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # src/
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from censo_dw.cli import main  # noqa: E402
 
 sys.exit(main(["gold", *sys.argv[1:]]))

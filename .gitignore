@@ -1,12 +1,11 @@
-# Dados nunca entram no repositório (licença CC BY-ND do INEP e volume).
-# As camadas bronze, silver e gold são recriadas pelos scripts de pipeline/.
+# Licença CC BY-ND do INEP e volume; recriados por src/pipeline/
 data/
 *.parcial
 
 # Dados sintéticos (tests/sinteticos.py)
 tests/data/
 
-# Tabelas das consultas (pipeline/07_consultas.py); os gráficos vão para o relatório
+# Tabelas das consultas; os gráficos vão para docs/relatorio/02/figuras
 resultados/
 
 # Editor e sistema
@@ -32,7 +31,7 @@ derby.log
 *.bbl
 *.blg
 *.pdf
-# o PDF da apresentação é o formato de entrega dos slides
+# o PDF é o formato de entrega dos slides
 !docs/apresentacao/*/apresentacao.pdf
 
 # Compilação local do relatório
@@ -41,10 +40,8 @@ docs/relatorio/*/.build/
 # Materiais das aulas e enunciado: não são publicados
 material/
 
-# Scratch de planos de execução
+# Configuração local de ferramentas
 .superpowers/
-
-# Arquivos de agentes de IA: locais, fora do repositório
 .claude/
 CLAUDE.md
 AGENTS.md

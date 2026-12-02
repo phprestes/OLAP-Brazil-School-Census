@@ -1,5 +1,4 @@
-"""Camada gold (T4–T5): lê a silver e grava dimensões e fatos com chaves artificiais
-em 03_gold/parquet, mais um CSV por tabela em 03_gold/csv para o \\copy."""
+"""Gold (T4–T5): dimensões e fatos com chaves artificiais, em Parquet e em CSV."""
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
@@ -44,6 +43,6 @@ def executar(cfg: Config, spark: SparkSession):
     gravar(T5.fato_infraestrutura_escola(escolas, etapas, base, tempo_ano, cfg), "infraestruturaEscola")
     gravar(T5.fato_populacao(ler("ibge_populacao"), loc, faixa, chave_demografico), "populacao")
 
-    # totais das fontes, carregados à parte (esquema conferencia) para o C2
+    # fora do esquema estrela: só o C2 os usa
     gravar(ler("conferencia_matriculas"), "conferenciaMatriculas")
     gravar(ler("conferencia_populacao"), "conferenciaPopulacao")

@@ -1,4 +1,4 @@
-"""Leitura de config/pipeline.yaml, com período e pasta de dados sobrescrevíveis."""
+"""Configuração do pipeline (config/pipeline.yaml) e caminhos das camadas."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-RAIZ = Path(__file__).resolve().parents[2]   # src/censo_dw/config.py -> raiz
+RAIZ = Path(__file__).resolve().parents[2]
 ARQUIVO_PADRAO = RAIZ / "config" / "pipeline.yaml"
 SQL = RAIZ / "src" / "sql"
 FAIXAS_ESCOLARES = ("0-3", "4-5", "6-10", "11-14", "15-17")
@@ -39,30 +39,29 @@ class Config:
     municipios: list[int]
     datas_referencia_censo: dict[int, date] = field(default_factory=dict)
 
-    # ---------------------------------------------------------- pastas
     @property
     def arquivos(self) -> Path:
-        """Bronze: arquivos baixados, como publicados (E1)."""
+        """Arquivos como publicados (E1)."""
         return self.dados / "01_bronze" / "arquivos"
 
     @property
     def bronze(self) -> Path:
-        """Bronze: cópia fiel em Parquet, tudo como texto (E2)."""
+        """Cópia fiel em Parquet (E2)."""
         return self.dados / "01_bronze" / "tabelas"
 
     @property
     def silver(self) -> Path:
-        """Silver: tabelas limpas, integradas e despivotadas (T1–T3)."""
+        """Saída de T1–T3."""
         return self.dados / "02_silver"
 
     @property
     def gold(self) -> Path:
-        """Gold: dimensões e fatos com chaves artificiais (T4–T5)."""
+        """Saída de T4–T5."""
         return self.dados / "03_gold" / "parquet"
 
     @property
     def gold_csv(self) -> Path:
-        """Gold exportado para o \\copy do PostgreSQL (C1)."""
+        """Gold em CSV, entrada do C1."""
         return self.dados / "03_gold" / "csv"
 
     @property
@@ -81,7 +80,6 @@ class Config:
     def banco(self) -> str:
         return self.bruto["banco"]["nome"]
 
-    # ---------------------------------------------------------- fontes
     @property
     def f1(self) -> dict:
         return self.bruto["fontes"]["f1"]
@@ -114,7 +112,6 @@ class Config:
         d = self.f4["data_referencia"]
         return d if isinstance(d, date) else date.fromisoformat(str(d))
 
-    # ---------------------------------------------------------- de-paras
     @property
     def etapas_f1(self) -> dict[str, str]:
         return self.bruto["etapas_f1"]
@@ -175,7 +172,6 @@ class Config:
     def codigos_nulos(self) -> list[int]:
         return self.bruto["codigos_nulos"]
 
-    # ---------------------------------------------------------- regras
     def data_referencia_censo(self, ano: int) -> date:
         """Data informada no Leia-me ou, na falta, a última quarta-feira de maio."""
         if ano in self.datas_referencia_censo:

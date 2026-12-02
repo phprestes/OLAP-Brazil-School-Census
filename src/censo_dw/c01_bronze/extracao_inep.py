@@ -1,4 +1,4 @@
-"""E1 para F1, F2 e F3 (INEP): ZIPs gravados sem alteração, com só as tabelas usadas extraídas."""
+"""E1 para F1, F2 e F3 (INEP): guarda os ZIPs e extrai só as tabelas usadas."""
 import shutil
 import zipfile
 from pathlib import Path

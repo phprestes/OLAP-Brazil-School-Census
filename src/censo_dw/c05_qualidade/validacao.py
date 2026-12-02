@@ -1,4 +1,4 @@
-"""C2: executa sql/04_validar.sql; blocos [verificacao] com linhas são problemas."""
+"""C2: cada linha de um bloco [verificacao] de src/sql/04_validar.sql é um problema."""
 import pandas as pd
 
 from censo_dw.utils import banco

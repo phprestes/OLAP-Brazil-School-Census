@@ -1,4 +1,4 @@
-"""Camada bronze (E2): arquivos originais (CSV, XLSX, JSON) viram Parquet, tudo como texto e sem alterar valores."""
+"""E2: arquivos originais (CSV, XLSX, JSON) em Parquet, como texto e sem alterar valores."""
 import re
 import shutil
 from pathlib import Path
@@ -64,7 +64,7 @@ def _csv_f1(spark: SparkSession, arq: Path, cfg: Config) -> DataFrame:
 
 
 def ingerir_f1(cfg: Config, spark: SparkSession, forcar: bool):
-    """bronze F1/ano=<ano>; a partir de 2025, F1_tabelas/ano=<ano>/<tabela>."""
+    """Até 2024, F1/ano=<ano>; a partir de 2025, F1_tabelas/ano=<ano>/<tabela>."""
     for ano in cfg.anos:
         arq = cfg.arquivos / "F1" / f"escolas_{ano}.csv"
         if arq.exists():

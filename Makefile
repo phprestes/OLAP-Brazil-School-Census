@@ -1,6 +1,4 @@
-# Pipeline do DW do Censo Escolar, em camadas (bronze, silver, gold) e PostgreSQL.
-# Cada alvo roda um script numerado de src/pipeline/. Período, recorte e fontes:
-# config/pipeline.yaml; para sobrescrever: make gold ANOS=2024 BANCO=outro
+# Um alvo por script de src/pipeline/; ANOS e BANCO sobrescrevem config/pipeline.yaml.
 PY      ?= .venv/bin/python
 export PYTHONPATH := src:.
 ANOS    ?=
@@ -25,15 +23,14 @@ consultas: ; $(PY) src/pipeline/07_consultas.py $(OPCOES)
 
 tudo: extrair bronze silver gold carregar validar consultas
 
-# unidade e camadas em Spark sobre dados sintéticos (sem banco)
+# sem PostgreSQL
 teste:
 	$(PY) -m pytest -m "not banco"
 
-# inclui o fluxo com PostgreSQL num banco separado (censo_dw_teste)
+# inclui o banco censo_dw_teste
 teste-integrado:
 	$(PY) -m pytest
 
-# dados sintéticos em tests/data, para rodar o pipeline sem baixar nada
 sinteticos:
 	$(PY) -m tests.sinteticos tests/data
 

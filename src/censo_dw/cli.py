@@ -1,4 +1,4 @@
-"""CLI: python -m censo_dw <passo> [opções]. Passos na ordem do pipeline (scripts pipeline/01_ a 07_)."""
+"""python -m censo_dw <passo>: um passo do pipeline, como em src/pipeline/."""
 import argparse
 import logging
 import sys
