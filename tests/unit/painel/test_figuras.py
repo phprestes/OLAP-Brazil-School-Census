@@ -53,14 +53,30 @@ def test_empilhadas_e_agrupadas():
     assert fig.layout.barmode == "group" and fig.data[1].marker.color == CORES_REDE["Privada"]
 
 
+DISPERSAO = {"tipo": "dispersao", "titulo": "T", "eixoX": "IDEB", "eixoY": "Abandono (%)",
+             "eixoCor": "Docências fora do grupo 1 (%)", "referencias": {"x": 5.0, "y": 1.0}, "pontos": [
+                 {"x": 4.0, "y": 2.0, "rotulo": "ESCOLA <C>", "destaque": True, "detalhe": ["d"],
+                  "cor": 40.0, "tamanho": 300.0},
+                 {"x": 6.0, "y": 0.5, "rotulo": "ESCOLA B", "destaque": False, "detalhe": [],
+                  "cor": 20.0, "tamanho": 200.0}]}
+
+
 def test_dispersao_separa_as_prioritarias_e_escapa_o_nome_no_tooltip():
-    fig = figuras.figura({"tipo": "dispersao", "titulo": "T", "eixoX": "IDEB", "eixoY": "Abandono (%)",
-                          "referencias": {"x": 5.0, "y": 1.0}, "pontos": [
-                              {"x": 4.0, "y": 2.0, "rotulo": "ESCOLA <C>", "destaque": True, "detalhe": ["d"]},
-                              {"x": 6.0, "y": 0.5, "rotulo": "ESCOLA B", "destaque": False, "detalhe": []}]})
-    prioritarias = next(t for t in fig.data if t.marker.color == DESTAQUE)
+    fig = figuras.figura(DISPERSAO)
+    prioritarias = next(t for t in fig.data if t.name == "Prioritárias")
     assert "ESCOLA &lt;C&gt;" in prioritarias.text[0]
+    assert prioritarias.marker.line.color == DESTAQUE
     assert len(fig.layout.shapes) == 2
+
+
+def test_dispersao_como_no_relatorio_cor_pelas_docencias_e_tamanho_pelas_matriculas():
+    fig = figuras.figura(DISPERSAO)
+    por_nome = {t.name: t for t in fig.data}
+    assert list(por_nome["Prioritárias"].marker.color) == [40.0]
+    assert list(por_nome["Demais escolas"].marker.color) == [20.0]
+    assert list(por_nome["Prioritárias"].marker.size) == [300.0]
+    assert por_nome["Prioritárias"].marker.sizemode == "area"
+    assert fig.layout.coloraxis.colorbar.title.text == "Docências fora do grupo 1 (%)"
 
 
 CAPITULO = {"id": "Q5", "rotulo": "Escolas prioritárias", "titulo": "2 escolas…", "subtitulo": "",

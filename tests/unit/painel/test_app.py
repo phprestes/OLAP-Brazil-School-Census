@@ -81,3 +81,21 @@ def test_indice_aponta_para_cada_capitulo():
     links = painel_app.indice([{"id": "Q1", "rotulo": "Retrato"}, {"id": "Q6", "rotulo": "Vagas"}])
     assert [(a.href, a.children) for a in _componentes(links) if isinstance(a, html.A)] == [
         ("#Q1", "Retrato"), ("#Q6", "Vagas")]
+
+
+def test_url_invalida_e_reescrita_com_o_recorte_mostrado():
+    assert painel_app.corrigir_url("?municipio=abc&ano=1900", 3548906, 2024) == "?municipio=3548906&ano=2024"
+    assert painel_app.corrigir_url("", 3548906, 2024) == "?municipio=3548906&ano=2024"
+    assert painel_app.corrigir_url("?municipio=3548906&ano=2024", 3548906, 2024) is None
+
+
+class BancoFora:
+    def consultar(self, sql, params=None):
+        import psycopg
+        raise psycopg.OperationalError("connection refused")
+
+
+def test_banco_fora_do_ar_mostra_mensagem_na_pagina():
+    assert "banco" in _textos(painel_app.criar_app(BancoFora(), CFG).layout()).lower()
+    filhos, q1 = painel_app.montar_capitulos(BancoFora(), 3548906, 2024, "SP")
+    assert q1 is None and "banco" in " ".join(_textos(f) for f in filhos).lower()

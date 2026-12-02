@@ -18,7 +18,7 @@ def montar(r: dict, ano: int) -> dict:
                             for c in redes]}]
     q4b = r.get("Q4b")
     if q4b is not None and not q4b.empty:
-        t = q4b.pivot(index="dependencia", columns="ano", values="matriculas").sort_index(axis=1)
+        t = q4b.set_index("dependencia").dropna(axis=1, how="all")
         graficos.append({"tipo": "linhas", "titulo": "Matrículas nos anos finais por rede", "casas": 0,
                          "ano_destaque": ano,
                          "paineis": [{"x": [int(a) for a in t.columns],

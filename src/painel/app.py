@@ -1,14 +1,19 @@
 """App Dash do painel: filtros de município e ano, capítulos Q1–Q8 e drill-down da Q1."""
+import logging
 from urllib.parse import parse_qs, urlencode
 
 import plotly.graph_objects as go
+import psycopg
 from dash import Dash, Input, Output, State, ctx, dcc, html, no_update
 
 from painel import capitulos, consultas, figuras
 from painel.banco import Banco
 from painel.config import Config, carregar
 
+log = logging.getLogger(__name__)
+
 GRAFICO_Q1 = {"tipo": "grafico", "capitulo": "Q1", "i": 1}
+SEM_BANCO = "Não foi possível consultar o banco do painel. Confira se ele está no ar e recarregue a página."
 FONTES = ("Fontes: microdados do Censo Escolar, Indicadores Educacionais e IDEB (INEP); "
           "SIDRA 9514 e API de Localidades (IBGE).")
 
@@ -32,6 +37,12 @@ def escrever_url(municipio: int, ano: int) -> str:
     return "?" + urlencode({"municipio": municipio, "ano": ano})
 
 
+def corrigir_url(search: str | None, municipio: int, ano: int) -> str | None:
+    """A URL canônica do recorte mostrado, ou None se a barra de endereço já a tem."""
+    canonica = escrever_url(municipio, ano)
+    return None if (search or "") == canonica else canonica
+
+
 def drill_q1(g: dict, nivel: str | None) -> go.Figure:
     if nivel is None or nivel not in g["drill"]:
         return figuras.barras(g)
@@ -45,8 +56,17 @@ def indice(caps: list[dict]) -> html.Nav:
     return html.Nav(className="indice", children=[html.A(c["rotulo"], href=f"#{c['id']}") for c in caps])
 
 
+def _sem_banco() -> html.P:
+    return html.P(SEM_BANCO, className="aviso")
+
+
 def montar_capitulos(db, municipio: int, ano: int, uf: str) -> tuple[list, dict | None]:
-    caps = capitulos.montar(consultas.resultados(db, municipio, ano, uf), ano)
+    try:
+        resultados = consultas.resultados(db, municipio, ano, uf)
+    except psycopg.Error:
+        log.exception("falha ao consultar o banco")
+        return [_sem_banco()], None
+    caps = capitulos.montar(resultados, ano)
     q1 = next((g for c in caps if c["id"] == "Q1" for g in c.get("graficos", []) if g.get("drill")), None)
     return [indice(caps), *[figuras.secao(c) for c in caps]], q1
 
@@ -61,8 +81,12 @@ def _cabecalho(filtros: list) -> html.Header:
 
 
 def layout(db, cfg: Config):
-    municipios = consultas.municipios(db)
-    anos = consultas.anos(db)
+    try:
+        municipios = consultas.municipios(db)
+        anos = consultas.anos(db)
+    except psycopg.Error:
+        log.exception("falha ao consultar o banco")
+        return html.Div([_cabecalho([]), html.Main(_sem_banco())])
     if municipios.empty or not anos:
         return html.Div([_cabecalho([]), html.Main(html.P(
             "O banco ainda não tem dados. Rode a carga (make painel-carga) e recarregue a página.",
@@ -103,7 +127,7 @@ def criar_app(db=None, cfg: Config | None = None) -> Dash:
         if ctx.triggered_id in ("municipio", "ano"):
             return no_update, no_update, escrever_url(municipio, ano)
         m, a = ler_url(search, filtros["municipios"], filtros["anos"], tuple(filtros["padrao"]))
-        return m, a, no_update
+        return m, a, corrigir_url(search, m, a) or no_update
 
     @app.callback(Output("capitulos", "children"), Output("q1", "data"),
                   Input("municipio", "value"), Input("ano", "value"), State("filtros", "data"))

@@ -72,19 +72,24 @@ def linhas(g: dict) -> go.Figure:
 
 
 def dispersao(g: dict) -> go.Figure:
+    # como na figura do relatório: cor = docências fora do grupo 1, área = matrículas
     fig = go.Figure()
-    for prioritaria, cor, nome in [(True, DESTAQUE, "Prioritárias"), (False, CONTEXTO, "Demais escolas")]:
+    maior = max(p["tamanho"] for p in g["pontos"])
+    for prioritaria, borda, nome in [(True, DESTAQUE, "Prioritárias"), (False, CONTEXTO, "Demais escolas")]:
         pts = [p for p in g["pontos"] if p["destaque"] == prioritaria]
         fig.add_trace(go.Scatter(
             x=[p["x"] for p in pts], y=[p["y"] for p in pts], mode="markers", name=nome,
-            marker={"color": cor, "size": 10},
+            marker={"color": [p["cor"] for p in pts], "coloraxis": "coloraxis",
+                    "size": [p["tamanho"] for p in pts], "sizemode": "area",
+                    "sizeref": 2 * maior / 30 ** 2, "sizemin": 4,
+                    "line": {"color": borda, "width": 2.5 if prioritaria else 0.5}},
             # o tooltip do Plotly interpreta HTML; o nome da escola vem dos dados
             text=["<br>".join([f"<b>{escape(p['rotulo'])}</b>", *map(escape, p["detalhe"])]) for p in pts],
             hovertemplate=f"%{{text}}<br>{g['eixoX']} %{{x:,.1f}}, {g['eixoY']} %{{y:,.1f}}<extra></extra>"))
     ref = g["referencias"]
     fig.add_vline(x=ref["x"], line_dash="dot", line_color=TEXTO_2)
     fig.add_hline(y=ref["y"], line_dash="dot", line_color=TEXTO_2)
-    _layout(fig, 400)
+    _layout(fig, 420, coloraxis={"colorscale": "Viridis", "colorbar": {"title": {"text": g["eixoCor"]}}})
     fig.update_xaxes(title_text=g["eixoX"])
     fig.update_yaxes(title_text=g["eixoY"])
     return fig

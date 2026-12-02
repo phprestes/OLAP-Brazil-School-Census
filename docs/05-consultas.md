@@ -129,7 +129,7 @@ O painel é um app Dash separado do pipeline, em `src/painel/`. Ele consulta o P
 | Q8 | a última edição do IDEB até o ano escolhido, na UF do município |
 | Q6 | sempre 2022, ano do Censo Demográfico; a nota avisa que o filtro não se aplica |
 
-Q5 e Q8 calculam o ano de referência uma vez só (`WITH ref AS MATERIALIZED`): sem isso, o PostgreSQL recalculava o máximo a cada linha, e a Q5 de São Paulo levava 64 s em vez de 0,4 s.
+Q5 e Q8 calculam o ano de referência uma vez só (`WITH ref AS MATERIALIZED`), no app e em `03_consultas.sql`: sem isso, o PostgreSQL recalculava o máximo a cada linha, e a Q5 levava 64 s em São Paulo e 2 s em São Carlos, em vez de menos de meio segundo.
 
 As consultas viram capítulos, na ordem das perguntas de um gestor: retrato (Q1), vagas (Q6), quem atende (Q4), fluxo (Q2), escolas prioritárias (Q5), turmas e professores (Q3), salas e equipamentos (Q7) e infraestrutura (Q8). Cada capítulo segue o mesmo roteiro de storytelling com dados:
 
@@ -145,16 +145,17 @@ As etapas e redes de cada consulta são as do relatório (por exemplo, anos fina
 
 Interação:
 
-- **Filtros:** município (com busca) e ano. O recorte fica na URL (`?municipio=3548906&ano=2024`), para compartilhar uma visão; um valor inválido na URL volta ao padrão (São Carlos, último ano).
+- **Filtros:** município (com busca) e ano. O recorte fica na URL (`?municipio=3548906&ano=2024`), para compartilhar uma visão; um valor inválido na URL volta ao padrão (São Carlos, último ano), e a URL é corrigida.
 - **Drill-down na Q1:** clicar num nível de ensino mostra as suas etapas; "Voltar aos níveis" refaz o *roll-up*.
 - **Legenda:** clicar numa rede a esconde ou mostra; passar o mouse sobre uma marca mostra o valor em formato brasileiro.
-- **Sem dados:** um capítulo sem dados para o recorte (por exemplo, sem edição do IDEB até o ano) mostra um aviso no lugar do gráfico.
+- **Sem dados:** um capítulo sem dados para o recorte (por exemplo, sem edição do IDEB até o ano) mostra um aviso no lugar do gráfico; com o banco fora do ar, a página diz isso em vez de ficar vazia.
 
 Convenções visuais:
 
 - **Cor fixa por rede** em todo o painel: Estadual, Municipal, Privada e Federal ocupam sempre as mesmas quatro cores, de uma paleta validada para daltonismo.
 - **Sem eixo duplo.** Medidas de escalas diferentes (turmas por sala e matrículas por equipamento; IDEB e abandono) ficam em gráficos lado a lado.
 - **Comparações com muitas séries viram painéis pequenos com a mesma escala:** a Q2 tem um painel por rede, e a Q3, um por etapa.
+- **Como nas figuras do relatório:** na Q5, a cor de cada escola é o percentual de docências fora do grupo 1 e a área do ponto, as matrículas; as prioritárias ganham contorno na cor de destaque. A Q4b tem as redes nas linhas e os anos de 2015 a 2025 nas colunas, e os anos sem dados saem do gráfico.
 - **Na Q8, perfis com menos de 10 escolas saem do gráfico,** mas continuam na tabela, para que uma ou duas escolas não pareçam uma tendência.
 
 **Acesso.** O app conecta como `painel_leitura`, um papel só com `SELECT`, recriado a cada carga porque `01_criar_tabelas.sql` apaga as permissões junto com as tabelas. As senhas ficam em `src/painel/.env`, fora do git (modelo em `src/painel/.env.exemplo`), e a porta só abre em `localhost`.

@@ -165,7 +165,7 @@ ORDER BY es.dependencia;
 --      agregada em separado no grão comum (escola x etapa x ano) e os
 --      resultados são juntados pelas chaves das dimensões compartilhadas.
 -- ---------------------------------------------------------------------
-WITH ref AS (                           -- última edição do IDEB com formação docente no mesmo ano
+WITH ref AS MATERIALIZED (              -- última edição do IDEB com formação docente no mesmo ano; calculada uma vez
     SELECT MAX(t.ano) AS ano
     FROM desempenhoEscolar d JOIN tempo t ON t.chaveTempo = d.chaveTempo
     WHERE d.chaveTempo IN (SELECT chaveTempo FROM formacaoDocente)
@@ -288,7 +288,7 @@ ORDER BY a.dependencia;
 --      os resultados são juntados pelos atributos da dimensão compartilhada
 --      infraestrutura. Território, ano e etapa são só filtros (slice/dice).
 -- ---------------------------------------------------------------------
-WITH ref AS (                           -- última edição do IDEB
+WITH ref AS MATERIALIZED (              -- última edição do IDEB; calculada uma vez
     SELECT MAX(t.ano) AS ano
     FROM desempenhoEscolar d JOIN tempo t ON t.chaveTempo = d.chaveTempo
 ),

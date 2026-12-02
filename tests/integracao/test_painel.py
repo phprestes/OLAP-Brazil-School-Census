@@ -39,12 +39,9 @@ def test_mesmos_numeros_do_relatorio_para_sao_carlos(db):
     ano = max(consultas.anos(db))
     app = consultas.resultados(db, SAO_CARLOS, ano, "SP")
     rel = _relatorio()
-    for nome in ["Q1a", "Q1b", "Q2", "Q3", "Q4a", "Q5", "Q6", "Q7", "Q8"]:
+    for nome in ["Q1a", "Q1b", "Q2", "Q3", "Q4a", "Q4b", "Q5", "Q6", "Q7", "Q8"]:
         assert not rel[nome].empty, nome
         _igual(app[nome], rel[nome])
-    q4b = (app["Q4b"].pivot(index="dependencia", columns="ano", values="matriculas")
-           .rename(columns=str).reset_index().rename_axis(columns=None))
-    _igual(q4b, rel["Q4b"].dropna(axis=1, how="all"))
 
 
 def test_ano_sem_dados_devolve_tabelas_vazias(db):

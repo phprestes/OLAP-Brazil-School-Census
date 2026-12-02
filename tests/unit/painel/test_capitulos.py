@@ -42,11 +42,9 @@ UF,2025,Municipal,0.7,8.0
 2025,Creche,80,,,20
 2025,Anos finais,10,70,,20
 """,
-    "Q4b": """ano,dependencia,matriculas
-2024,Estadual,8100
-2025,Estadual,8146
-2024,Municipal,850
-2025,Municipal,881
+    "Q4b": """dependencia,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025
+Estadual,,,,,,,,,,8100,8146
+Municipal,,,,,,,,,,850,881
 """,
     "Q5": """ano,nomeescola,dependencia,ideb,taxaabandono,taxadistorcao,pc_fora_grupo1,qtmatriculas
 2025,ESCOLA A,Estadual,4.0,4.0,8.0,40.0,300
@@ -151,7 +149,7 @@ def test_series_destacam_o_ano_escolhido(resultados):
     assert c["Q4"]["graficos"][1]["ano_destaque"] == 2024
 
 
-def test_quem_atende_gira_a_q4b_longa_em_redes_por_ano(resultados):
+def test_quem_atende_mostra_a_q4b_sem_os_anos_vazios(resultados):
     linhas = _montar(resultados)["Q4"]["graficos"][1]["paineis"][0]
     assert linhas["x"] == [2024, 2025]
     assert {s["nome"]: s["valores"] for s in linhas["series"]} == {
@@ -162,6 +160,8 @@ def test_escolas_prioritarias_abaixo_da_mediana_de_ideb_e_acima_da_de_abandono(r
     c = _montar(resultados)["Q5"]
     assert c["titulo"].startswith("2 escolas de anos finais combinam IDEB abaixo da mediana")
     assert [p["rotulo"] for p in c["graficos"][0]["pontos"] if p["destaque"]] == ["ESCOLA A", "ESCOLA <C>"]
+    primeira = c["graficos"][0]["pontos"][0]
+    assert (primeira["cor"], primeira["tamanho"]) == (40.0, 300.0)
 
 
 def test_ideb_de_edicao_anterior_ao_ano_escolhido_aparece_na_nota(resultados):
