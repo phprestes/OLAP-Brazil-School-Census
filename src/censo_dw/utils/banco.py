@@ -31,6 +31,12 @@ def consultar(banco: str, sql: str) -> pd.DataFrame:
     return pd.read_csv(io.StringIO(r.stdout)) if r.stdout.strip() else pd.DataFrame()
 
 
+def tem_tabela(banco: str, tabela: str) -> bool:
+    r = subprocess.run(_base(banco) + ["-At", "-c", f"SELECT to_regclass('{tabela}') IS NOT NULL"],
+                       capture_output=True, text=True, check=True)
+    return r.stdout.strip() == "t"
+
+
 def executar_arquivo(banco: str, arquivo: Path, pasta: Path | None = None):
     subprocess.run(_base(banco) + ["-f", str(Path(arquivo).resolve())], check=True, cwd=pasta,
                    env={**os.environ, "PGCLIENTENCODING": "UTF8"})

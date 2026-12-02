@@ -42,7 +42,8 @@ def taxas_por_etapa(planilhas: list[tuple], cfg: Config, spark: SparkSession) ->
             raise ValueError(f"planilha de {ano}: nenhuma coluna conhecida; atualize config/pipeline.yaml")
         itens = [{"medida": F.lit(m), "etapa": F.lit(e), "valor": numero(col(c), cfg)}
                  for c, (m, e) in presentes.items()]
-        longos.append(despivotar(df, ["coEntidade"], itens).withColumn("ano", F.lit(ano)))
+        longo = despivotar(df, ["coEntidade"], itens).filter(F.col("valor").isNotNull())
+        longos.append(longo.withColumn("ano", F.lit(ano)))
     if not longos:
         return spark.createDataFrame([], "coEntidade int, etapa string, ano int, "
                                          + ", ".join(f"{t} double" for t in TAXAS))

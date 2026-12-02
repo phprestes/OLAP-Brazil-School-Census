@@ -64,3 +64,19 @@ def test_consultas_geram_tabelas_e_graficos(cfg_carregado, tmp_path):
     assert len(list((tmp_path / "res").glob("Q*.csv"))) == 10
     assert {p.stem for p in (tmp_path / "fig").glob("*.png")} >= {"Q1a", "Q1b", "Q2", "Q3", "Q4a",
                                                                    "Q4b", "Q6", "Q7", "Q8"}
+
+
+def test_carga_cria_tabelas_em_banco_novo(cfg_carregado):
+    subprocess.run(["dropdb", "--if-exists", BANCO], check=True)
+    carga.executar(cfg_carregado, BANCO)
+    assert banco.consultar(BANCO, "SELECT COUNT(*) AS n FROM tempo")["n"][0] > 0
+
+
+def test_carga_cria_as_tabelas_num_banco_novo(cfg_carregado):
+    novo = "censo_dw_teste_novo"
+    subprocess.run(["dropdb", "--if-exists", novo], check=True)
+    try:
+        carga.executar(cfg_carregado, novo)
+        assert banco.consultar(novo, "SELECT COUNT(*) AS n FROM tempo")["n"][0] > 0
+    finally:
+        subprocess.run(["dropdb", "--if-exists", novo], check=True)

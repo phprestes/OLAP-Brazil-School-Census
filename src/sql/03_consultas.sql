@@ -55,7 +55,9 @@ JOIN etapa e       ON e.chaveEtapa = f.chaveEtapa
 JOIN ref           ON ref.ano = t.ano
 WHERE l.codMunicipio = 3548906
 GROUP BY t.ano, ROLLUP (e.nivel, e.etapaDetalhada)
-ORDER BY e.nivel NULLS LAST, e.etapaDetalhada NULLS FIRST;
+-- etapas na ordem escolar (chaveEtapa); subtotal ao fim de cada nível, total por último
+ORDER BY GROUPING(e.nivel), MIN(MIN(e.chaveEtapa)) OVER (PARTITION BY e.nivel),
+         GROUPING(e.etapaDetalhada), MIN(e.chaveEtapa);
 
 -- ---------------------------------------------------------------------
 -- Q2   ROLL-UP na hierarquia de localizacao (município -> UF): abandono e

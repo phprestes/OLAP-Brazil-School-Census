@@ -34,8 +34,8 @@ teste-integrado:
 sinteticos:
 	$(PY) -m tests.sinteticos tests/data
 
-RELATORIO = cd docs/relatorio/02 && mkdir -p .build && pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.build main.tex >/dev/null
+TEX = pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.build main.tex >/dev/null
 
 relatorio:
-	$(RELATORIO) && cp referencias.bib .build/ && (cd docs/relatorio/02/.build && bibtex main >/dev/null)
-	$(RELATORIO) && $(RELATORIO) && echo docs/relatorio/02/.build/main.pdf
+	cd docs/relatorio/02 && mkdir -p .build && cp referencias.bib .build/ && $(TEX) \
+	  && (cd .build && bibtex main >/dev/null) && $(TEX) && $(TEX) && echo docs/relatorio/02/.build/main.pdf

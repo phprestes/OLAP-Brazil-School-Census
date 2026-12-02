@@ -6,8 +6,7 @@ from censo_dw.log import log
 
 def executar(cfg: Config, nome_banco: str, criar_tabelas: bool = False):
     banco.criar(nome_banco)
-    tem_tabelas = banco.consultar(nome_banco, "SELECT to_regclass('public.tempo') IS NOT NULL AS t")["t"][0]
-    if criar_tabelas or not tem_tabelas:
+    if criar_tabelas or not banco.tem_tabela(nome_banco, "public.atendimentoescolar"):
         log.info("C1 criando tabelas em %s", nome_banco)
         banco.executar_arquivo(nome_banco, SQL / "01_criar_tabelas.sql")
     log.info("C1 carregando %s em %s", cfg.gold_csv, nome_banco)

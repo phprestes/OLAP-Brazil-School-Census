@@ -19,6 +19,23 @@ def _periodo(df: pd.DataFrame) -> str:
     return "–".join(map(str, [anos[0], anos[-1]] if len(anos) > 1 else anos))
 
 
+def rotulo(serie) -> str:
+    return " – ".join(serie) if isinstance(serie, tuple) else str(serie)
+
+
+def eixo_de_anos(ax, anos):
+    anos = sorted({int(a) for a in anos})
+    ax.set_xticks(anos)
+    ax.set_xticklabels([str(a) for a in anos])
+    ax.set_xlabel("")
+
+
+def _legenda_fora(ax, titulo: str, series=None):
+    handles, rotulos = ax.get_legend_handles_labels()
+    ax.legend(handles, [rotulo(r) for r in (series if series is not None else rotulos)], title=titulo, fontsize=8,
+              loc="upper left", bbox_to_anchor=(1.01, 1))
+
+
 def _salvar(destino: Path):
     plt.tight_layout()
     plt.savefig(destino, dpi=150)
@@ -27,9 +44,10 @@ def _salvar(destino: Path):
 
 def matriculas_por_nivel_e_territorio(df, destino):
     piv = df.pivot(index="territorio", columns="nivel", values="matriculas")
-    ax = (piv.div(piv.sum(axis=1), axis=0) * 100).plot.barh(stacked=True)
+    ax = (piv.div(piv.sum(axis=1), axis=0) * 100).plot.barh(stacked=True, figsize=(9, 3.5))
     ax.set_title(f"Q1a: distribuição das matrículas por nível (%), {_periodo(df)}")
     ax.set_ylabel("")
+    _legenda_fora(ax, "Nível")
     _salvar(destino)
 
 
@@ -47,7 +65,8 @@ def abandono_por_rede(df, destino):
     for (nivel, rede), g in df.groupby(["nivel", "dependencia"]):
         ax.plot(g["ano"], g["abandono"], marker="o", label=f"{nivel} ({rede})")
     ax.set_title("Q2: taxa de abandono nos anos finais (%)")
-    ax.legend(fontsize=7, ncol=2)
+    eixo_de_anos(ax, df["ano"])
+    _legenda_fora(ax, "Nível (rede)")
     ax.grid(alpha=.3)
     _salvar(destino)
 
@@ -56,6 +75,8 @@ def turmas_por_rede_e_etapa(df, destino):
     d = df.pivot_table(index="ano", columns=["dependencia", "etapadetalhada"], values="turmas")
     ax = d.plot(marker="o", figsize=(9, 4))
     ax.set_title("Q3: turmas por rede e etapa, São Carlos")
+    eixo_de_anos(ax, d.index)
+    _legenda_fora(ax, "Rede – etapa", list(d.columns))
     ax.grid(alpha=.3)
     _salvar(destino)
 
@@ -64,6 +85,10 @@ def participacao_das_redes_por_etapa(df, destino):
     d = df.drop(columns="ano").set_index("etapadetalhada").fillna(0)
     ax = d.div(d.sum(axis=1), axis=0).mul(100).plot.barh(stacked=True, figsize=(9, 4))
     ax.set_title(f"Q4a: participação de cada rede por etapa (%), São Carlos, {_periodo(df)}")
+    ax.set_ylabel("")
+    handles, rotulos = ax.get_legend_handles_labels()
+    ax.legend(handles, [r.capitalize() for r in rotulos], title="Rede", fontsize=8,
+              loc="upper left", bbox_to_anchor=(1.01, 1))
     _salvar(destino)
 
 
@@ -71,6 +96,7 @@ def matriculas_por_rede_no_tempo(df, destino):
     d = df.set_index("dependencia").T.dropna(how="all")
     ax = d.plot(marker="o", figsize=(9, 4))
     ax.set_title("Q4b: matrículas nos anos finais por rede, São Carlos")
+    ax.legend(title="Rede")
     ax.grid(alpha=.3)
     _salvar(destino)
 
@@ -112,6 +138,7 @@ def salas_e_equipamentos(df, destino):
 def resultados_por_infraestrutura(df, destino):
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11, 4.5))
     df.pivot(index="perfil", columns="dependencia", values="ideb_medio").plot.barh(ax=a1)
+    a1.legend(title="Rede", fontsize=8)
     df.pivot(index="perfil", columns="dependencia", values="abandono").plot.barh(ax=a2, legend=False)
     a1.set_title("IDEB médio")
     a2.set_title("Taxa de abandono (%)")

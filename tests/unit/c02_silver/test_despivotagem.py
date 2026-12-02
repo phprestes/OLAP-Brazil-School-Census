@@ -32,7 +32,7 @@ def test_taxas_juntam_rendimento_e_distorcao(spark, cfg):
     assert (af.ano, af.taxaAprovacao, af.taxaReprovacao, af.taxaAbandono, af.taxaDistorcao) == \
         (2024, 90.0, 7.5, 2.5, 15.2)
     assert linhas[(2, "Anos finais")].taxaAprovacao is None
-    assert linhas[(1, "Ensino médio")].taxaAprovacao is None
+    assert (1, "Ensino médio") not in linhas          # só "--": sem dado, sem linha
     assert t.columns == ["coEntidade", "etapa", "ano"] + TAXAS
 
 

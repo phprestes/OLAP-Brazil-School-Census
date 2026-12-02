@@ -42,3 +42,20 @@ def test_consulta_vazia_nao_gera_grafico(tmp_path):
     r["Q6"] = r["Q6"].iloc[0:0]
     gerar_graficos(r, tmp_path)
     assert not (tmp_path / "Q6.png").exists()
+
+
+def test_rotulo_de_serie_composta():
+    from censo_dw.c04_serving.consultas import rotulo
+    assert rotulo(("Estadual", "Anos finais")) == "Estadual – Anos finais"
+    assert rotulo("Estadual") == "Estadual"
+
+
+def test_eixo_de_anos_so_com_inteiros():
+    import matplotlib.pyplot as plt
+
+    from censo_dw.c04_serving.consultas import eixo_de_anos
+    _, ax = plt.subplots()
+    ax.plot([2022, 2023, 2024, 2025], [1, 2, 3, 4])
+    eixo_de_anos(ax, [2022, 2023, 2024, 2025])
+    assert [t.get_text() for t in ax.get_xticklabels()] == ["2022", "2023", "2024", "2025"]
+    plt.close("all")

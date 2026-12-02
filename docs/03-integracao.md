@@ -62,7 +62,7 @@ As linhas de F2 e F3 recebem as chaves da escola no Censo do mesmo ano.
 | Origem | Colunas | Linhas geradas |
 |---|---|---|
 | F1 | `QT_MAT_<etapa>`, `QT_TUR_<etapa>`, `QT_DOC_<etapa>` | (escola, etapa, ano); matrícula zero ou nula não gera linha |
-| F2 rendimento e distorção | uma coluna por medida e etapa | (escola, etapa, ano), com uma coluna por taxa |
+| F2 rendimento e distorção | uma coluna por medida e etapa | (escola, etapa, ano), com uma coluna por taxa; célula nula (`--`) não gera linha |
 | F2 AFD | `<etapa>_CAT_<grupo>` | (escola, etapa, grupo, ano); grupo nulo não gera linha |
 | F3 | `VL_<medida>_<edição>` | (escola, etapa, edição); edição sem nenhum resultado não gera linha |
 
