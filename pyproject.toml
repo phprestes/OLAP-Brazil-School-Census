@@ -1,0 +1,13 @@
+[project]
+name = "censo-dw"
+version = "2.0.0"
+description = "Data warehouse do Censo Escolar (SCC0245): ETL em PySpark e PostgreSQL"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+markers = ["banco: precisa de um PostgreSQL (pgserver ou PGDATABASE)"]

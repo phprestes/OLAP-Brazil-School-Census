@@ -19,12 +19,18 @@ Termos que aparecem na documentação.
 | **IDEB** | Índice de Desenvolvimento da Educação Básica, de 0 a 10: nota padronizada do SAEB (N) vezes o indicador de rendimento (P). O INEP publica o valor por escola, rede, município, UF e Brasil. |
 | **LAI / LGPD** | Lei de Acesso à Informação (12.527/2011) e Lei Geral de Proteção de Dados Pessoais (13.709/2018); motivam a divulgação dos microdados apenas ao nível de escola. |
 | **SIDRA** | Sistema IBGE de Recuperação Automática: banco de tabelas do IBGE, consultável por API; a tabela 9514 traz a população do Censo 2022 por município e idade simples. |
-| **Medalhão** | Organização em camadas: Bronze (fonte como foi publicada), Silver (dados limpos e padronizados), Gold (modelo para análise). |
-| **Lakehouse** | Arquitetura que combina o armazenamento de arquivos de um *data lake* com tabelas transacionais de um *data warehouse*. |
+| **Medalhão** | Organização do *lake* em camadas numeradas: `01_bronze` (fonte como foi publicada, mais cópia fiel em Parquet), `02_silver` (dados limpos, integrados e despivotados), `03_gold` (modelo dimensional). Ver [`04-arquitetura-medalhao.md`](04-arquitetura-medalhao.md). |
+| **Lakehouse** | Arquitetura que guarda os dados em arquivos de um *data lake* (aqui, Parquet) organizados em camadas e entrega o resultado a um banco de consulta (aqui, o PostgreSQL, na camada *serving*). |
+| **ELT** | *Extract, Load, Transform*: os arquivos são extraídos, carregados sem alteração (bronze) e só então transformados. |
+| **Parquet** | Formato de arquivo colunar e comprimido; uma leitura traz só as colunas usadas. |
+| **Serving** | Camada de consulta: o PostgreSQL que recebe a gold e responde às consultas Q1 a Q8. |
+| **C4** | Modelo de diagramas de arquitetura de software (contexto, contêineres, componentes, código); o relatório 02 usa o nível de contêineres. |
+| **Constelação de fatos** | Conjunto de esquemas estrela que compartilham dimensões; aqui, as 5 estrelas. |
+| **Drill-across** | Operação que compara medidas de tabelas de fatos distintas por pelo menos uma dimensão em comum; cada estrela é agregada em separado e os resultados são juntados. |
 | **Grão** | O que exatamente uma linha da tabela de fatos representa. |
-| **Dimensão conformada** | Dimensão com os mesmos atributos, hierarquias e valores em todas as estrelas que a usam; permite o *drill-across*. `localizacao` é a versão reduzida da hierarquia geográfica de `escola`, a partir do município. |
+| **Dimensão conformada** | Dimensão com os mesmos atributos, hierarquias e valores em todas as estrelas que a usam; permite o *drill-across*. Aqui, `tempo`, `escola`, `localizacao`, `etapa` e `infraestrutura`. |
 | **Dimensão bugiganga (*junk*)** | Dimensão pequena que agrupa indicadores de baixa cardinalidade; aqui, `infraestrutura`. |
-| **Dimensão que muda lentamente** | Dimensão cujos atributos mudam às vezes; aqui, `escola` ganha uma nova tupla a cada versão cadastral. |
+| **Dimensão que muda lentamente (SCD)** | Dimensão cujos atributos mudam às vezes. Na técnica 2 (tipo 2), cada mudança gera uma nova tupla com nova chave artificial; aqui, `escola` ganha uma versão quando nome, zona ou dependência mudam. |
 | **Dimensão degenerada** | Identificador mantido na tabela de fatos, sem tabela de dimensão própria; não usada no modelo. |
 | **Fato sem fato** | Tabela de fatos sem medida numérica, que registra só a ocorrência; não usada no modelo. |
-| **Aditivo, semiaditivo, não aditivo** | Medida que se soma em todas as dimensões; só em algumas (por exemplo, não no tempo ou não entre etapas); ou em nenhuma (taxas, médias). |
+| **Aditivo, semiaditivo, não aditivo** | Medida que se soma em todas as dimensões (`qtMatriculas`, `qtTurmas`); só em algumas (estoques como `qtPessoas` e salas não se somam no tempo; `qtDocentes` não se soma entre etapas); ou em nenhuma (taxas, notas, IDEB, `pcDocencias`). |

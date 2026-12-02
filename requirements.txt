@@ -1,7 +1,10 @@
 pyspark>=3.5
-pandas>=2.0   # leitura das planilhas Excel (ingestão), gráficos e dados sintéticos
+pandas>=2.0,<3    # PySpark ainda não suporta pandas 3
 numpy
-openpyxl
+openpyxl          # leitura das planilhas do INEP (E2)
+xlrd              # planilhas .xls antigas de F2
 requests
+certifi
+pyyaml
 matplotlib
-xlrd   # só para planilhas .xls antigas de F2
+pytest

@@ -1,0 +1,191 @@
+# Configuração única do pipeline (lida por censo_dw/config.py).
+# Detalhes de cada item: docs/04-arquitetura-medalhao.md e docs/03-integracao.md.
+
+periodo:
+  anos: [2022, 2025]          # intervalo fechado; projetado para 2015–2025, testado com 2022–2025
+
+recorte:
+  ufs: [35]                   # códigos IBGE; lista vazia = Brasil inteiro
+  municipios: []              # códigos IBGE de 7 dígitos; vazio = todos os municípios das UFs
+
+pastas:
+  dados: dados                # 01_bronze/, 02_silver/ e 03_gold/ ficam aqui
+  resultados: resultados      # CSVs das consultas
+  figuras: docs/relatorio/02/figuras
+
+banco:
+  nome: censo_dw
+
+spark:
+  master: local[*]
+  memoria_driver: 4g
+  particoes: 16
+
+http:
+  tentativas: 5
+  espera_inicial: 10          # segundos; dobra a cada tentativa
+  # download.inep.gov.br não envia o intermediário da RNP; ele é somado ao
+  # repositório do certifi e a verificação TLS continua ligada
+  certificado_intermediario: rnp.pem
+
+fontes:
+  f1:                         # microdados do Censo Escolar
+    url: https://download.inep.gov.br/dados_abertos/microdados_censo_escolar_{ano}.zip
+    url_por_ano:
+      2025: https://download.inep.gov.br/dados_abertos/microdados_censo_escolar_2025_.zip
+    csv_unico: microdados_ed_basica_{ano}.csv
+    # a partir de 2025: uma tabela por assunto, todas com uma linha por escola
+    tabelas:
+      escola: tabela_escola_{ano}
+      matricula: tabela_matricula_{ano}
+      turma: tabela_turma_{ano}
+      docente: tabela_docente_{ano}
+    separador: ";"
+    codificacao: ISO-8859-1
+
+  f2:                         # indicadores educacionais por escola (ano = ano letivo)
+    base: https://download.inep.gov.br/informacoes_estatisticas/indicadores_educacionais
+    rendimento:
+      url: "{base}/{ano}/tx_rend_escolas_{ano}.zip"
+      url_por_ano:
+        2015: "{base}/2015/taxa_rendimento/tx_rendimento_escolas_2015.zip"
+        2016: "{base}/2016/TAXA_REND_2016_ESCOLAS.zip"
+        2017: "{base}/2017/TAXA_REND_2017_ESCOLAS.zip"
+        2018: "{base}/2018/TX_REND_ESCOLAS_2018.zip"
+    distorcao:
+      url: "{base}/{ano}/TDI_{ano}_ESCOLAS.zip"
+      url_por_ano:
+        2015: "{base}/2015/distorcao_idade_serie/tdi_escolas_2015.zip"
+    afd:
+      url: "{base}/{ano}/AFD_{ano}_ESCOLAS.zip"
+      primeiro_ano: 2016
+    colunas_codigo_escola: [CO_ENTIDADE, PK_COD_ENTIDADE, COD_ENTIDADE]
+
+  f3:                         # IDEB por escola; a edição mais recente traz todas
+    url: https://download.inep.gov.br/ideb/resultados/divulgacao_{etapa}_escolas_{edicao}.zip
+    edicao: 2025
+    etapas:
+      anos_iniciais: Anos iniciais
+      anos_finais: Anos finais
+      ensino_medio: Ensino médio
+    colunas_codigo_escola: [ID_ESCOLA, CO_ENTIDADE]
+    medidas:                  # prefixo VL_<medida>_<edição> -> medida
+      VL_NOTA_MATEMATICA: notaMatematica
+      VL_NOTA_PORTUGUES: notaPortugues
+      VL_NOTA_MEDIA: notaPadronizada
+      VL_INDICADOR_REND: indicadorRendimento
+      VL_OBSERVADO: ideb
+
+  f4:                         # IBGE
+    localidades: https://servicodados.ibge.gov.br/api/v1/localidades/municipios
+    # v/93 população residente; c287 idade (todas); c286/113635 forma de declaração Total
+    sidra: https://apisidra.ibge.gov.br/values/t/9514/n6/{municipios}/v/93/p/2022/c287/all/c286/113635
+    sidra_lote: 100           # municípios por chamada
+    data_referencia: 2022-07-31
+
+# T1: valores que significam ausência
+nulos: ["--", "***", "ND", "-", "", "nan", "None"]
+codigos_nulos: [88888]
+
+# T3: de-para coluna -> etapa
+etapas_f1:                    # sufixo de QT_MAT_*, QT_TUR_*, QT_DOC_*
+  INF_CRE: Creche
+  INF_PRE: Pré-escola
+  FUND_AI: Anos iniciais
+  FUND_AF: Anos finais
+  MED: Ensino médio
+  EJA_FUND: EJA fundamental
+  EJA_MED: EJA médio
+
+# totais por nível publicados no próprio F1, usados na conferência do C2
+totais_nivel_f1:
+  QT_MAT_INF: Educação infantil
+  QT_MAT_FUND: Ensino fundamental
+
+rendimento:                   # coluna -> [medida, etapa]; nomes de 2021+ e até 2020
+  1_CAT_FUN_AI: [taxaAprovacao, Anos iniciais]
+  1_CAT_FUN_AF: [taxaAprovacao, Anos finais]
+  1_CAT_MED: [taxaAprovacao, Ensino médio]
+  2_CAT_FUN_AI: [taxaReprovacao, Anos iniciais]
+  2_CAT_FUN_AF: [taxaReprovacao, Anos finais]
+  2_CAT_MED: [taxaReprovacao, Ensino médio]
+  3_CAT_FUN_AI: [taxaAbandono, Anos iniciais]
+  3_CAT_FUN_AF: [taxaAbandono, Anos finais]
+  3_CAT_MED: [taxaAbandono, Ensino médio]
+  tap_F14: [taxaAprovacao, Anos iniciais]
+  tap_F04: [taxaAprovacao, Anos finais]
+  tap_MED: [taxaAprovacao, Ensino médio]
+  tre_F14: [taxaReprovacao, Anos iniciais]
+  tre_F04: [taxaReprovacao, Anos finais]
+  tre_MED: [taxaReprovacao, Ensino médio]
+  tab_F14: [taxaAbandono, Anos iniciais]
+  tab_F04: [taxaAbandono, Anos finais]
+  tab_MED: [taxaAbandono, Ensino médio]
+
+distorcao:
+  FUN_AI_CAT_0: [taxaDistorcao, Anos iniciais]
+  FUN_AF_CAT_0: [taxaDistorcao, Anos finais]
+  MED_CAT_0: [taxaDistorcao, Ensino médio]
+  TDI_F14: [taxaDistorcao, Anos iniciais]
+  TDI_F58: [taxaDistorcao, Anos finais]
+  TDI_MED: [taxaDistorcao, Ensino médio]
+
+# AFD: colunas <etapa>_CAT_<grupo>; a educação infantil (INF_*) não separa
+# creche e pré-escola e fica fora
+etapas_afd:
+  FUN_AI: Anos iniciais
+  FUN_AF: Anos finais
+  MED: Ensino médio
+  EJA_FUN: EJA fundamental
+  EJA_MED: EJA médio
+
+escola:
+  colunas: [NU_ANO_CENSO, CO_ENTIDADE, NO_ENTIDADE, CO_MUNICIPIO, TP_DEPENDENCIA, TP_LOCALIZACAO]
+  dependencia: {1: Federal, 2: Estadual, 3: Municipal, 4: Privada}
+  zona: {1: Urbana, 2: Rural}
+
+infraestrutura:               # dimensão bugiganga: coluna IN_* -> atributo
+  IN_BIBLIOTECA: temBiblioteca
+  IN_LABORATORIO_CIENCIAS: temLabCiencias
+  IN_LABORATORIO_INFORMATICA: temLabInformatica
+  IN_QUADRA_ESPORTES: temQuadra
+  IN_INTERNET: temInternet
+  IN_BANDA_LARGA: temBandaLarga
+  IN_ALIMENTACAO: temAlimentacao
+  IN_AGUA_REDE_PUBLICA: temAguaRedePublica
+  IN_ENERGIA_REDE_PUBLICA: temEnergiaRedePublica
+  IN_ESGOTO_REDE_PUBLICA: temEsgotoRedePublica
+
+medidas_infraestrutura:       # estrela 5: coluna -> medida
+  QT_SALAS_UTILIZADAS: qtSalasUtilizadas
+  QT_EQUIP_DVD: qtEquipDvd
+  QT_EQUIP_SOM: qtEquipSom
+  QT_EQUIP_TV: qtEquipTv
+  QT_EQUIP_MULTIMIDIA: qtEquipMultimidia
+
+etapas:                       # [etapaDetalhada, nivel, faixaEtariaReferencia]
+  - [Creche, Educação infantil, 0-3]
+  - [Pré-escola, Educação infantil, 4-5]
+  - [Anos iniciais, Ensino fundamental, 6-10]
+  - [Anos finais, Ensino fundamental, 11-14]
+  - [Ensino médio, Ensino médio, 15-17]
+  - [EJA fundamental, EJA, null]
+  - [EJA médio, EJA, null]
+
+grupos_adequacao:             # Nota Técnica INEP nº 020/2014
+  1: Licenciatura na disciplina, ou bacharelado com complementação pedagógica
+  2: Bacharelado na disciplina, sem complementação pedagógica
+  3: Licenciatura em outra área
+  4: Outra formação superior
+  5: Sem curso superior completo
+
+idade_maxima: 17
+
+fases:                        # último ano de cada fase
+  pré-pandemia: 2019
+  pandemia: 2021
+  pós-pandemia: 9999
+
+# data de referência do Censo por ano, quando o Leia-me informar; senão,
+# última quarta-feira de maio
+datas_referencia_censo: {}

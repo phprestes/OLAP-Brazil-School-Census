@@ -1,15 +1,15 @@
 -- =====================================================================
--- Consultas analíticas (numeração da primeira entrega)
--- Uso: psql -d censo_dw -f sql/03_consultas.sql
+-- Consultas analíticas Q1 a Q8 (docs/05-consultas.md)
+-- Uso: make consultas   (censo_dw/analise.py executa cada bloco Qx e gera
+--      os gráficos), ou psql -d censo_dw -f sql/03_consultas.sql
 -- Parâmetros de exemplo: São Carlos (SP), código IBGE 3548906.
 --
--- Ano das consultas que comparam num mesmo momento (Q1a, Q1b, Q4a, Q7):
--- o último ano carregado em atendimentoEscolar. Fixar o ano é um slice na
--- dimensão tempo, necessário porque matrículas, turmas e salas são estoques
--- (semiaditivas no tempo). Q5 e Q8 usam a última edição do IDEB (bienal).
--- Q6 fica em 2022, ano do Censo Demográfico. Q2, Q3 e Q4b percorrem todos
--- os anos. Cada consulta devolve a coluna ano, para o resultado dizer a
--- que ano se refere.
+-- Q1a, Q1b, Q4a e Q7 mostram um retrato: o último ano carregado. As
+-- matrículas e turmas são aditivas no tempo, mas a soma de anos conta
+-- registros de vários Censos; as salas (Q7) são estoque. Q5 usa a última
+-- edição do IDEB com formação docente; Q8, a última edição do IDEB. Q6 fica
+-- em 2022, ano do Censo Demográfico. Q2, Q3 e Q4b percorrem todos os anos.
+-- Cada consulta devolve a coluna ano.
 -- =====================================================================
 
 -- ---------------------------------------------------------------------
@@ -39,8 +39,8 @@ HAVING GROUPING(l.uf) = 1
 ORDER BY e.nivel, GROUPING(l.uf) DESC, GROUPING(l.municipio) DESC;
 
 -- ---------------------------------------------------------------------
--- Q1b  DRILL-DOWN na hierarquia de etapa (nível -> etapa detalhada) e
---      de localizacao para escola, dentro de São Carlos, no último ano.
+-- Q1b  DRILL-DOWN na hierarquia de etapa (nível -> etapa detalhada),
+--      dentro de São Carlos (nível município de localizacao), no último ano.
 -- ---------------------------------------------------------------------
 WITH ref AS (                           -- último ano carregado
     SELECT MAX(t.ano) AS ano
@@ -58,9 +58,9 @@ GROUP BY t.ano, ROLLUP (e.nivel, e.etapaDetalhada)
 ORDER BY e.nivel NULLS LAST, e.etapaDetalhada NULLS FIRST;
 
 -- ---------------------------------------------------------------------
--- Q2   ROLL-UP: abandono e distorção nos anos finais, por rede e ano,
---      no município e na UF. Taxas não aditivas: média
---      ponderada por qtMatriculas, sem as linhas com taxa nula.
+-- Q2   ROLL-UP na hierarquia de localizacao (município -> UF): abandono e
+--      distorção nos anos finais, por rede e ano. Taxas não aditivas: média
+--      ponderada por qtMatriculas da mesma linha, sem as linhas com taxa nula.
 -- ---------------------------------------------------------------------
 WITH base AS (
     SELECT t.ano, es.dependencia, l.codMunicipio, l.uf,
@@ -131,7 +131,9 @@ ORDER BY e.chaveEtapa;
 -- ---------------------------------------------------------------------
 -- Q4b  PIVOT, visão girada: redes nas linhas, anos nas colunas
 --      (matrículas dos anos finais em São Carlos). Mesmos dados e
---      mesmo nível de agregação; só muda a orientação.
+--      mesmo nível de agregação; só muda a orientação. O SQL precisa de
+--      colunas fixas: vão de 2015 a 2025 (período do projeto), e as
+--      colunas sem dados são retiradas no gráfico.
 -- ---------------------------------------------------------------------
 SELECT es.dependencia,
        SUM(f.qtMatriculas) FILTER (WHERE t.ano = 2015) AS "2015",
@@ -232,34 +234,42 @@ ORDER BY l.municipio, mat.chaveEtapa;
 -- ---------------------------------------------------------------------
 -- Q7   DRILL-ACROSS (Estrelas 1 e 5): turmas e matrículas por sala de aula
 --      utilizada e matrículas por equipamento multimídia, por rede, em
---      São Carlos, no último ano carregado. As razões são calculadas depois das somas, e só
---      entram escolas que informaram salas, para numerador e denominador
+--      São Carlos, no último ano carregado. As razões são calculadas depois
+--      das somas, e cada razão usa só as escolas que informaram o seu
+--      denominador (salas ou equipamentos), para numerador e denominador
 --      virem do mesmo conjunto de escolas.
 -- ---------------------------------------------------------------------
 WITH ref AS (                           -- último ano carregado
     SELECT MAX(t.ano) AS ano
     FROM atendimentoEscolar f JOIN tempo t ON t.chaveTempo = f.chaveTempo
 ),
+informou AS (                           -- o que cada escola informou no ano
+    SELECT chaveTempo, chaveEscola,
+           qtSalasUtilizadas > 0          AS salas,
+           qtEquipMultimidia IS NOT NULL  AS multimidia
+    FROM infraestruturaEscola
+),
 atend AS (                              -- Estrela 1
     SELECT f.chaveTempo, f.chaveLocalizacao, es.dependencia,
-           SUM(f.qtTurmas) AS turmas, SUM(f.qtMatriculas) AS matriculas
-    FROM atendimentoEscolar f JOIN escola es ON es.chaveEscola = f.chaveEscola
-    WHERE EXISTS (SELECT 1 FROM infraestruturaEscola i
-                  WHERE i.chaveTempo = f.chaveTempo AND i.chaveEscola = f.chaveEscola
-                    AND i.qtSalasUtilizadas > 0)
+           SUM(f.qtTurmas)     FILTER (WHERE inf.salas)      AS turmas,
+           SUM(f.qtMatriculas) FILTER (WHERE inf.salas)      AS matriculas,
+           SUM(f.qtMatriculas) FILTER (WHERE inf.multimidia) AS matriculas_multimidia
+    FROM atendimentoEscolar f
+    JOIN escola es    ON es.chaveEscola = f.chaveEscola
+    JOIN informou inf ON inf.chaveTempo = f.chaveTempo AND inf.chaveEscola = f.chaveEscola
     GROUP BY 1, 2, 3
 ),
 infra AS (                              -- Estrela 5
     SELECT f.chaveTempo, f.chaveLocalizacao, es.dependencia,
-           SUM(f.qtSalasUtilizadas) AS salas, SUM(f.qtEquipMultimidia) AS multimidia
+           SUM(f.qtSalasUtilizadas) FILTER (WHERE f.qtSalasUtilizadas > 0) AS salas,
+           SUM(f.qtEquipMultimidia) AS multimidia
     FROM infraestruturaEscola f JOIN escola es ON es.chaveEscola = f.chaveEscola
-    WHERE f.qtSalasUtilizadas > 0
     GROUP BY 1, 2, 3
 )
 SELECT t.ano, a.dependencia, a.turmas, a.matriculas, i.salas, i.multimidia,
        ROUND(a.turmas::numeric     / NULLIF(i.salas, 0), 2)      AS turmas_por_sala,
        ROUND(a.matriculas::numeric / NULLIF(i.salas, 0), 1)      AS matriculas_por_sala,
-       ROUND(a.matriculas::numeric / NULLIF(i.multimidia, 0), 1) AS matriculas_por_multimidia
+       ROUND(a.matriculas_multimidia::numeric / NULLIF(i.multimidia, 0), 1) AS matriculas_por_multimidia
 FROM atend a
 JOIN infra i       USING (chaveTempo, chaveLocalizacao, dependencia)
 JOIN tempo t       ON t.chaveTempo = a.chaveTempo
@@ -269,7 +279,7 @@ WHERE l.codMunicipio = 3548906
 ORDER BY a.dependencia;
 
 -- ---------------------------------------------------------------------
--- Q8   DRILL-ACROSS PELA DIMENSÃO BUGIGANGA (Estrelas 1 e 2): IDEB e taxa
+-- Q8   DRILL-ACROSS pela dimensão bugiganga (Estrelas 1 e 2): IDEB e taxa
 --      de abandono nos anos finais por perfil de infraestrutura (biblioteca
 --      x banda larga) e rede, na UF (SP), na última edição do IDEB. Cada estrela é agregada
 --      em separado por perfil e rede, com média ponderada pelas matrículas;

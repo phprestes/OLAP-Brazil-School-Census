@@ -3,15 +3,16 @@
 -- Estrelas: 1 atendimentoEscolar, 2 desempenhoEscolar, 3 formacaoDocente,
 --           4 populacao, 5 infraestruturaEscola
 -- SGBD: PostgreSQL 14 ou superior
--- Uso: psql -d censo_dw -f sql/01_criar_tabelas.sql
+-- Uso: make banco   (ou psql -d censo_dw -f sql/01_criar_tabelas.sql)
 -- =====================================================================
--- As chaves artificiais são geradas pelo ETL (etl/transformar.py), que
--- precisa delas para trocar os códigos naturais nas tabelas de fatos.
+-- As chaves artificiais vêm do passo T4 (censo_dw/transformacao/dimensoes.py),
+-- que precisa delas para trocar os códigos naturais nas tabelas de fatos.
 
 DROP TABLE IF EXISTS atendimentoEscolar, desempenhoEscolar, formacaoDocente,
                      populacao, infraestruturaEscola CASCADE;
 DROP TABLE IF EXISTS tempo, escola, localizacao, etapa, infraestrutura,
                      grupoAdequacao, faixaEtaria CASCADE;
+DROP SCHEMA IF EXISTS conferencia CASCADE;
 
 -- ----------------------------- dimensões ------------------------------
 
@@ -140,4 +141,24 @@ CREATE TABLE populacao (
     chaveFaixaEtaria INTEGER NOT NULL REFERENCES faixaEtaria,
     qtPessoas        INTEGER NOT NULL CHECK (qtPessoas >= 0),         -- semiaditiva
     PRIMARY KEY (chaveTempo, chaveLocalizacao, chaveFaixaEtaria)
+);
+
+-- ------------------- totais das fontes para o passo C2 -----------------
+-- Fora do esquema estrela: só servem para conferir a carga (sql/04_validar.sql).
+
+CREATE SCHEMA conferencia;
+
+CREATE TABLE conferencia.matriculas (         -- QT_MAT_INF e QT_MAT_FUND de F1
+    codMunicipio INTEGER     NOT NULL,
+    ano          SMALLINT    NOT NULL,
+    nivel        VARCHAR(20) NOT NULL,
+    matriculas   BIGINT      NOT NULL,
+    PRIMARY KEY (codMunicipio, ano, nivel)
+);
+
+CREATE TABLE conferencia.populacao (          -- grupos de idade publicados pelo SIDRA
+    codMunicipio INTEGER    NOT NULL,
+    faixa        VARCHAR(5) NOT NULL,         -- 0-4, 5-9, 10-14
+    pessoas      BIGINT     NOT NULL,
+    PRIMARY KEY (codMunicipio, faixa)
 );

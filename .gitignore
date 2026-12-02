@@ -1,14 +1,13 @@
 # Dados nunca entram no repositório (licença CC BY-ND do INEP e volume).
-# Brutos, staging e tratados são recriados pelos scripts de etl/.
+# As camadas bronze, silver e gold são recriadas pelos scripts de pipeline/.
 dados/
 *.parcial
 
-# Teste com dados sintéticos (tests/gerar_dados_sinteticos.py)
+# Dados sintéticos (tests/sinteticos.py)
 tests/dados/
-tests/resultados/
 
-# Resultados das consultas (gerados por analise/graficos.py)
-analise/resultados/
+# Tabelas das consultas (pipeline/07_consultas.py); os gráficos vão para o relatório
+resultados/
 
 # Editor e sistema
 .vscode/
