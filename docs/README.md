@@ -8,7 +8,7 @@ Os documentos numerados seguem a ordem de leitura: dos dados e perguntas ao mode
 | [`02-modelagem.md`](02-modelagem.md) | processos de negócio, grão, as 5 estrelas, dimensões, medidas e agregação |
 | [`03-integracao.md`](03-integracao.md) | regras de T1 a T3: limpeza, conflitos de nome, valor e layout, despivotagem e tempo |
 | [`04-arquitetura-medalhao.md`](04-arquitetura-medalhao.md) | lakehouse (bronze, silver, gold) e serving, passos E1 a C2, estrutura do repositório e execução |
-| [`05-consultas.md`](05-consultas.md) | as 8 consultas, com a operação OLAP, as estrelas, a junção e a decisão que apoiam |
+| [`05-consultas.md`](05-consultas.md) | as 8 consultas, com a operação OLAP, as estrelas, a junção e a decisão que apoiam; o painel interativo (`src/painel/`) |
 | [`06-escopo-geografico.md`](06-escopo-geografico.md) | como o recorte vai de Brasil a UF e município |
 | [`07-viabilidade.md`](07-viabilidade.md) | verificação de cada estrela e consulta contra os dados, e o que falta confirmar |
 | [`glossario.md`](glossario.md) | termos (TDI, AFD, IDEB, SIDRA, medalhão, drill-across…) |

@@ -5,8 +5,8 @@ ANOS    ?=
 BANCO   ?=
 OPCOES   = $(if $(ANOS),--anos $(ANOS)) $(if $(BANCO),--banco $(BANCO))
 
-.PHONY: setup extrair bronze silver gold banco carregar validar consultas painel tudo \
-        teste teste-integrado sinteticos relatorio
+.PHONY: setup extrair bronze silver gold banco carregar validar consultas tudo \
+        painel painel-carga painel-parar painel-local teste teste-integrado sinteticos relatorio
 
 setup:
 	python3 -m venv .venv
@@ -20,9 +20,17 @@ banco:     ; $(PY) -m censo_dw banco $(OPCOES)          # cria (ou recria) as ta
 carregar:  ; $(PY) src/pipeline/05_carregar.py $(OPCOES)
 validar:   ; $(PY) src/pipeline/06_validar.py $(OPCOES)
 consultas: ; $(PY) src/pipeline/07_consultas.py $(OPCOES)
-painel:    ; $(PY) src/pipeline/08_painel.py $(OPCOES)
 
-tudo: extrair bronze silver gold carregar validar consultas painel
+tudo: extrair bronze silver gold carregar validar consultas
+
+# painel (src/painel/): app Dash com banco próprio em containers; precisa de src/painel/.env
+COMPOSE = docker compose -f src/painel/compose.yaml
+painel:       ; $(COMPOSE) up --build -d
+painel-carga: ; RECARREGAR=1 $(COMPOSE) run --rm carga
+painel-parar: ; $(COMPOSE) down
+# sem container, contra o banco local (BANCO, ou censo_dw)
+painel-local:
+	PAINEL_BANCO="dbname=$(or $(BANCO),censo_dw)" $(PY) -m painel
 
 # sem PostgreSQL
 teste:

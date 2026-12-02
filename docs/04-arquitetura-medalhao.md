@@ -22,9 +22,12 @@ Fontes: INEP (F1, F2, F3) e IBGE (F4)
 SERVING    PostgreSQL: o data warehouse, com PK, FK e restrições de domínio
    │  06_validar      C2   verificações de src/sql/04_validar.sql
    │  07_consultas         Q1 a Q8 (src/sql/03_consultas.sql), tabelas e gráficos
-   │  08_painel            painel HTML com um capítulo por consulta
    ▼
-Gestor ou analista: resultados/painel.html, resultados/*.csv e docs/relatorio/02/figuras/*.png
+Analista: resultados/*.csv e docs/relatorio/02/figuras/*.png
+
+03_GOLD csv/ ──► painel (src/painel/, docker compose): banco censo_dw_painel, carga C1, app Dash
+   ▼
+Gestor: http://localhost:8050, Q1 a Q8 para o município e o ano escolhidos
 ```
 
 | Camada | Pasta | Passos | Formato | Regra |
@@ -141,26 +144,33 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │   │   ├── 04_gold.py        T4–T5
 │   │   ├── 05_carregar.py    C1
 │   │   ├── 06_validar.py     C2
-│   │   ├── 07_consultas.py   Q1–Q8, tabelas e gráficos
-│   │   └── 08_painel.py      painel HTML das consultas (resultados/painel.html)
+│   │   └── 07_consultas.py   Q1–Q8, tabelas e gráficos
 │   ├── sql/                  serving (PostgreSQL), na ordem de uso
 │   │   ├── 01_criar_tabelas.sql   DDL das dimensões, fatos e esquema conferencia
 │   │   ├── 02_carregar.sql        \copy da gold
 │   │   ├── 03_consultas.sql       Q1a a Q8
 │   │   └── 04_validar.sql         verificações e relatórios do C2
-│   └── censo_dw/             o pacote: a lógica, testada
-│       ├── cli.py            python -m censo_dw <passo>; os scripts chamam main()
-│       ├── config.py         leitura do YAML e caminhos (camadas, src/sql)
-│       ├── spark.py  log.py  sessão Spark e mensagens
-│       ├── utils/            http.py (TLS, novas tentativas), banco.py (psql)
-│       ├── c01_bronze/       extracao_inep.py, extracao_ibge.py (E1), ingestao.py (E2)
-│       ├── c02_silver/       limpeza.py (T1), integracao.py (T2), despivotagem.py (T3)
-│       ├── c03_gold/         dimensoes.py (T4), fatos.py (T5), saida.py (CSV)
-│       ├── c04_serving/      carga.py (C1), consultas.py (Q1–Q8 e gráficos), painel.py (painel HTML)
-│       └── c05_qualidade/    validacao.py (C2)
+│   ├── censo_dw/             o pacote: a lógica, testada
+│   │   ├── cli.py            python -m censo_dw <passo>; os scripts chamam main()
+│   │   ├── config.py         leitura do YAML e caminhos (camadas, src/sql)
+│   │   ├── spark.py  log.py  sessão Spark e mensagens
+│   │   ├── utils/            http.py (TLS, novas tentativas), banco.py (psql)
+│   │   ├── c01_bronze/       extracao_inep.py, extracao_ibge.py (E1), ingestao.py (E2)
+│   │   ├── c02_silver/       limpeza.py (T1), integracao.py (T2), despivotagem.py (T3)
+│   │   ├── c03_gold/         dimensoes.py (T4), fatos.py (T5), saida.py (CSV)
+│   │   ├── c04_serving/      carga.py (C1), consultas.py (Q1–Q8 e gráficos)
+│   │   └── c05_qualidade/    validacao.py (C2)
+│   └── painel/               app Dash separado; não importa censo_dw
+│       ├── app.py            layout, filtros e callbacks (gunicorn painel.app:server)
+│       ├── consultas.py      Q1–Q8 parametrizadas (sql/Q*.sql) por município, ano e UF
+│       ├── banco.py  config.py   pool psycopg; variáveis de ambiente PAINEL_*
+│       ├── capitulos/        um módulo por capítulo: título-conclusão, gráficos, tabela, nota
+│       ├── figuras.py  estilo.py  formato.py   Plotly, paleta por rede, números pt-BR
+│       ├── sql/carga/        carregar.sh e papel_leitura.sql do serviço carga
+│       └── Dockerfile  compose.yaml  .env.exemplo
 ├── tests/                    espelha src/censo_dw
-│   ├── unit/                 test_config.py e uma pasta por subpacote (c01_bronze/, utils/, ...)
-│   ├── integracao/           camadas sobre dados sintéticos; fluxo com PostgreSQL
+│   ├── unit/                 test_config.py e uma pasta por subpacote (c01_bronze/, utils/, ..., painel/)
+│   ├── integracao/           camadas sobre dados sintéticos; fluxo com PostgreSQL; SQL do painel
 │   └── sinteticos.py         gerador de arquivos falsos no formato das fontes
 ├── docs/                     documentação numerada, relatórios e apresentações por entrega
 ├── data/                     fora do git: 01_bronze/, 02_silver/, 03_gold/
@@ -185,11 +195,12 @@ Convenções:
 
 ```bash
 make setup                     # .venv com requirements.txt
-make tudo                      # src/pipeline/01_extrair ... 08_painel, na ordem
+make tudo                      # src/pipeline/01_extrair ... 07_consultas, na ordem
 make gold ANOS=2024            # um passo, sobrescrevendo o período do YAML
 make teste                     # unidade e camadas sobre dados sintéticos
 make teste-integrado           # inclui carga, validação e consultas no PostgreSQL
 make relatorio                 # compila docs/relatorio/02
+make painel                    # painel em containers (src/painel/compose.yaml)
 ```
 
 `make relatorio` usa `pdflatex` e `bibtex` e precisa do pacote de idioma português (`texlive-lang-portuguese`). Sem ele, compile no Overleaf (`main.tex`, `referencias.bib` e `figuras/`).

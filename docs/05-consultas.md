@@ -1,6 +1,6 @@
 # Consultas OLAP
 
-São 8 consultas, as mesmas do relatório 02 (Seção 5), implementadas em `src/sql/03_consultas.sql`. O arquivo tem um bloco por consulta (`Q1a`, `Q1b`, `Q2`, `Q3`, `Q4a`, `Q4b`, `Q5`, `Q6`, `Q7`, `Q8`). `src/pipeline/07_consultas.py` executa cada bloco, grava o resultado em `resultados/<Qx>.csv` e gera o gráfico em `docs/relatorio/02/figuras/<Qx>.png`.
+São 8 consultas, as mesmas do relatório 02 (Seção 5), implementadas em `src/sql/03_consultas.sql`. O arquivo tem um bloco por consulta (`Q1a`, `Q1b`, `Q2`, `Q3`, `Q4a`, `Q4b`, `Q5`, `Q6`, `Q7`, `Q8`). `src/pipeline/07_consultas.py` executa cada bloco, grava o resultado em `resultados/<Qx>.csv` e gera o gráfico em `docs/relatorio/02/figuras/<Qx>.png`. O painel interativo (última seção) roda as mesmas consultas para o município e o ano escolhidos.
 
 O enunciado exige pelo menos 2 *roll-up/drill-down*, 1 *slice and dice*, 1 *pivot* e 1 *drill-across*. As definições seguem a aula de operações analíticas:
 
@@ -117,22 +117,44 @@ A comparação é descritiva, não prova de causa. Perfis com uma ou duas escola
 
 ## Painel das consultas
 
-`src/pipeline/08_painel.py` (`make painel`) lê os CSVs de `resultados/` e grava `resultados/painel.html`. É uma página única, sem servidor nem banco, para apresentar as consultas a quem decide no município. O código fica em `src/censo_dw/c04_serving/painel.py`.
+O painel é um app Dash separado do pipeline, em `src/painel/`. Ele consulta o PostgreSQL ao vivo e mostra as oito consultas para o **município e o ano** escolhidos, a quem decide no município. Sobe com `make painel` (Docker Compose), num banco próprio, `censo_dw_painel`, que o serviço `carga` preenche com os mesmos `01_criar_tabelas.sql` e `02_carregar.sql` do passo C1. Para desenvolver, `make painel-local` roda o app contra o banco local. A execução está no `README.md`.
+
+**Consultas parametrizadas.** Cada bloco de `src/sql/03_consultas.sql` tem uma versão em `src/painel/sql/<Qx>.sql`, com a mesma agregação e o recorte em parâmetros: município (`cod_municipio`), ano (`ano`) e UF do município (`uf`). Um teste de integração confere que, para São Carlos e os anos padrão, o app devolve os mesmos números do `03_consultas.sql`, que continua servindo ao relatório. O ano escolhido vale assim:
+
+| Consulta | Ano |
+|---|---|
+| Q1, Q4a, Q7 | o ano escolhido (retrato) |
+| Q2, Q3, Q4b | todos os anos; o escolhido fica destacado no gráfico |
+| Q5 | a última edição do IDEB com formação docente até o ano escolhido; a nota diz qual |
+| Q8 | a última edição do IDEB até o ano escolhido, na UF do município |
+| Q6 | sempre 2022, ano do Censo Demográfico; a nota avisa que o filtro não se aplica |
+
+Q5 e Q8 calculam o ano de referência uma vez só (`WITH ref AS MATERIALIZED`): sem isso, o PostgreSQL recalculava o máximo a cada linha, e a Q5 de São Paulo levava 64 s em vez de 0,4 s.
 
 As consultas viram capítulos, na ordem das perguntas de um gestor: retrato (Q1), vagas (Q6), quem atende (Q4), fluxo (Q2), escolas prioritárias (Q5), turmas e professores (Q3), salas e equipamentos (Q7) e infraestrutura (Q8). Cada capítulo segue o mesmo roteiro de storytelling com dados:
 
 | Parte | Regra |
 |---|---|
-| Título | a conclusão em uma frase, calculada dos dados da consulta (nunca um número fixo no código) |
+| Título | a conclusão em uma frase, calculada dos dados do recorte (nunca um número fixo no código) |
 | Gráfico | destaca o que o título afirma, na cor de destaque; o contexto fica em cinza |
 | Decisão | a decisão de gestão que o capítulo apoia |
 | Tabela | os mesmos números do gráfico, para ler sem cor nem mouse |
 | Nota | a operação OLAP e o recorte (território, ano, etapa) |
 
+As etapas e redes de cada consulta são as do relatório (por exemplo, anos finais em Q2, Q5 e Q8); o painel só troca o município e o ano.
+
+Interação:
+
+- **Filtros:** município (com busca) e ano. O recorte fica na URL (`?municipio=3548906&ano=2024`), para compartilhar uma visão; um valor inválido na URL volta ao padrão (São Carlos, último ano).
+- **Drill-down na Q1:** clicar num nível de ensino mostra as suas etapas; "Voltar aos níveis" refaz o *roll-up*.
+- **Legenda:** clicar numa rede a esconde ou mostra; passar o mouse sobre uma marca mostra o valor em formato brasileiro.
+- **Sem dados:** um capítulo sem dados para o recorte (por exemplo, sem edição do IDEB até o ano) mostra um aviso no lugar do gráfico.
+
 Convenções visuais:
 
-- **Cor fixa por rede** em todo o painel: Estadual, Municipal, Privada e Federal ocupam sempre as mesmas quatro cores. A paleta de referência foi validada para daltonismo nos temas claro e escuro.
-- **Sem eixo duplo.** Medidas de escalas diferentes (turmas por sala e matrículas por equipamento; IDEB e abandono) ficam em painéis lado a lado.
+- **Cor fixa por rede** em todo o painel: Estadual, Municipal, Privada e Federal ocupam sempre as mesmas quatro cores, de uma paleta validada para daltonismo.
+- **Sem eixo duplo.** Medidas de escalas diferentes (turmas por sala e matrículas por equipamento; IDEB e abandono) ficam em gráficos lado a lado.
 - **Comparações com muitas séries viram painéis pequenos com a mesma escala:** a Q2 tem um painel por rede, e a Q3, um por etapa.
 - **Na Q8, perfis com menos de 10 escolas saem do gráfico,** mas continuam na tabela, para que uma ou duas escolas não pareçam uma tendência.
-- **Interação:** passar o mouse ou focar com o teclado sobre qualquer marca mostra os valores, e o painel segue o tema claro ou escuro do sistema.
+
+**Acesso.** O app conecta como `painel_leitura`, um papel só com `SELECT`, recriado a cada carga porque `01_criar_tabelas.sql` apaga as permissões junto com as tabelas. As senhas ficam em `src/painel/.env`, fora do git (modelo em `src/painel/.env.exemplo`), e a porta só abre em `localhost`.

@@ -24,10 +24,11 @@ O entregável corrente é o relatório da 2ª entrega, [`docs/relatorio/02/`](do
 
 ```
 config/                pipeline.yaml (período, recorte, URLs, de-paras) e rnp.pem
-src/pipeline/          um script por passo, na ordem: 01_extrair ... 08_painel
+src/pipeline/          um script por passo, na ordem: 01_extrair ... 07_consultas
 src/sql/               01_criar_tabelas, 02_carregar, 03_consultas, 04_validar
 src/censo_dw/          o pacote, com as camadas numeradas: c01_bronze, c02_silver,
                        c03_gold, c04_serving, c05_qualidade; utils/ (http, psql)
+src/painel/            app separado: painel Dash das consultas, com compose próprio
 tests/                 unit/ (espelha src/censo_dw), integracao/ e dados sintéticos
 docs/                  documentação numerada, relatórios e apresentações
 data/                  fora do git: 01_bronze/, 02_silver/, 03_gold/
@@ -43,7 +44,6 @@ resultados/            fora do git: CSV das consultas
 | `src/pipeline/05_carregar.py` | C1 | gold em CSV | PostgreSQL (`psql \copy`) |
 | `src/pipeline/06_validar.py` | C2 | PostgreSQL | relatório; termina com erro se houver problema |
 | `src/pipeline/07_consultas.py` | Q1–Q8 | PostgreSQL | `resultados/*.csv` e `docs/relatorio/02/figuras/*.png` |
-| `src/pipeline/08_painel.py` | painel | `resultados/*.csv` | `resultados/painel.html` (um capítulo por consulta) |
 
 ## Requisitos
 
@@ -56,6 +56,7 @@ resultados/            fora do git: CSV das consultas
 
 - **Java 17 ou 21**, exigido pelo Spark (confira com `java -version`).
 - **Python 3.10+**. O `make setup` cria a `.venv` com o `requirements.txt`.
+- Para o painel (`make painel`): **Docker** com o plugin `compose`.
 - Para compilar o relatório (`make relatorio`): `pdflatex`, `bibtex` e `texlive-lang-portuguese`; sem eles, use o Overleaf.
 
 O Spark roda em modo local (`local[*]`). Variáveis opcionais:
@@ -70,7 +71,7 @@ Todos os comandos rodam na raiz do projeto.
 
 ```bash
 make setup                 # .venv com as dependências
-make tudo                  # 01_extrair ... 08_painel
+make tudo                  # 01_extrair ... 07_consultas
 ```
 
 Também dá para rodar passo a passo:
@@ -83,10 +84,21 @@ make gold ANOS=2024
 make carregar              # cria o banco censo_dw e as tabelas, se faltarem
 make validar
 make consultas
-make painel                # resultados/painel.html
 ```
 
 Cada passo lê só a camada anterior e pode ser repetido. Os scripts aceitam as mesmas opções (`python src/pipeline/04_gold.py --help`).
+
+## Painel
+
+O painel é um app Dash em `src/painel/`, separado do pipeline: consulta o PostgreSQL ao vivo e deixa escolher o município e o ano ([`docs/05-consultas.md`](docs/05-consultas.md), "Painel das consultas"). Ele sobe em containers, com um banco próprio (`censo_dw_painel`) carregado pelos mesmos scripts do passo C1. Precisa da gold em `data/03_gold/csv`.
+
+```bash
+cp src/painel/.env.exemplo src/painel/.env   # e troque as senhas
+make painel               # banco, carga e app: http://localhost:8050
+make painel-carga         # recarrega o banco do painel depois de um novo make gold
+make painel-parar
+make painel-local         # sem container, contra o banco local censo_dw
+```
 
 ## Testes
 
