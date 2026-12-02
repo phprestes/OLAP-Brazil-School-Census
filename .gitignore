@@ -34,11 +34,14 @@ derby.log
 *.blg
 *.pdf
 # o PDF da apresentação é o formato de entrega dos slides
-!docs/apresentacao/apresentacao.pdf
+!docs/apresentacao/*/apresentacao.pdf
 
 # Compilação local do relatório
-docs/relatorio/.build/
+docs/relatorio/*/.build/
 
 # Materiais das aulas e enunciado: não são publicados
 material/
 scc0245projeto1.pdf
+
+# Scratch de planos de execução
+.superpowers/
