@@ -8,3 +8,6 @@ certifi
 pyyaml
 matplotlib
 pytest
+
+# app do painel (src/painel/)
+-r src/painel/requirements.txt
