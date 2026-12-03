@@ -163,6 +163,8 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │   └── painel/               app Dash separado; não importa censo_dw
 │       ├── app.py            layout, filtros e callbacks (gunicorn painel.app:server)
 │       ├── consultas.py      executa os blocos de src/sql/03_consultas.sql com o recorte escolhido
+│       ├── cubo.py           catálogo do explorador: estrelas, atributos, hierarquias e medidas
+│       ├── explorador.py     aba Explorar o cubo: SQL com CUBE, operações OLAP, pivô e callbacks
 │       ├── banco.py  config.py   pool psycopg; variáveis de ambiente PAINEL_*
 │       ├── capitulos/        um módulo por capítulo: título-conclusão, gráficos, tabela, nota
 │       ├── figuras.py  estilo.py  formato.py   Plotly, paleta por rede, números pt-BR
@@ -170,7 +172,7 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │       └── Dockerfile  compose.yaml  .env.exemplo
 ├── tests/                    espelha src/censo_dw
 │   ├── unit/                 test_config.py e uma pasta por subpacote testado (c01_bronze/ a c04_serving/, utils/, painel/)
-│   ├── integracao/           camadas sobre dados sintéticos; fluxo com PostgreSQL; SQL do painel
+│   ├── integracao/           camadas sobre dados sintéticos; fluxo com PostgreSQL; SQL do painel e do explorador
 │   └── sinteticos.py         gerador de arquivos falsos no formato das fontes
 ├── docs/                     documentação numerada, relatórios e apresentações por entrega
 ├── data/                     fora do git: 01_bronze/, 02_silver/, 03_gold/

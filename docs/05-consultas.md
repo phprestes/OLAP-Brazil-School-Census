@@ -173,3 +173,61 @@ Convenções visuais:
 - **Na Q8, o gráfico usa o mesmo filtro do relatório:** perfis com menos de 10 escolas, de banda larga não informada e das redes federal e privada saem do gráfico, mas continuam na tabela, para que uma ou duas escolas não pareçam uma tendência.
 
 **Acesso.** No compose, o app conecta como `painel_leitura`, um papel só com `SELECT`, recriado a cada carga porque `01_criar_tabelas.sql` apaga as permissões junto com as tabelas; `make painel-local` usa o usuário do desenvolvedor. Cada consulta tem limite de 30 s (`statement_timeout`). As senhas ficam em `src/painel/.env`, fora do git (modelo em `src/painel/.env.exemplo`), e a porta só abre em `localhost`.
+
+### Explorador do cubo
+
+As oito consultas fixam a etapa, a rede e o território de cada pergunta. A aba **Explorar o cubo** do painel mostra que o modelo não depende dessas escolhas. Nela se escolhem:
+
+- uma das cinco estrelas;
+- uma medida da estrela;
+- um atributo nas linhas e, se quiser, outro nas colunas;
+- filtros sobre qualquer atributo das dimensões da estrela.
+
+O app monta o SQL e o executa ao vivo. O código fica em `src/painel/cubo.py` (catálogo) e `src/painel/explorador.py` (SQL, operações e tela).
+
+**Atributos.** São os de [`02-modelagem.md`](02-modelagem.md), Seção 2, com estas exceções:
+
+- `nomeEscola` fica de fora, por ter milhares de valores;
+- dia, mês, trimestre e semestre ficam de fora, porque cada fato tem uma data só por ano;
+- o município aparece com a UF ("São Carlos (SP)"), para não misturar municípios homônimos;
+- os indicadores da `infraestrutura` aparecem como Sim, Não e Não informado.
+
+| Hierarquia (*drill-down* →) | Dimensão |
+|---|---|
+| região → UF → município | `localizacao` |
+| nível → etapa | `etapa` |
+| esfera → rede | `escola` |
+| fase → ano | `tempo` |
+| faixa escolar → idade | `faixaEtaria` |
+
+**Agregação.** Cada medida segue a regra de [`02-modelagem.md`](02-modelagem.md), Seção 3:
+
+- **soma:** matrículas, turmas, vínculos docentes, pessoas, salas e equipamentos;
+- **média ponderada pelas matrículas da mesma linha:** as taxas da estrela 1;
+- **média ponderada pelas matrículas de `atendimentoEscolar` na mesma escola, etapa e ano:** IDEB e notas (estrela 2), na mesma junção da Q8;
+- **média ponderada pelas turmas de `atendimentoEscolar`:** `pcDocencias` (estrela 3).
+
+Nas médias, as linhas sem valor ou sem peso ficam de fora. O SQL agrupa com `GROUP BY CUBE (linhas, colunas)`, então os totais da tabela seguem a mesma regra das células. O total de uma taxa, por exemplo, também é uma média ponderada.
+
+**Recusas.** Uma medida semiaditiva só é calculada quando o atributo pelo qual ela não se soma está fixo, isto é, nas linhas, nas colunas ou num filtro de um valor só:
+
+| Medida | Precisa fixar |
+|---|---|
+| vínculos docentes (`qtDocentes`) | a etapa e o ano |
+| `pcDocencias` | o grupo de adequação (os grupos somam 100% na escola) |
+| pessoas, salas e equipamentos (estoques) | o ano |
+
+Com o atributo solto, a consulta não roda, e a tela explica o motivo e como resolver. O total que colapsaria esse atributo (por exemplo, o total entre etapas dos vínculos docentes) sai em branco ("–"). Matrículas e turmas somadas entre anos são calculadas, mas com um aviso: a soma conta registros de vários Censos, não alunos distintos.
+
+**Limites.** A tabela mostra até 200 linhas e 12 colunas, e o gráfico, até 30 categorias. Acima disso, ficam as de maior total, e a tela diz quantas foram omitidas; os totais incluem todas. Cada consulta tem o mesmo limite de 30 s das outras.
+
+**Segurança.** Estrelas, medidas e atributos vêm de uma lista fechada no catálogo. O navegador manda só identificadores dessa lista; um identificador fora dela, ou de outra estrela, faz a consulta não ser executada. Os valores dos filtros vão como parâmetros do psycopg, nunca como texto SQL.
+
+**Paridade.** Testes de integração (`tests/integracao/test_painel.py`) conferem que o explorador devolve os mesmos números das consultas do relatório:
+
+- Q1b: matrículas por nível;
+- Q4a: matrículas por etapa e rede;
+- Q2: distorção e abandono por rede e ano, nos anos finais;
+- Q3: vínculos docentes por rede e ano.
+
+Eles também rodam uma consulta por estrela com o papel somente leitura do app.

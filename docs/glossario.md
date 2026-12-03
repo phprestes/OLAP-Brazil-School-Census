@@ -35,3 +35,4 @@ Termos que aparecem na documentação.
 | **Dimensão degenerada** | Identificador mantido na tabela de fatos, sem tabela de dimensão própria; não usada no modelo. |
 | **Fato sem fato** | Tabela de fatos sem medida numérica, que registra só a ocorrência; não usada no modelo. |
 | **Aditivo, semiaditivo, não aditivo** | Medida que se soma em todas as dimensões (`qtMatriculas`, `qtTurmas`); só em algumas (estoques como `qtPessoas` e salas não se somam no tempo; `qtDocentes` não se soma entre etapas); ou em nenhuma (taxas, notas, IDEB, `pcDocencias`). |
+| **CUBE** | Cláusula do SQL (`GROUP BY CUBE (a, b)`) que agrega por todas as combinações dos atributos: as células `a × b`, os totais de `a`, os de `b` e o total geral. O explorador do painel a usa para os totais da tabela dinâmica, com a mesma regra de agregação das células. |

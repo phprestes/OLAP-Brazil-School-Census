@@ -10,6 +10,8 @@ from censo_dw.c04_serving.consultas import ARQUIVO, ROTULO
 from censo_dw.utils import banco as psql
 from painel import consultas
 from painel.banco import Banco
+from painel.cubo import ESTRELAS, atributos, medidas
+from painel.explorador import Consulta, gerar_sql, sql_valores
 from tests.integracao.conftest import BANCO, servidor_disponivel
 
 pytestmark = [pytest.mark.banco,
@@ -89,3 +91,85 @@ def test_mesmos_numeros_do_relatorio_em_outro_recorte(db):
     assert any(not df.empty for df in rel.values())
     for nome, df in rel.items():
         _igual(app[nome], df)
+
+
+# explorador do cubo: o SQL gerado repete os números das consultas do relatório
+
+SC = "São Carlos (SP)"
+
+
+def _rodar(db, c: Consulta) -> pd.DataFrame:
+    return db.consultar(*gerar_sql(c))
+
+
+def _celulas(df: pd.DataFrame) -> dict:
+    d = df[(df["g_linha"] == 0) & (df["g_coluna"] == 0)]
+    return {(r.linha, r.coluna): r.valor for r in d.itertuples()}
+
+
+def test_explorador_repete_a_q1b(db):
+    ano = str(max(consultas.anos(db)))
+    df = _rodar(db, Consulta(1, "qtMatriculas", "etapa.nivel", None,
+                             {"localizacao.municipio": [SC], "tempo.ano": [ano]}))
+    q1b = _relatorio()["Q1b"]
+    esperado = {r.nivel: r.matriculas for r in q1b[q1b["etapadetalhada"].isna() & q1b["nivel"].notna()].itertuples()}
+    obtido = {r.linha: r.valor for r in df[df["g_linha"] == 0].itertuples()}
+    assert esperado and obtido == esperado
+
+
+def test_explorador_repete_a_q4a(db):
+    ano = str(max(consultas.anos(db)))
+    df = _rodar(db, Consulta(1, "qtMatriculas", "etapa.etapaDetalhada", "escola.dependencia",
+                             {"localizacao.municipio": [SC], "tempo.ano": [ano]}))
+    celulas = _celulas(df)
+    q4a = _relatorio()["Q4a"]
+    assert not q4a.empty
+    for r in q4a.itertuples():
+        for rede in ["Municipal", "Estadual", "Federal", "Privada"]:
+            esperado = getattr(r, rede.lower())
+            assert celulas.get((r.etapadetalhada, rede)) == (None if pd.isna(esperado) else esperado)
+
+
+def test_explorador_repete_a_q2(db):
+    q2 = _relatorio()["Q2"]
+    q2 = q2[q2["nivel"] == "Município"]
+    assert not q2.empty
+    for medida, coluna in [("taxaDistorcao", "distorcao"), ("taxaAbandono", "abandono")]:
+        celulas = _celulas(_rodar(db, Consulta(1, medida, "escola.dependencia", "tempo.ano",
+                                               {"localizacao.municipio": [SC],
+                                                "etapa.etapaDetalhada": ["Anos finais"]})))
+        for r in q2.itertuples():
+            esperado, obtido = getattr(r, coluna), celulas.get((r.dependencia, str(int(r.ano))))
+            if pd.isna(esperado):
+                assert obtido is None or pd.isna(obtido)
+            else:
+                assert round(obtido, 2) == pytest.approx(esperado)
+
+
+def test_explorador_repete_a_q3(db):
+    celulas = _celulas(_rodar(db, Consulta(1, "qtDocentes", "escola.dependencia", "tempo.ano",
+                                           {"localizacao.municipio": [SC],
+                                            "etapa.etapaDetalhada": ["Anos finais"]})))
+    q3 = _relatorio()["Q3"]
+    q3 = q3[q3["etapadetalhada"] == "Anos finais"]
+    assert not q3.empty
+    for r in q3.itertuples():
+        assert celulas[(r.dependencia, str(int(r.ano)))] == r.vinculos_docentes
+
+
+def _consulta_simples(estrela: int) -> Consulta:
+    m = medidas(estrela)[0]
+    eixos = list(m.fixar) or [atributos(estrela)[0].id]
+    linhas = eixos[0]
+    colunas = eixos[1] if len(eixos) > 1 else None
+    return Consulta(estrela, m.id, linhas, colunas, {})
+
+
+def test_explorador_roda_uma_consulta_por_estrela(papel):
+    with psycopg.connect(f"dbname={BANCO}", autocommit=True) as conn:
+        conn.execute(f"SET ROLE {papel}")
+        for e in ESTRELAS:
+            sql, params = gerar_sql(_consulta_simples(e))
+            linhas = conn.execute(sql, params).fetchall()
+            assert linhas, e
+            assert conn.execute(sql_valores(e, "tempo.ano")).fetchall(), e
