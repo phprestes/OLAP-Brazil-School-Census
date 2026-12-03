@@ -1,6 +1,6 @@
 // Gera apresentacao.pptx e, se o LibreOffice estiver instalado, apresentacao.pdf.
-// Os números das consultas vêm de resultados/*.csv (make consultas). Ficam fixos o volume e as
-// conferências do pipeline (slide 17) e os nomes das escolas (NOMES): revisar a cada carga.
+// Os números das consultas vêm de resultados/*.csv (make consultas). Ficam fixos os nomes das
+// escolas (NOMES): revisar a cada carga.
 // Uso: npm install pptxgenjs react-icons react react-dom sharp && node gerar_slides.js
 const fs = require("fs");
 const path = require("path");
@@ -200,7 +200,6 @@ async function main() {
   s.addText("O que os dados da educação dizem a São Carlos", { placeholder: "title" });
   s.addText([
     { text: "Dados públicos, reunidos num só lugar, para decidir vagas, professores e escolas", options: { color: COR.azul, bold: true, breakLine: true } },
-    { text: "Segunda entrega · Profa. Cristina Dutra de Aguiar", options: { color: COR.cinza, breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Larissa Pires Moreira Rocha Duarte · 15522358", options: { breakLine: true } },
     { text: "Laura Pazini Medeiros · 15468452", options: { breakLine: true } },
@@ -250,14 +249,14 @@ async function main() {
     texto(s, p.d, { x: x + 0.3, y: Y0 + 1.85, w: w - 0.6, h: 1.3, fontSize: 15 });
   }
   card(s, M, 5.65, W - 2 * M, 0.85, COR.amareloClaro, "termo");
-  texto(s, [{ text: "No jargão da área, essa base se chama data warehouse ", options: { bold: true } }, { text: "(armazém de dados): um lugar só, organizado para análise, separado dos sistemas do dia a dia." }], { x: M + 0.3, y: 5.65, w: W - 2 * M - 0.6, h: 0.85, fontSize: 15, color: COR.azulEscuro, valign: "middle" });
+  texto(s, [{ text: "Essa base se chama " }, { text: "data warehouse ", options: { bold: true } }, { text: "(armazém de dados): um lugar só, organizado para análise, separado dos sistemas do dia a dia." }], { x: M + 0.3, y: 5.65, w: W - 2 * M - 0.6, h: 0.85, fontSize: 15, color: COR.azulEscuro, valign: "middle" });
   fonte(s, "Carga atual: todo o estado de São Paulo, de 2022 a 2025");
   s.addNotes("Explicar o que foi construído em três verbos: reúne, confere, responde. O termo técnico aparece uma vez, na faixa amarela, para a banca; para o público, é uma base única e confiável.");
 
   // 4 perguntas
   s = nova(sec);
   s.addText("AS PERGUNTAS", { placeholder: "kicker" });
-  s.addText("Seis perguntas de quem decide guiam o trabalho", { placeholder: "title" });
+  s.addText("Seis perguntas guiam o trabalho", { placeholder: "title" });
   const perguntas = [
     { ic: "MdChildCare", p: "P1", t: "Onde faltam vagas?", d: "planejar a oferta por etapa", q: "Q1 · Q6" },
     { ic: "MdHandshake", p: "P2", t: "Quem atende cada etapa?", d: "repartir responsabilidades entre redes", q: "Q4" },
@@ -540,88 +539,9 @@ async function main() {
   }
   texto(s, "No jargão, cada assunto é um esquema estrela: o registro no centro (o fato), ligado às referências que o descrevem (as dimensões).", { x: M, y: 6.3, w: W - 2 * M, h: 0.5, fontSize: 14, color: COR.cinza });
   fonte(s, "Relatório 02, Seção 2 e Apêndice A");
-  s.addNotes("Bloco 4 de 4 (cerca de 4 min 30 s, slides 14 a 21). Cada estrela registra um tipo de evento. Matrículas e turmas se somam em qualquer dimensão; taxas, notas e IDEB entram por média ponderada pelas matrículas. A maior correção está em Atendimento: matrícula, turmas e docentes, e rendimento e distorção, tinham o mesmo grão e viraram uma só estrela. Desempenho, formação docente, população e infraestrutura continuam separadas porque têm grão ou origem diferentes. Os desenhos completos estão no relatório, Apêndice A.");
+  s.addNotes("Bloco 4 de 4 (cerca de 2 min 40 s, slides 14 a 18). Cada estrela registra um tipo de evento. Matrículas e turmas se somam em qualquer dimensão; taxas, notas e IDEB entram por média ponderada pelas matrículas. A maior correção está em Atendimento: matrícula, turmas e docentes, e rendimento e distorção, tinham o mesmo grão e viraram uma só estrela. Desempenho, formação docente, população e infraestrutura continuam separadas porque têm grão ou origem diferentes. Os desenhos completos estão no relatório, Apêndice A.");
 
-  // 15 constelação
-  s = nova(sec);
-  s.addText("COMO FUNCIONA · CONSTELAÇÃO DE FATOS", { placeholder: "kicker" });
-  s.addText("Sete referências comuns (quando, onde, que escola, que etapa...) ligam os assuntos, e é por elas que as fontes se cruzam", { placeholder: "title" });
-  const dims = [
-    ["tempo", "dia → mês → ano", "11111"],
-    ["lugar", "cidade → estado → região", "11111"],
-    ["escola", "guarda as mudanças de cada escola ao longo dos anos", "11101"],
-    ["etapa", "creche, pré-escola... → nível de ensino", "11100"],
-    ["infraestrutura", "biblioteca, banda larga e outros 8 itens", "11001"],
-    ["formação do professor", "5 grupos de adequação", "00100"],
-    ["faixa etária", "idade → faixa da etapa", "00010"],
-  ];
-  const cabT = ["Referência (dimensão)", "Atendimento", "Desempenho", "Formação docente", "População", "Infraestrutura"].map((t, j) => ({ text: t, options: { bold: true, color: COR.branco, fill: { color: COR.azul }, align: j ? "center" : "left" } }));
-  const corpoT = dims.map(([d, h, m], i) => [
-    { text: [{ text: d, options: { bold: true, color: COR.azulEscuro } }, { text: "  " + h, options: { color: COR.cinza } }], options: { fill: { color: i % 2 ? COR.branco : COR.fundoCard } } },
-    ...[...m].map((c) => ({ text: c === "1" ? "●" : "", options: { align: "center", color: COR.azul, fill: { color: i % 2 ? COR.branco : COR.fundoCard } } })),
-  ]);
-  s.addTable([cabT, ...corpoT], { x: M, y: Y0, w: W - 2 * M, colW: [4.13, 1.6, 1.6, 1.6, 1.6, 1.6], fontSize: 13, rowH: 0.46, fontFace: "Arial", border: { type: "solid", pt: 0.5, color: COR.linha }, valign: "middle", margin: [0.04, 0.1, 0.04, 0.1] });
-  texto(s, "● o assunto usa a referência. Tempo e lugar ligam todos os assuntos. No jargão, o conjunto se chama constelação de fatos.", { x: M, y: 6.0, w: W - 2 * M, h: 0.6, fontSize: 14, color: COR.cinza });
-  fonte(s, "Relatório 02, Seção 3 e Apêndice A");
-  s.addNotes("A constelação: as dimensões compartilhadas têm os mesmos atributos em todas as estrelas. É por elas que juntamos matrícula e população (P1), IDEB, abandono e formação docente (P5) e salas e turmas (P3). A localização agora liga todas as estrelas, e o tempo é uma só dimensão, no nível de dia.");
-
-  // 16 correções
-  s = nova(sec);
-  s.addText("O QUE MELHORAMOS DESDE A 1ª VERSÃO", { placeholder: "kicker" });
-  s.addText("O que a avaliação da primeira versão pediu e o que mudamos", { placeholder: "title" });
-  const correcoes = [
-    ["Três assuntos tinham o mesmo nível de detalhe", "Viraram um só, Atendimento: alunos, turmas, professores, abandono e atraso"],
-    ["Revisar todos os assuntos", "IDEB, formação, população e infraestrutura seguem separados: detalhe ou origem diferentes"],
-    ["Contar alunos de forma somável", "O total de alunos agora soma certo por escola, etapa, ano ou cidade"],
-    ["Cada assunto deve registrar um acontecimento", "Cada registro é um acontecimento (uma escola atendendo uma etapa num ano) com suas medidas"],
-    ["Vários tipos de ano misturados", "Um só calendário, no nível do dia, para todas as fontes"],
-    ["Escola sem o lugar ao cruzar dados", "O lugar (cidade, estado) virou referência comum a todos os assuntos"],
-    ["A análise de infraestrutura estava mal classificada", "Ela passou a cruzar dois assuntos (desempenho e atendimento), como deve"],
-    ["Escopo indefinido", "6 perguntas, 5 assuntos e 8 análises, todas prontas"],
-    ["Documentação de 40 páginas", "Relatório de 7 páginas, com as figuras no apêndice"],
-  ];
-
-  const cabC = ["#", "O que a avaliação pediu", "O que mudamos"].map((t) => ({ text: t, options: { bold: true, color: COR.branco, fill: { color: COR.azul } } }));
-  const corpoC = correcoes.map(([a, b], i) => [String(i + 1), a, b].map((t, j) => ({ text: t, options: { bold: j === 0, color: j === 0 ? COR.azul : COR.texto, fill: { color: i % 2 ? COR.branco : COR.fundoCard } } })));
-  s.addTable([cabC, ...corpoC], { x: M, y: Y0 - 0.1, w: W - 2 * M, colW: [0.5, 4.4, 7.23], fontSize: 14, rowH: 0.45, fontFace: "Arial", border: { type: "solid", pt: 0.5, color: COR.linha }, valign: "middle", margin: [0.04, 0.1, 0.04, 0.1] });
-  fonte(s, "Comentários da correção do 1º trabalho · Relatório 02, Tabelas 1 a 4");
-  s.addNotes("Este slide atende ao pedido do enunciado de ressaltar as correções (em termos técnicos: estrelas 1, 2 e 3 fundidas em Atendimento; matrícula aditiva; tipoAno substituído pela dimensão tempo no nível de dia; localização ligada a todas as estrelas; Q8 como drill-across). Destacar as duas maiores: a fusão das estrelas de mesmo grão em Atendimento, e a dimensão tempo única, no nível de dia. As mudanças avaliadas e não feitas (como reunir o IDEB, que é bienal) estão justificadas no relatório.");
-
-  // 17 atualização
-  s = nova(sec);
-  s.addText("COMO FUNCIONA · ATUALIZAÇÃO", { placeholder: "kicker" });
-  s.addText("Um processo automático leva os arquivos públicos até as respostas, e se repete a cada novo Censo", { placeholder: "title" });
-  const etapasP = [
-    ["1. Baixar", "arquivos públicos do INEP e do IBGE", "automático"],
-    ["2. Guardar", "o original, sem alteração, para conferência", "camada bronze"],
-    ["3. Limpar e juntar", "corrige formatos e liga as fontes", "camada silver"],
-    ["4. Organizar", "monta os cinco assuntos", "camada gold"],
-    ["5. Responder", "banco de dados, painel e relatório", "PostgreSQL"],
-  ];
-
-  etapasP.forEach(([n, d, t], i) => {
-    const x = M + i * 2.46, w = 2.05, h = 2.1, dw = n === "5. Responder";
-    card(s, x, Y0, w, h, dw ? COR.azulClaro : COR.fundoCard, "etapa " + n);
-    texto(s, n, { x: x + 0.2, y: Y0 + 0.15, w: w - 0.4, h: 0.55, fontSize: 15, bold: true, color: COR.azulEscuro, valign: "bottom" });
-    texto(s, d, { x: x + 0.2, y: Y0 + 0.8, w: w - 0.4, h: 0.75, fontSize: 13 });
-    texto(s, t, { x: x + 0.2, y: Y0 + 1.6, w: w - 0.4, h: 0.35, fontSize: 12, bold: true, color: COR.verde });
-    if (i < etapasP.length - 1) texto(s, "→", { x: x + w, y: Y0 + 0.75, w: 0.41, h: 0.5, fontSize: 24, color: COR.cinza, align: "center", valign: "middle" });
-  });
-  const stats = [
-    ["981 mil", "registros de escolas e população de SP, de 2022 a 2025"],
-    ["6 de 6", "conferências sem erro contra os totais oficiais do INEP e do IBGE"],
-    ["1 comando", "atualiza tudo quando sai um novo Censo; serve para qualquer estado"],
-  ];
-
-  stats.forEach(([v, d], i) => {
-    const x = M + i * 4.12;
-    texto(s, v, { x, y: Y0 + 2.6, w: 3.85, h: 0.75, fontSize: 36, bold: true, color: COR.azul });
-    texto(s, d, { x, y: Y0 + 3.4, w: 3.85, h: 0.9, fontSize: 14 });
-  });
-  fonte(s, "Relatório 02, Seções 4 e 5 e Apêndice B");
-  s.addNotes("Para a banca: arquitetura medalhão (PySpark e Parquet); bronze guarda o original, silver limpa e integra, gold monta o modelo dimensional, e o PostgreSQL serve as consultas. O Spark lê só as cerca de 50 colunas usadas das cerca de 400 de cada ano. A validação confere as matrículas com os totais do próprio Censo e a população com os grupos de idade do IBGE. O desenho C4 está no relatório, Apêndice B.");
-
-  // 18 e 19 possibilidades
+  // 15 e 16 possibilidades
   sec = "Possibilidades";
   pres.addSection({ title: sec });
   s = nova(sec);
@@ -667,14 +587,14 @@ async function main() {
   fonte(s, "As cinco primeiras usam só os dados já carregados; a última exige incluir dados da prefeitura");
   s.addNotes("Abrir o leque: o trabalho pesado (baixar, limpar, juntar, conferir) está feito; novas perguntas viram novas análises sobre a mesma base. Ser honesto sobre os limites: a população por idade é do Censo 2022, e dados próprios da prefeitura (como a fila da creche) precisariam ser incluídos.");
 
-  // 20 decisões
+  // 17 decisões
   sec = "Fechamento";
   pres.addSection({ title: sec });
   s = nova(sec);
   s.addText("O QUE FAZER COM ISSO", { placeholder: "kicker" });
   s.addText("Três decisões que os dados sustentam", { placeholder: "title" });
   const acoes = [
-    ["MdChildCare", "Completar a pré-escola e ampliar a creche", `Pré-escola, obrigatória: ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. Creche: ${Math.round(+creche.taxa_escolarizacao_bruta)}%, abaixo dos 60% da meta do PNE 2026–2036.`, "P1"],
+    ["MdChildCare", "Completar a pré-escola e ampliar a creche", `Pré-escola, obrigatória: ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. Creche: ${Math.round(+creche.taxa_escolarizacao_bruta)}%, não atinge os 60% da meta do Plano Nacional de Educação.`, "P1"],
     ["MdTrendingDown", "Acompanhar a EMEB Profa. Dalila Galli", `${num(dalila.taxadistorcao, 1)}% de alunos atrasados, a maior parcela entre as ${q5.length} escolas do 6º ao 9º ano com IDEB; ela leva a rede municipal a ${num(distMun, 1)}%, acima dos ${num(distUf, 1)}% do estado.`, "P4"],
     ["MdFactCheck", `Apoiar ${prior.length === 5 ? "cinco" : prior.length} escolas estaduais`, "Plano conjunto com a rede estadual para as escolas com nota baixa e mais abandono.", "P5"],
   ];
@@ -686,16 +606,15 @@ async function main() {
     texto(s, t, { x: x + 0.3, y: Y0 + 1.25, w: w - 0.6, h: 0.75, fontSize: 18, bold: true, color: COR.branco });
     texto(s, d, { x: x + 0.3, y: Y0 + 2.05, w: w - 0.6, h: 1.55, fontSize: 14, color: COR.azulClaro });
   }
-  texto(s, "As mesmas análises servem a qualquer cidade de São Paulo.", { x: M, y: 6.1, w: W - 2 * M, h: 0.5, fontSize: 16, bold: true, color: COR.azulEscuro });
   fonte(s, "Fontes: INEP e IBGE, 2022 a 2025");
   s.addNotes("Fechar com o pedido ao público: três ações concretas, ligadas a P1, P4 e P5. Reforçar que o data warehouse serve para outros municípios e anos.");
 
-  // 21 perguntas
+  // 18 perguntas
   s = pres.addSlide({ masterName: "CAPA", sectionTitle: sec });
   s.addText("OBRIGADO", { placeholder: "kicker" });
   s.addText("Perguntas?", { placeholder: "title" });
   s.addText([
-    { text: "4 fontes públicas · 6 perguntas · 8 análises · 645 municípios", options: { bold: true, color: COR.azul, breakLine: true } },
+    { text: "4 fontes públicas · 6 perguntas · 8 análises", options: { bold: true, color: COR.azul, breakLine: true } },
     { text: " ", options: { breakLine: true, fontSize: 8 } },
     { text: "Código, relatório, painel e slides:", options: { color: COR.cinza, breakLine: true } },
     { text: "github.com/phprestes/OLAP-Brazil-School-Census", options: { color: COR.azul, hyperlink: { url: "https://github.com/phprestes/OLAP-Brazil-School-Census" }, breakLine: true } },

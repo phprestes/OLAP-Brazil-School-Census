@@ -10,20 +10,20 @@ Os dois são gerados por [`gerar_slides.js`](gerar_slides.js), que lê os númer
 
 O slide do painel usa [`painel.png`](painel.png), uma captura do painel com São Carlos em 2025.
 
-Os números das consultas vêm dos CSVs, e uma nova carga os atualiza. Ficam fixos no código o volume e as conferências do pipeline (slide 17) e os nomes das escolas: revise-os a cada carga. O PDF sai pelo LibreOffice, se estiver instalado; senão, exporte o `.pptx` pelo PowerPoint.
+Os números das consultas vêm dos CSVs, e uma nova carga os atualiza. Ficam fixos no código os nomes das escolas: revise-os a cada carga. O PDF sai pelo LibreOffice, se estiver instalado; senão, exporte o `.pptx` pelo PowerPoint.
 
 ## 1. Formato
 
 | Item | Valor |
 |---|---|
 | Público | servidores e conselheiros da educação de São Carlos, sem formação em computação |
-| Tempo de apresentação | 15 minutos no máximo; roteiro planejado para **13 min 45 s**, com 1 min 15 s de folga |
+| Tempo de apresentação | 15 minutos no máximo; roteiro planejado para **11 min 55 s**, com 3 min 05 s de folga |
 | Partes | 4 blocos, um por integrante |
-| Slides | 21 |
+| Slides | 18 |
 
 **Linguagem.** O público quer saber o que as análises permitem decidir, não como foram feitas.
 - Os slides falam em "alunos atrasados", "6º ao 9º ano", "metade das escolas" e "base única".
-- O termo técnico aparece uma vez, entre parênteses ou numa faixa, para a banca: *data warehouse*, distorção idade-série, esquema estrela, constelação de fatos.
+- O termo técnico aparece uma vez, entre parênteses ou numa faixa, para a banca: *data warehouse*, distorção idade-série, esquema estrela.
 - O nome de cada consulta (Q1 a Q8) e a operação OLAP ficam nas notas do apresentador e no canto do slide de perguntas.
 
 O enunciado pede:
@@ -39,7 +39,7 @@ Os slides mostram os gráficos e mantêm as estrelas, a constelação e as corre
 **Estrutura de *storytelling*:**
 - **Abertura:** o problema, o que construímos, as seis perguntas de gestão e as fontes.
 - **O que os dados mostram:** uma resposta por pergunta, sempre com a conclusão no título e o gráfico que a sustenta.
-- **Como funciona:** os cinco assuntos (estrelas), as referências comuns (constelação), o que melhoramos e a atualização automática.
+- **Como funciona:** os cinco assuntos (esquemas estrela).
 - **Possibilidades:** o painel interativo e as próximas análises.
 - **Fechamento:** três decisões.
 
@@ -63,13 +63,10 @@ Os slides não indicam quem fala; o grupo define.
 | 12 | Cinco escolas prioritárias (Q5) | 3 | 0:55 | 8:30 |
 | 13 | Internet, biblioteca e IDEB em SP (Q8) | 3 | 0:45 | 9:15 |
 | 14 | Cinco assuntos (esquemas estrela) | 4 | 0:40 | 9:55 |
-| 15 | Sete referências comuns (constelação) | 4 | 0:35 | 10:30 |
-| 16 | O que melhoramos desde a 1ª versão | 4 | 0:45 | 11:15 |
-| 17 | Atualização automática | 4 | 0:30 | 11:45 |
-| 18 | Painel interativo | 4 | 0:45 | 12:30 |
-| 19 | Próximas análises | 4 | 0:45 | 13:15 |
-| 20 | Três decisões | 4 | 0:30 | 13:45 |
-| 21 | Perguntas | 4 | — | 13:45 |
+| 15 | Painel interativo | 4 | 0:45 | 10:40 |
+| 16 | Próximas análises | 4 | 0:45 | 11:25 |
+| 17 | Três decisões | 4 | 0:30 | 11:55 |
+| 18 | Perguntas | 4 | — | 11:55 |
 
 **Marcos de tempo:**
 - o bloco 2 começa no slide 6, perto de 3:10;
@@ -79,10 +76,7 @@ Os slides não indicam quem fala; o grupo define.
 **Se o tempo apertar:**
 - no slide 6, falar só o total;
 - no slide 10, só o título;
-- no slide 17, só os três números;
-- no slide 19, escolher duas ideias.
-
-O slide 16 (o que melhoramos) não pode ser pulado: o enunciado pede que as correções sejam ressaltadas.
+- no slide 16, escolher duas ideias.
 
 ## 3. Falas por slide
 
@@ -150,38 +144,26 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As notas do `.p
 - Nas redes municipais, escolas sem banda larga têm IDEB menor; na estadual, o IDEB quase não muda.
 - É uma associação, não prova de que a internet causa a nota.
 
-### Bloco 4: como funciona, possibilidades e fechamento (slides 14 a 21, 4:30)
+### Bloco 4: como funciona, possibilidades e fechamento (slides 14 a 18, 2:40)
 
 **14. Cinco assuntos (0:40)**
 - Por dentro, os dados ficam em cinco assuntos; cada um registra um acontecimento e o que se mede nele.
 - O maior, Atendimento, juntou três assuntos da 1ª versão. No jargão, cada assunto é um esquema estrela.
 
-**15. Referências comuns (0:35)**
-- Sete referências (quando, onde, que escola, que etapa...) ligam os assuntos; é por elas que as fontes se cruzam.
-- No jargão, o conjunto é a constelação de fatos.
-
-**16. O que melhoramos (0:45)**
-- Nove pontos da avaliação da 1ª versão e o que mudou.
-- Destacar a fusão em Atendimento e o calendário único.
-
-**17. Atualização (0:30)**
-- Baixar, guardar, limpar e juntar, organizar, responder.
-- 981 mil registros; 6 de 6 conferências com os totais oficiais; um comando refaz tudo quando sai um novo Censo.
-
-**18. Painel (0:45)**
+**15. Painel (0:45)**
 - As análises não ficam presas a esta apresentação: o painel refaz tudo para qualquer cidade de SP e qualquer ano.
 - Se houver tempo, abrir o painel ao vivo e trocar de cidade.
 
-**19. Próximas análises (0:45)**
+**16. Próximas análises (0:45)**
 - O trabalho pesado está feito; novas perguntas viram novas análises sobre a mesma base.
 - Ser honesto sobre os limites: a população por idade é de 2022, e dados próprios da prefeitura precisariam ser incluídos.
 
-**20. Três decisões (0:30)**
+**17. Três decisões (0:30)**
 - Completar a pré-escola e ampliar a creche.
 - Acompanhar a EMEB Dalila Galli.
 - Apoiar as cinco escolas estaduais.
 
-**21. Perguntas**
+**18. Perguntas**
 - Agradecer e abrir para perguntas.
 
 ## 4. Perguntas prováveis da banca
