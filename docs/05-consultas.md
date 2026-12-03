@@ -117,7 +117,7 @@ A comparação é descritiva, não prova de causa. Perfis com uma ou duas escola
 
 ## Painel das consultas
 
-O painel é um app Dash separado do pipeline, em `src/painel/`. Ele consulta o PostgreSQL ao vivo e mostra as oito consultas para o **município e o ano** escolhidos, a quem decide no município. Sobe com `make painel` (Docker Compose), num banco próprio, `censo_dw_painel`, que o serviço `carga` preenche com os mesmos `01_criar_tabelas.sql` e `02_carregar.sql` do passo C1. Para desenvolver, `make painel-local` roda o app contra o banco local. A execução está no `README.md`.
+O painel é um app Dash separado do pipeline, em `src/painel/`. Ele consulta o PostgreSQL ao vivo e mostra as oito consultas para o **município e o ano** escolhidos, a quem decide no município. Uma segunda aba, **Explorar o cubo**, deixa todas as dimensões livres (ver "Explorador do cubo", abaixo). Sobe com `make painel` (Docker Compose), num banco próprio, `censo_dw_painel`, que o serviço `carga` preenche com os mesmos `01_criar_tabelas.sql` e `02_carregar.sql` do passo C1. Para desenvolver, `make painel-local` roda o app contra o banco local. A execução está no `README.md`.
 
 **Mesmo SQL do relatório.** O app não tem cópia das consultas: lê os blocos de `src/sql/03_consultas.sql` e troca as variáveis do psql (`:cod_municipio`, `:'uf'`, `:ano`) por parâmetros do psycopg. Sem filtro, o recorte é o do relatório (São Carlos, SP, último ano), e os números são os das figuras. Testes de integração conferem que o app e o `psql` devolvem o mesmo resultado no recorte padrão e em outro recorte. O ano escolhido vale assim:
 
@@ -152,10 +152,11 @@ O título não afirma mais do que os dados sustentam:
 - **Q7:** redes a menos de 0,05 turma por sala da maior contam como empate, são destacadas juntas e entram no título pela média; as demais aparecem como faixa.
 - **Q8:** é um contexto da UF, não do município. O título compara o IDEB das escolas com e sem banda larga nas redes municipal e estadual; diferenças menores que 0,1 contam como "quase não muda".
 
-As etapas e redes de cada consulta são as do relatório (por exemplo, anos finais em Q2, Q5 e Q8); o painel só troca o município e o ano.
+As etapas e redes de cada consulta são as do relatório (por exemplo, anos finais em Q2, Q5 e Q8); os capítulos só trocam o município e o ano. Para variar etapa, rede, território ou qualquer outra dimensão, existe o explorador do cubo.
 
 Interação:
 
+- **Abas:** "Capítulos" (as oito consultas, abaixo) e "Explorar o cubo" (seção seguinte). A barra de município e ano só aparece na primeira.
 - **Filtros:** município (com busca) e ano, numa barra que fica fixa no topo ao rolar. O recorte fica na URL (`?municipio=3548906&ano=2024`), para compartilhar uma visão; um valor inválido na URL volta ao padrão (São Carlos, último ano), e a URL é corrigida. O servidor confere de novo o município e o ano recebidos do navegador.
 - **Drill-down na Q1:** clicar num nível de ensino mostra as suas etapas; "Voltar aos níveis" refaz o *roll-up*.
 - **Legenda:** clicar numa rede a esconde ou mostra; passar o mouse sobre uma marca mostra o valor em formato brasileiro.
@@ -219,7 +220,20 @@ Nas médias, as linhas sem valor ou sem peso ficam de fora. O SQL agrupa com `GR
 
 Com o atributo solto, a consulta não roda, e a tela explica o motivo e como resolver. O total que colapsaria esse atributo (por exemplo, o total entre etapas dos vínculos docentes) sai em branco ("–"). Matrículas e turmas somadas entre anos são calculadas, mas com um aviso: a soma conta registros de vários Censos, não alunos distintos.
 
-**Limites.** A tabela mostra até 200 linhas e 12 colunas, e o gráfico, até 30 categorias. Acima disso, ficam as de maior total, e a tela diz quantas foram omitidas; os totais incluem todas. Cada consulta tem o mesmo limite de 30 s das outras.
+**Operações na tela.** O estado inicial mostra matrículas por nível e rede no último ano. Cada ação mostra o nome da operação OLAP que ela fez:
+
+| Ação | Operação |
+|---|---|
+| clicar num valor sublinhado das linhas (tabela ou gráfico) | *drill-down*: desce um nível da hierarquia e filtra o valor clicado |
+| "Subir (roll-up)" | *roll-up*: sobe um nível e solta o filtro do nível de cima |
+| "Girar (pivot)" | *pivot*: troca linhas e colunas |
+| filtro com um valor | *slice* |
+| filtro com vários valores | *dice* |
+| trocar a estrela | as linhas, colunas e filtros que a nova estrela não tem saem; a medida volta à primeira da estrela |
+
+Os filtros ativos aparecem como etiquetas, e o "×" de cada uma o remove. A tela traz a consulta descrita em palavras, o gráfico, a tabela dinâmica com totais e o SQL gerado com os parâmetros. O gráfico é de linhas quando as linhas são anos e de barras nos demais casos; a rede tem as cores fixas do painel.
+
+**Limites.** A tabela mostra até 200 linhas e 12 colunas, e o gráfico, até 30 categorias e 8 séries (o máximo de cores distintas da paleta). Acima disso, ficam as de maior total, e a tela diz quantas foram omitidas; os totais incluem todas. Cada consulta tem o mesmo limite de 30 s das outras.
 
 **Segurança.** Estrelas, medidas e atributos vêm de uma lista fechada no catálogo. O navegador manda só identificadores dessa lista; um identificador fora dela, ou de outra estrela, faz a consulta não ser executada. Os valores dos filtros vão como parâmetros do psycopg, nunca como texto SQL.
 

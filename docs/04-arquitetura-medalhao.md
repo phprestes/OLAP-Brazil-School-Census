@@ -27,7 +27,7 @@ Analista: resultados/*.csv e docs/relatorio/02/figuras/*.png
 
 03_GOLD csv/ ──► painel (src/painel/, docker compose): banco censo_dw_painel, carga C1, app Dash
    ▼
-Gestor: http://localhost:8050, Q1 a Q8 para o município e o ano escolhidos
+Gestor: http://localhost:8050, Q1 a Q8 para o município e o ano escolhidos; aba Explorar o cubo
 ```
 
 | Camada | Pasta | Passos | Formato | Regra |

@@ -91,7 +91,7 @@ Cada passo lê só a camada anterior e pode ser repetido. Os scripts aceitam as 
 
 ## Painel
 
-O painel é um app Dash em `src/painel/`, separado do pipeline: consulta o PostgreSQL ao vivo e deixa escolher o município e o ano ([`docs/05-consultas.md`](docs/05-consultas.md), "Painel das consultas"). Ele sobe em containers, com um banco próprio (`censo_dw_painel`) carregado pelos mesmos scripts do passo C1. Precisa da gold em `data/03_gold/csv`.
+O painel é um app Dash em `src/painel/`, separado do pipeline: consulta o PostgreSQL ao vivo e deixa escolher o município e o ano das oito consultas; na aba "Explorar o cubo", qualquer estrela, medida e atributo das dimensões vira linha, coluna ou filtro ([`docs/05-consultas.md`](docs/05-consultas.md), "Painel das consultas"). Ele sobe em containers, com um banco próprio (`censo_dw_painel`) carregado pelos mesmos scripts do passo C1. Precisa da gold em `data/03_gold/csv`.
 
 ```bash
 cp src/painel/.env.exemplo src/painel/.env   # e troque as senhas

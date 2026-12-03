@@ -280,7 +280,7 @@ def test_saida_mostra_descricao_grafico_tabela_e_sql():
     comps = html.Div(saida(db, inicial(2024)))
     texto = _textos(comps)
     assert "Matrículas (soma)" in texto and "GROUP BY CUBE" in texto
-    assert any(getattr(x, "id", None) == "exp-grafico" for x in _componentes(comps))
+    assert any(getattr(x, "id", None) == {"tipo": "exp-grafico", "i": 0} for x in _componentes(comps))
     assert "400" in texto
 
 
@@ -299,7 +299,7 @@ def test_saida_sem_dados():
 def test_saida_recusada_nao_consulta_o_banco():
     db = BancoFixo(NIVEL_REDE)
     texto = _textos(html.Div(saida(db, Consulta(1, "qtDocentes", "escola.dependencia", None, {}))))
-    assert "não se agrega entre etapas" in texto
+    assert "Não dá para agregar vínculos docentes entre etapas" in texto
     assert db.chamadas == 0
 
 
@@ -333,3 +333,11 @@ def test_grafico_de_linhas_quando_as_linhas_sao_anos():
     c = Consulta(1, "qtMatriculas", "tempo.ano", None, {})
     fig = grafico(pivotar(df, c), c)
     assert fig.data[0].type == "scatter" and list(fig.data[0].x) == [2023, 2024]
+
+
+def test_aviso_de_omitidas_so_cita_o_que_foi_omitido():
+    df = _df([(f"M{i:03d}", N, 0, 1, float(i), N, N) for i in range(205)] + [(N, N, 1, 1, 1.0, N, N)])
+    texto = _textos(html.Div(saida(BancoFixo(df), Consulta(1, "qtMatriculas", "localizacao.municipio", None,
+                                                          {"tempo.ano": ["2024"]}))))
+    assert "5 linhas omitidas (as de menor total); os totais incluem todas." in texto
+    assert "colunas omitidas" not in texto

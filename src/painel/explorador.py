@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, field, replace
 import pandas as pd
 import plotly.graph_objects as go
 import psycopg
-from dash import dcc, html
+from dash import ALL, Input, Output, State, ctx, dcc, html, no_update
 
 from painel import figuras
 from painel.banco import SEM_BANCO
@@ -80,7 +80,8 @@ def _validar(c: Consulta):
     for aid in m.fixar:
         if aid not in fixos(c):
             plural, artigo, um = _FIXAR[aid]
-            raise Recusada(f"{m.rotulo} não se agrega entre {plural}: ponha {artigo} nas linhas ou nas "
+            medida = m.rotulo[0].lower() + m.rotulo[1:]
+            raise Recusada(f"Não dá para agregar {medida} entre {plural}: ponha {artigo} nas linhas ou nas "
                            f"colunas, ou filtre {um} só.")
 
 
@@ -345,17 +346,172 @@ def saida(db, c: Consulta) -> list:
     avisos = []
     if MEDIDAS[c.medida].soma_anos and len(c.filtros.get("tempo.ano", [])) != 1:
         avisos.append("Somar anos conta registros de vários Censos, não alunos distintos.")
-    if p.omitidas_linhas or p.omitidas_colunas:
-        avisos.append(f"{p.omitidas_linhas} linhas e {p.omitidas_colunas} colunas omitidas (as de menor total); "
-                      "os totais incluem todas.")
+    omitidas = [f"{n} {nome}" for n, nome in [(p.omitidas_linhas, "linhas"), (p.omitidas_colunas, "colunas")] if n]
+    if omitidas:
+        avisos.append(f"{' e '.join(omitidas)} omitidas (as de menor total); os totais incluem todas.")
     if len(p.linhas) - 1 > MAX_CATEGORIAS or len(p.colunas) - 1 > MAX_SERIES:
         avisos.append(f"O gráfico mostra até {MAX_CATEGORIAS} linhas e {MAX_SERIES} colunas; a tabela tem as demais.")
     fig = grafico(p, c)
     return [
         *cabecalho, *map(_aviso, avisos),
-        html.Figure(dcc.Graph(id="exp-grafico", figure=fig, style={"height": f"{fig.layout.height}px"},
+        html.Figure(dcc.Graph(id={"tipo": "exp-grafico", "i": 0}, figure=fig, style={"height": f"{fig.layout.height}px"},
                               config={"displayModeBar": False, "responsive": True})),
         html.Div(_tabela(p, c), className="exp-rolagem"),
         html.Details([html.Summary("Ver o SQL gerado"), html.Pre(sql, className="exp-sql"),
                       html.Pre(f"parâmetros: {params}", className="exp-sql")]),
     ]
+
+
+def _opcoes(itens) -> list[dict]:
+    return [{"label": i.rotulo, "value": i.id} for i in itens]
+
+
+def _filtro_em_texto(aid: str, valores: list[str]) -> str:
+    rotulo = ATRIBUTOS[aid].rotulo
+    return f"{rotulo} = {valores[0]}" if len(valores) == 1 else f"{rotulo} em {', '.join(valores)}"
+
+
+def controles(c: Consulta) -> dict:
+    """Opções dos controles e etiquetas dos filtros ativos para o estado c."""
+    return {
+        "estrelas": [{"label": f"{e.id}. {e.rotulo}", "value": e.id} for e in ESTRELAS.values()],
+        "medidas": _opcoes(medidas(c.estrela)),
+        "atributos": _opcoes(atributos(c.estrela)),
+        "etiquetas": [html.Span(className="exp-etiqueta", children=[
+            _filtro_em_texto(a, v),
+            html.Button("×", id={"tipo": "exp-remover", "atributo": a}, className="exp-remover",
+                        title="Remover o filtro")]) for a, v in c.filtros.items()],
+    }
+
+
+_SIMPLES = {"exp-estrela": "estrela", "exp-medida": "medida", "exp-linhas": "linhas", "exp-colunas": "colunas"}
+
+
+def traduzir(gatilho, entradas: dict) -> tuple | None:
+    """O evento de aplicar() que corresponde ao controle que disparou o callback."""
+    if isinstance(gatilho, dict):
+        tipo = gatilho.get("tipo")
+        if tipo == "exp-remover":
+            return ("remover", gatilho.get("atributo"))
+        if tipo == "exp-descer":
+            return ("descer", gatilho.get("valor"))
+        if tipo == "exp-grafico":
+            # barras horizontais: a categoria clicada está no eixo y
+            pontos = (entradas.get("clique") or {}).get("points") or []
+            return ("descer", str(pontos[0]["y"])) if pontos else None
+        return None
+    if gatilho in _SIMPLES:
+        return (_SIMPLES[gatilho], entradas[_SIMPLES[gatilho]])
+    if gatilho in ("exp-girar", "exp-subir"):
+        return ("girar" if gatilho == "exp-girar" else "subir", None)
+    if gatilho == "exp-filtro-valores" and entradas.get("filtro_atributo"):
+        return ("filtro", (entradas["filtro_atributo"], list(entradas.get("filtro_valores") or [])))
+    return None
+
+
+def _rotulado(rotulo: str, componente) -> html.Label:
+    return html.Label([rotulo, componente])
+
+
+def layout(ano: int) -> html.Section:
+    c = inicial(ano)
+    ctl = controles(c)
+    return html.Section(className="explorador", children=[
+        html.P("Escolha a estrela, a medida e os atributos das linhas e das colunas; filtre qualquer atributo. "
+               "Clique num valor das linhas para descer na hierarquia. Cada medida segue a regra de agregação do "
+               "modelo, e o SQL gerado fica no fim da página.", className="subtitulo"),
+        html.Div(className="exp-controles", children=[
+            _rotulado("Estrela", dcc.Dropdown(id="exp-estrela", options=ctl["estrelas"], value=c.estrela,
+                                              clearable=False)),
+            _rotulado("Medida", dcc.Dropdown(id="exp-medida", options=ctl["medidas"], value=c.medida,
+                                             clearable=False)),
+            _rotulado("Linhas", dcc.Dropdown(id="exp-linhas", options=ctl["atributos"], value=c.linhas,
+                                             clearable=False)),
+            _rotulado("Colunas", dcc.Dropdown(id="exp-colunas", options=ctl["atributos"], value=c.colunas,
+                                              placeholder="nenhuma")),
+            html.Div(className="exp-botoes", children=[
+                html.Button("Girar (pivot)", id="exp-girar", className="voltar"),
+                html.Button("Subir (roll-up)", id="exp-subir", className="voltar")]),
+        ]),
+        html.Div(className="exp-controles", children=[
+            _rotulado("Filtrar por", dcc.Dropdown(id="exp-filtro-atributo", options=ctl["atributos"],
+                                                  placeholder="escolha um atributo")),
+            _rotulado("Valores (um: slice; vários: dice)", dcc.Dropdown(id="exp-filtro-valores", options=[],
+                                                                        value=[], multi=True)),
+        ]),
+        html.Div(ctl["etiquetas"], id="exp-filtros-ativos", className="exp-filtros-ativos"),
+        html.P(id="exp-operacao", className="exp-operacao"),
+        dcc.Store(id="exp-consulta", data=c.como_dict()),
+        dcc.Loading(html.Div(id="exp-saida"), type="dot"),
+    ])
+
+
+def _de_store(dados) -> Consulta | None:
+    try:
+        return Consulta.de_dict(dados)
+    except (KeyError, TypeError, AttributeError, ValueError):
+        return None
+
+
+def registrar(app, db) -> None:
+    @app.callback(
+        Output("exp-consulta", "data"), Output("exp-estrela", "value"),
+        Output("exp-medida", "options"), Output("exp-medida", "value"),
+        Output("exp-linhas", "options"), Output("exp-linhas", "value"),
+        Output("exp-colunas", "options"), Output("exp-colunas", "value"),
+        Output("exp-filtro-atributo", "options"), Output("exp-filtro-valores", "value"),
+        Output("exp-filtros-ativos", "children"), Output("exp-operacao", "children"),
+        Input("exp-estrela", "value"), Input("exp-medida", "value"), Input("exp-linhas", "value"),
+        Input("exp-colunas", "value"), Input("exp-girar", "n_clicks"), Input("exp-subir", "n_clicks"),
+        Input("exp-filtro-valores", "value"), Input("exp-filtro-atributo", "value"),
+        Input({"tipo": "exp-remover", "atributo": ALL}, "n_clicks"),
+        Input({"tipo": "exp-descer", "valor": ALL}, "n_clicks"), Input({"tipo": "exp-grafico", "i": ALL}, "clickData"),
+        State("exp-consulta", "data"),
+        prevent_initial_call=True)
+    def reagir(estrela, medida, linhas, colunas, _girar, _subir, filtro_valores, filtro_atributo, _remover, _descer,
+               _cliques, dados):
+        gatilho, valor = ctx.triggered_id, ctx.triggered[0]["value"] if ctx.triggered else None
+        # botões recém-desenhados disparam com n_clicks vazio; não são cliques
+        if (isinstance(gatilho, dict) or gatilho in ("exp-girar", "exp-subir")) and not valor:
+            return (no_update,) * 12
+        antes = _de_store(dados)
+        if gatilho == "exp-filtro-atributo":
+            # trocar o atributo só mostra os valores já filtrados dele
+            atual = antes.filtros.get(filtro_atributo, []) if antes and filtro_atributo else []
+            return (*(no_update,) * 9, atual, no_update, no_update)
+        evento = traduzir(gatilho, {"estrela": estrela, "medida": medida, "linhas": linhas, "colunas": colunas,
+                                    "filtro_atributo": filtro_atributo, "filtro_valores": filtro_valores,
+                                    "clique": valor})
+        if antes is None or evento is None:
+            return (no_update,) * 12
+        depois = aplicar(antes, *evento)
+        try:
+            gerar_sql(depois)
+        except ForaDoCatalogo:
+            depois = antes
+        except Recusada:
+            pass
+        ctl = controles(depois)
+        mudou = depois != antes
+        op = operacao(antes, depois)
+        return (depois.como_dict() if mudou else no_update, depois.estrela, ctl["medidas"], depois.medida,
+                ctl["atributos"], depois.linhas, ctl["atributos"], depois.colunas, ctl["atributos"],
+                depois.filtros.get(filtro_atributo, []) if filtro_atributo else [],
+                ctl["etiquetas"], (f"Última operação: {op}" if op else "") if mudou else no_update)
+
+    @app.callback(Output("exp-filtro-valores", "options"),
+                  Input("exp-filtro-atributo", "value"), Input("exp-estrela", "value"), State("exp-consulta", "data"))
+    def valores_do_filtro(atributo, _estrela, dados):
+        c = _de_store(dados)
+        if c is None or c.estrela not in ESTRELAS or not atributo or not _na_estrela(c.estrela, atributo):
+            return []
+        try:
+            df = db.consultar(sql_valores(c.estrela, atributo))
+        except (psycopg.Error, ForaDoCatalogo):
+            return []
+        return [{"label": v, "value": v} for v in df["valor"].dropna()] if not df.empty else []
+
+    @app.callback(Output("exp-saida", "children"), Input("exp-consulta", "data"))
+    def mostrar(dados):
+        c = _de_store(dados)
+        return saida(db, c) if c is not None else [_aviso("Consulta inválida.")]

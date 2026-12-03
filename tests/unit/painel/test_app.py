@@ -1,10 +1,11 @@
 import io
 
 import pandas as pd
+import pytest
 from dash import dcc, html
 
 from painel import app as painel_app
-from painel import consultas
+from painel import consultas, explorador
 from painel.config import Config
 from tests.unit.painel.test_capitulos import CSV
 from tests.unit.painel.test_figuras import _componentes, _textos
@@ -120,3 +121,65 @@ def test_pool_limita_o_tempo_de_cada_consulta(monkeypatch):
     except AttributeError:
         pass
     assert "statement_timeout" in criado["kwargs"]["options"]
+
+
+def _aba(layout, valor):
+    return next(c for c in _componentes(layout) if isinstance(c, dcc.Tab) and c.value == valor)
+
+
+def test_layout_tem_aba_do_explorador():
+    layout = painel_app.criar_app(BancoFalso(), CFG).layout()
+    abas = next(c for c in _componentes(layout) if isinstance(c, dcc.Tabs))
+    assert abas.id == "aba" and abas.value == "capitulos"
+    assert [t.value for t in abas.children] == ["capitulos", "explorar"]
+    store = next(c for c in _componentes(layout) if isinstance(c, dcc.Store) and c.id == "exp-consulta")
+    assert store.data == explorador.inicial(2024).como_dict()
+
+
+def test_barra_de_municipio_so_nos_capitulos():
+    layout = painel_app.criar_app(BancoFalso(), CFG).layout()
+    ids = lambda aba: {i for c in _componentes(_aba(layout, aba)) if isinstance(i := getattr(c, "id", None), str)}  # noqa: E731
+    assert "municipio" in ids("capitulos") and "municipio" not in ids("explorar")
+    assert "exp-estrela" in ids("explorar")
+
+
+def test_app_registra_callbacks_do_explorador():
+    saidas = " ".join(painel_app.criar_app(BancoFalso(), CFG).callback_map)
+    assert "exp-saida.children" in saidas and "exp-consulta.data" in saidas
+    assert "exp-filtro-valores.options" in saidas
+
+
+def test_controles_do_explorador_seguem_a_estrela():
+    c = explorador.Consulta(4, "qtPessoas", "faixaEtaria.idade", None, {"tempo.ano": ["2022"]})
+    ctl = explorador.controles(c)
+    assert [o["value"] for o in ctl["medidas"]] == ["qtPessoas"]
+    assert "escola.zona" not in [o["value"] for o in ctl["atributos"]]
+    assert "Ano = 2022" in _textos(html.Div(ctl["etiquetas"]))
+
+
+@pytest.mark.parametrize("gatilho, esperado", [
+    ("exp-estrela", ("estrela", 3)),
+    ("exp-girar", ("girar", None)),
+    ("exp-subir", ("subir", None)),
+    ("exp-filtro-valores", ("filtro", ("escola.zona", ["Rural"]))),
+    ({"tipo": "exp-remover", "atributo": "tempo.ano"}, ("remover", "tempo.ano")),
+    ({"tipo": "exp-descer", "valor": "SP"}, ("descer", "SP")),
+    ({"tipo": "exp-grafico", "i": 0}, ("descer", "Ensino fundamental")),
+    ("exp-filtro-sem-atributo", None),
+    ("outro", None),
+])
+def test_traduz_o_gatilho_em_evento(gatilho, esperado):
+    if gatilho == "exp-filtro-sem-atributo":
+        assert explorador.traduzir("exp-filtro-valores", {"filtro_atributo": None, "filtro_valores": []}) is None
+        return
+    entradas = {"estrela": 3, "medida": "pcDocencias", "linhas": "etapa.nivel", "colunas": None,
+                "filtro_atributo": "escola.zona", "filtro_valores": ["Rural"],
+                "clique": {"points": [{"y": "Ensino fundamental"}]}}
+    assert explorador.traduzir(gatilho, entradas) == esperado
+
+
+def test_valores_do_filtro_e_consulta_no_mesmo_callback():
+    # o Dash recusa ciclos entre callbacks diferentes; dentro de um só, aceita
+    saidas = list(painel_app.criar_app(BancoFalso(), CFG).callback_map)
+    com_valores = [s for s in saidas if "exp-filtro-valores.value" in s]
+    assert len(com_valores) == 1 and "exp-consulta.data" in com_valores[0]

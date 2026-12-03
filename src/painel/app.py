@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import psycopg
 from dash import Dash, Input, Output, State, ctx, dcc, html, no_update
 
-from painel import capitulos, consultas, figuras
+from painel import capitulos, consultas, explorador, figuras
 from painel.banco import SEM_BANCO, Banco
 from painel.config import Config, carregar
 
@@ -77,13 +77,13 @@ def recorte(municipio, filtros: dict) -> tuple[int, str]:
     return int(municipio), filtros["ufs"][str(municipio)]
 
 
-def _cabecalho(filtros: list) -> list:
-    # a barra de filtros fica fora do header para o sticky valer na página inteira
-    return [html.Header([
+def _cabecalho() -> html.Header:
+    return html.Header([
         html.H1("Censo Escolar: o que os dados dizem ao município"),
         html.P("Oito análises para seis perguntas de gestão, respondidas pelo data warehouse do Censo Escolar (INEP e IBGE). "
-               "Cada título é a resposta; o gráfico mostra a evidência e a tabela, os números."),
-    ]), html.Div(className="filtros", children=filtros)]
+               "Cada título é a resposta; o gráfico mostra a evidência e a tabela, os números. "
+               "Em Explorar o cubo, as dimensões ficam livres."),
+    ])
 
 
 def layout(db, cfg: Config):
@@ -92,9 +92,9 @@ def layout(db, cfg: Config):
         anos = consultas.anos(db)
     except psycopg.Error:
         log.exception("falha ao consultar o banco")
-        return html.Div([*_cabecalho([]), html.Main(_sem_banco())])
+        return html.Div([_cabecalho(), html.Main(_sem_banco())])
     if municipios.empty or not anos:
-        return html.Div([*_cabecalho([]), html.Main(html.P(
+        return html.Div([_cabecalho(), html.Main(html.P(
             "O banco ainda não tem dados. Rode a carga (make painel-carga) e recarregue a página.",
             className="aviso"))])
     codigos = [int(c) for c in municipios["codmunicipio"]]
@@ -113,8 +113,15 @@ def layout(db, cfg: Config):
         dcc.Location(id="url", refresh=False),
         dcc.Store(id="filtros", data={"municipios": codigos, "anos": anos, "padrao": padrao, "ufs": ufs}),
         dcc.Store(id="q1"),
-        *_cabecalho(filtros),
-        dcc.Loading(html.Main(id="capitulos"), type="dot"),
+        _cabecalho(),
+        dcc.Tabs(id="aba", value="capitulos", className="abas", children=[
+            # a barra de filtros fica fora do header para o sticky valer na aba inteira
+            dcc.Tab(label="Capítulos", value="capitulos", className="aba", selected_className="aba-ativa", children=[
+                html.Div(className="filtros", children=filtros),
+                dcc.Loading(html.Main(id="capitulos"), type="dot")]),
+            dcc.Tab(label="Explorar o cubo", value="explorar", className="aba", selected_className="aba-ativa",
+                    children=[html.Main(explorador.layout(padrao[1]))]),
+        ]),
         html.Footer(FONTES),
     ])
 
@@ -125,6 +132,7 @@ def criar_app(db=None, cfg: Config | None = None) -> Dash:
     app = Dash(__name__, title="Censo Escolar: painel do município", suppress_callback_exceptions=True)
     # função: o banco só é consultado quando alguém abre a página
     app.layout = lambda: layout(db, cfg)
+    explorador.registrar(app, db)
 
     @app.callback(Output("municipio", "value"), Output("ano", "value"), Output("url", "search"),
                   Input("url", "search"), Input("municipio", "value"), Input("ano", "value"),
