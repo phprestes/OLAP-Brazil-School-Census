@@ -393,40 +393,53 @@ Constelação de fatos (Seção~\ref{sec:constelacao}) e esquemas estrela (Seç�
 \begin{tikzpicture}[
   pessoa/.style={draw=blue!40!black,fill=blue!45!black,text=white,rounded corners=7pt,align=center,font=\scriptsize,text width=2.5cm,inner sep=3pt,minimum height=1.4cm},
   cont/.style={draw=blue!40!black,fill=blue!60!black!80,text=white,rounded corners=3pt,align=center,font=\scriptsize,text width=2.6cm,inner sep=3pt,minimum height=1.6cm},
-  db/.style={draw=blue!40!black,fill=blue!60!black!80,text=white,cylinder,shape border rotate=90,aspect=0.15,align=center,font=\scriptsize,text width=2.5cm,inner sep=2pt,minimum height=1.7cm},
+  db/.style={draw=blue!40!black,fill=blue!60!black!80,text=white,cylinder,shape border rotate=90,aspect=0.15,align=center,font=\scriptsize,text width=2.5cm,inner sep=2pt,minimum height=1.9cm},
   ext/.style={draw=gray!50!black,fill=gray!65!black,text=white,rounded corners=3pt,align=center,font=\scriptsize,text width=2.5cm,inner sep=3pt,minimum height=1.4cm},
   seta/.style={-{Stealth},thick,gray!30!black},
-  rot/.style={font=\tiny,align=center,inner sep=1.5pt}]
-% sistemas externos e usuário
+  rot/.style={font=\tiny,align=center,inner sep=1pt,fill=white}]
+
+% ===== Fronteira do sistema =====
+\draw[dashed,gray!50!black,rounded corners] (-3.6,-5.4) rectangle (9.2,4.95);
+\node[font=\scriptsize\bfseries,anchor=north west,text=gray!30!black] at (-3.5,4.85) {Data warehouse do Censo Escolar [sistema de software]};
+
+% ===== Lakehouse (Bronze, Silver e Gold) =====
+\draw[dotted,gray!60!black,rounded corners] (0.5,-3.5) rectangle (3.9,4.3);
+\node[font=\tiny\itshape,anchor=north west,text=gray!30!black] at (0.6,4.25) {\emph{lakehouse} medalhão};
+
+% ===== Sistemas externos e usuário (fora da fronteira) =====
 \node[ext] (inep) at (-6.3,2.9) {\textbf{Portal de dados abertos do INEP}\\{[sistema externo]}\\F1, F2, F3 (ZIP, CSV, XLSX)};
 \node[ext] (ibge) at (-6.3,0.7) {\textbf{IBGE: SIDRA e API de Localidades}\\{[sistema externo]}\\F4 (JSON)};
 \node[pessoa] (ges) at (-6.3,-3.2) {\textbf{Gestor ou analista da educação}\\{[pessoa]}};
-% fronteira do sistema
-\draw[dashed,gray!50!black,rounded corners] (-3.6,-4.6) rectangle (7.6,4.0);
-\node[font=\scriptsize\bfseries,anchor=north west,text=gray!30!black] at (-3.55,3.95) {Data warehouse do Censo Escolar [sistema de software]};
-\draw[dotted,gray!60!black,rounded corners] (0.45,-2.0) rectangle (3.35,3.45);
-\node[font=\tiny\itshape,anchor=north,text=gray!30!black] at (1.9,3.42) {\emph{lakehouse} medalhão};
-% contêineres
-\node[cont] (ext1) at (-1.8,2.2) {\textbf{Extrator}\\{[Python, requests]}\\baixa arquivos e chama APIs (E1)};
-\node[db]   (bru)  at (1.9,2.2)  {\textbf{Bronze}\\{[ZIP, CSV, XLSX, JSON; Parquet]}\\arquivos originais e cópia fiel};
-\node[cont] (spk)  at (5.6,2.2)  {\textbf{Processamento}\\{[Apache Spark, PySpark]}\\E2 e T1--T5};
-\node[db]   (stg)  at (5.6,-0.6) {\textbf{Silver}\\{[Parquet]}\\limpos, integrados e despivotados};
-\node[db]   (trt)  at (1.9,-0.6) {\textbf{Gold}\\{[Parquet, CSV]}\\dimensões e fatos com chaves};
-\node[db]   (dw)   at (1.9,-3.3) {\textbf{Data warehouse}\\{[PostgreSQL]}\\dimensões e fatos};
-\node[cont] (an)   at (-1.8,-3.3) {\textbf{Análise}\\{[Python, pandas, matplotlib]}\\consultas, tabelas e gráficos};
-\node[cont] (pnl)  at (5.6,-3.3) {\textbf{Painel}\\{[Python, Dash, Plotly; Docker]}\\consultas por município e ano};
-% fluxos
-\draw[seta] (inep.east) -- node[rot,above,sloped]{arquivos [HTTPS]} ([yshift=3mm]ext1.west);
-\draw[seta] (ibge.east) -- node[rot,below,sloped]{dados [HTTPS/JSON]} ([yshift=-3mm]ext1.west);
-\draw[seta] (ext1) -- node[rot,above]{grava} (bru);
-\draw[seta,{Stealth}-{Stealth}] (bru) -- node[rot,above]{lê e grava (E2)} (spk);
-\draw[seta,{Stealth}-{Stealth}] (spk) -- node[rot,right]{grava e lê (T1--T3)} (stg);
-\draw[seta] (spk.south west) -- node[rot,above,sloped]{grava (T4--T5)} (trt.north east);
-\draw[seta] (trt) -- node[rot,right]{carga [psql, \texttt{\textbackslash copy}]} (dw);
-\draw[seta,{Stealth}-{Stealth}] (an) -- node[rot,above]{consultas e} node[rot,below]{resultados [SQL]} (dw);
-\draw[seta] (an) -- node[rot,above]{gráficos e tabelas} (ges);
-\draw[seta,{Stealth}-{Stealth}] (pnl) -- node[rot,above]{[SQL]} (dw);
-\draw[seta] (pnl.south) -- (5.6,-4.35) -- node[rot,above,pos=0.35]{painel interativo [HTTP]} (-6.3,-4.35) -- (ges.south);
+
+% ===== Contêineres =====
+\node[cont] (ext1) at (-2.0,2.4) {\textbf{Extrator}\\{[Python, requests]}\\baixa arquivos e chama APIs (E1)};
+\node[cont] (spk)  at (-2.0,0.0) {\textbf{Processamento}\\{[Apache Spark, PySpark]}\\E2 e T1--T5};
+\node[cont] (an)   at (-2.0,-3.6) {\textbf{Análise}\\{[Python, pandas, matplotlib]}\\consultas, tabelas e gráficos};
+\node[cont] (pnl)  at (6.5,1.5) {\textbf{Painel}\\{[Python, Dash, Plotly; Docker]}\\consultas por município e ano};
+
+% ===== Depósitos =====
+\node[db] (bru) at (2.2,2.4) {\textbf{Bronze}\\{[ZIP, CSV, XLSX, JSON; Parquet]}\\arquivos originais e cópia fiel};
+\node[db] (stg) at (2.2,0.0) {\textbf{Silver}\\{[Parquet]}\\limpos, integrados e despivotados};
+\node[db] (trt) at (2.2,-2.4) {\textbf{Gold}\\{[Parquet, CSV]}\\dimensões e fatos com chaves};
+\node[db] (dw)  at (6.5,-2.4) {\textbf{Data warehouse}\\{[PostgreSQL]}\\dimensões e fatos};
+
+% ===== Fluxos =====
+\draw[seta] (inep.east) -- node[rot,above]{arquivos\\{[HTTPS]}} ([yshift=3mm]ext1.west);
+\draw[seta] (ibge.east) -- node[rot,below]{dados\\{[HTTPS/JSON]}} ([yshift=-3mm]ext1.west);
+\draw[seta] (ext1.east) -- node[rot,above]{grava} (bru.west);
+\draw[seta,{Stealth}-{Stealth}] (spk.east) -- node[rot,above]{grava e lê\\{(T1--T3)}} (stg.west);
+\draw[seta,{Stealth}-{Stealth}] ([yshift=5mm]spk.east) -- (0.2,0.5) -- (0.2,2.0) -- (0.95,2.0);
+\node[rot,anchor=east] at (0.1,1.2) {lê e grava (E2)};
+\draw[seta] (spk.south) -- (-2.0,-1.8) -- (trt.west |- 0,-1.8);
+\node[rot,above] at (-0.9,-1.8) {grava (T4--T5)};
+\draw[seta] (trt.east) -- node[rot,above]{carga\\{[psql, \texttt{\textbackslash copy}]}} (dw.west);
+\draw[seta,{Stealth}-{Stealth}] ([yshift=-3mm]an.east) -- (6.5,-3.9) -- (dw.south);
+\node[rot,below] at (5.0,-3.9) {consultas e resultados [SQL]};
+\draw[seta] (an.west |- ges.east) -- node[rot,above]{gráficos e\\{tabelas}} (ges.east |- an.west);
+\draw[seta] (pnl.east) -- (8.6,1.5) -- (8.6,-5.0) -- (-6.3,-5.0) -- (ges.south);
+\node[rot,below] at (1.0,-5.0) {painel interativo [HTTP]};
+\draw[seta,{Stealth}-{Stealth}] (pnl.south) -- node[rot,right]{[SQL]} (dw.north);
+
 \end{tikzpicture}
 \caption{Pipeline de implementação no modelo C4, nível de contêineres. Fora da fronteira tracejada estão os sistemas externos (cinza) e o usuário (azul-escuro); dentro dela, os contêineres do sistema, com a tecnologia entre colchetes, e os depósitos de dados (cilindros). As camadas bronze e gold ficam no \emph{lakehouse} (pontilhado), junto com a silver. As setas indicam o fluxo de atividades e de dados, das fontes até os resultados entregues ao gestor; o painel consulta uma cópia do data warehouse, carregada pelos mesmos scripts.}\label{fig:pipeline}
 \end{figure}
