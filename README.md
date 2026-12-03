@@ -18,7 +18,7 @@ Projeto da disciplina SCC0245 (Processamento Analítico de Dados, ICMC/USP): um 
   - microdados do Censo Escolar, Indicadores Educacionais e IDEB por escola (INEP);
   - população e localidades (IBGE).
 
-O entregável corrente é o relatório da 2ª entrega, [`docs/relatorio/02/`](docs/relatorio/02/), que é a fonte da verdade do modelo. O índice da documentação está em [`docs/README.md`](docs/README.md).
+O entregável corrente é o relatório da 2ª entrega, [`docs/relatorio/02/`](docs/relatorio/02/), que é a fonte da verdade do modelo. Para entender o trabalho inteiro numa leitura só, da lógica de negócio ao código, leia o guia [`docs/guia/guia.pdf`](docs/guia/guia.pdf). O índice da documentação está em [`docs/README.md`](docs/README.md).
 
 ## Estrutura
 
@@ -58,6 +58,7 @@ resultados/            fora do git: CSV das consultas
 - **Python 3.10+**. O `make setup` cria a `.venv` com o `requirements.txt`.
 - Para o painel (`make painel`): **Docker** com o plugin `compose`.
 - Para compilar o relatório (`make relatorio`): `pdflatex`, `bibtex` e `texlive-lang-portuguese`; sem eles, use o Overleaf.
+- Para compilar o guia do trabalho (`make guia`, gera `docs/guia/guia.pdf`): `pandoc` e `xelatex`, com as fontes FreeSerif e DejaVu.
 
 O Spark roda em modo local (`local[*]`). Variáveis opcionais:
 - `SPARK_DRIVER_MEMORY`: padrão `4g`; use `8g` com todas as UFs.

@@ -1,0 +1,32 @@
+---
+title: "Data Warehouse do Censo Escolar: guia completo do trabalho"
+subtitle: "SCC0245 Processamento Analítico de Dados · ICMC/USP · 2ª entrega"
+author:
+  - Larissa Pires Moreira Rocha Duarte
+  - Laura Pazini Medeiros
+  - Luysa de Souza Gonçalves
+  - Pedro Henrique de Sousa Prestes
+date: "Dezembro de 2026"
+lang: pt-BR
+documentclass: article
+classoption: [a4paper, 11pt]
+geometry: [a4paper, margin=2.5cm]
+mainfont: FreeSerif
+sansfont: DejaVu Sans
+monofont: DejaVu Sans Mono
+monofontoptions: [Scale=0.82]
+linkcolor: blue
+urlcolor: blue
+colorlinks: true
+toc-title: "Sumário"
+header-includes:
+  - \usepackage{etoolbox}
+  - \AtBeginEnvironment{longtable}{\footnotesize}
+  - \usepackage{booktabs}
+  - \setlength{\parindent}{0pt}
+  - \setlength{\parskip}{0.5em}
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+  - \usepackage{fvextra}
+  - \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}
+---

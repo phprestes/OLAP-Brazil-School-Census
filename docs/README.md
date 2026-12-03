@@ -12,6 +12,7 @@ Os documentos numerados seguem a ordem de leitura: dos dados e perguntas ao mode
 | [`06-escopo-geografico.md`](06-escopo-geografico.md) | como o recorte vai de Brasil a UF e município |
 | [`07-viabilidade.md`](07-viabilidade.md) | verificação de cada estrela e consulta contra os dados, e o que falta confirmar |
 | [`glossario.md`](glossario.md) | termos (TDI, AFD, IDEB, SIDRA, medalhão, drill-across…) |
+| [`guia/guia.pdf`](guia/guia.pdf) | guia de leitura do trabalho inteiro, da lógica de negócio ao código, para estudar e defender o trabalho; fonte em `guia/guia.md`, compilado com `make guia` |
 | [`relatorio/`](relatorio/) | relatórios entregues: `01/` (1ª entrega) e `02/` (2ª entrega, fonte da verdade do modelo atual), em LaTeX |
 | [`apresentacao/`](apresentacao/) | material das apresentações, por entrega (`01/`, `02/`) |
 

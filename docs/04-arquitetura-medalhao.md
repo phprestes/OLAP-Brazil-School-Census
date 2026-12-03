@@ -200,6 +200,7 @@ make gold ANOS=2024            # um passo, sobrescrevendo o período do YAML
 make teste                     # unidade e camadas sobre dados sintéticos
 make teste-integrado           # inclui carga, validação e consultas no PostgreSQL
 make relatorio                 # compila docs/relatorio/02
+make guia                      # compila docs/guia/guia.pdf (pandoc e xelatex)
 make painel                    # painel em containers (src/painel/compose.yaml)
 ```
 

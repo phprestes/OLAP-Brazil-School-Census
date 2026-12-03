@@ -33,6 +33,8 @@ derby.log
 *.pdf
 # o PDF é o formato de entrega dos slides
 !docs/apresentacao/*/apresentacao.pdf
+# o guia é lido em PDF pelo grupo, sem precisar compilar
+!docs/guia/guia.pdf
 
 # Compilação local do relatório
 docs/relatorio/*/.build/

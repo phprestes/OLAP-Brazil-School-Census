@@ -6,7 +6,7 @@ BANCO   ?=
 OPCOES   = $(if $(ANOS),--anos $(ANOS)) $(if $(BANCO),--banco $(BANCO))
 
 .PHONY: setup extrair bronze silver gold banco carregar validar consultas tudo \
-        painel painel-carga painel-parar painel-local teste teste-integrado sinteticos relatorio
+        painel painel-carga painel-parar painel-local teste teste-integrado sinteticos relatorio guia
 
 setup:
 	python3 -m venv .venv
@@ -48,3 +48,8 @@ TEX = pdflatex -interaction=nonstopmode -halt-on-error -output-directory=.build 
 relatorio:
 	cd docs/relatorio/02 && mkdir -p .build && cp referencias.bib .build/ && $(TEX) \
 	  && (cd .build && bibtex main >/dev/null) && $(TEX) && $(TEX) && echo docs/relatorio/02/.build/main.pdf
+
+# guia de leitura do trabalho inteiro (pandoc + xelatex)
+guia:
+	cd docs/guia && pandoc metadata.yaml guia.md -o guia.pdf --pdf-engine=xelatex --toc --number-sections \
+	  -V toc-depth=2 --resource-path=. && echo docs/guia/guia.pdf
