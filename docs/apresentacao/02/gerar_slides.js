@@ -332,7 +332,7 @@ async function main() {
   });
   texto(s, "Ao lado de cada taxa: matrículas / pessoas na idade da etapa. Acima de 100% entram alunos atrasados e de outros municípios. Abaixo de 100%, há menos matrículas que crianças na idade: sinal de falta de vagas ou de procura menor.", { x: M, y: 6.05, w: W - 2 * M, h: 0.75, fontSize: 14, color: COR.cinza });
   fonte(s, `Fonte: INEP, Censo Escolar ${creche.ano} · IBGE, Censo Demográfico ${creche.ano}`);
-  s.addNotes(`Consulta Q6 (drill-across). Taxa de escolarização bruta: matrículas da etapa divididas pela população na idade da etapa, em ${creche.ano}, ano do Censo Demográfico. A pré-escola é obrigatória e tem ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. A creche não é obrigatória; ${num(creche.taxa_escolarizacao_bruta, 1)}% passa dos 50% da Meta 1 do PNE 2014–2024 (Lei 13.005); a meta mede crianças atendidas na idade, que a taxa bruta só aproxima; e cada 10 pontos percentuais equivalem a cerca de ${num(Math.round(+creche.pessoas / 10 / 10) * 10)} vagas.`);
+  s.addNotes(`Consulta Q6 (drill-across). Taxa de escolarização bruta: matrículas da etapa divididas pela população na idade da etapa, em ${creche.ano}, ano do Censo Demográfico. A pré-escola é obrigatória e tem ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. A creche não é obrigatória; ${num(creche.taxa_escolarizacao_bruta, 1)}% atendia aos 50% do PNE 2014–2024, mas fica abaixo dos 60% da Meta 1.a do PNE 2026–2036 (Lei 15.388/2026); a meta mede crianças atendidas na idade, que a taxa bruta só aproxima; e cada 10 pontos percentuais equivalem a cerca de ${num(Math.round(+creche.pessoas / 10 / 10) * 10)} vagas.`);
 
   // 8 Q4 redes
   s = nova(sec);
@@ -674,7 +674,7 @@ async function main() {
   s.addText("O QUE FAZER COM ISSO", { placeholder: "kicker" });
   s.addText("Três decisões que os dados sustentam", { placeholder: "title" });
   const acoes = [
-    ["MdChildCare", "Completar a pré-escola e ampliar a creche", `Pré-escola, obrigatória: ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. Creche: ${Math.round(+creche.taxa_escolarizacao_bruta)}%, acima dos 50% da meta do PNE 2014–2024.`, "P1"],
+    ["MdChildCare", "Completar a pré-escola e ampliar a creche", `Pré-escola, obrigatória: ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. Creche: ${Math.round(+creche.taxa_escolarizacao_bruta)}%, abaixo dos 60% da meta do PNE 2026–2036.`, "P1"],
     ["MdTrendingDown", "Acompanhar a EMEB Profa. Dalila Galli", `${num(dalila.taxadistorcao, 1)}% de alunos atrasados, a maior parcela entre as ${q5.length} escolas do 6º ao 9º ano com IDEB; ela leva a rede municipal a ${num(distMun, 1)}%, acima dos ${num(distUf, 1)}% do estado.`, "P4"],
     ["MdFactCheck", `Apoiar ${prior.length === 5 ? "cinco" : prior.length} escolas estaduais`, "Plano conjunto com a rede estadual para as escolas com nota baixa e mais abandono.", "P5"],
   ];

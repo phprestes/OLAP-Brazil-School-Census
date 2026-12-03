@@ -15,6 +15,7 @@ Termos que aparecem na documentação.
 | **Docência** | Unidade do AFD: um professor dando uma disciplina em uma turma. |
 | **Vínculo docente** | Par professor-escola. A soma de docentes entre escolas conta vínculos, porque o mesmo professor pode atuar em mais de uma escola. |
 | **Taxa de escolarização bruta** | Matrícula total em uma etapa dividida pela população na faixa etária adequada à etapa (item C.3 do Dicionário de Indicadores); pode passar de 100%. |
+| **PNE (2026–2036)** | Plano Nacional de Educação aprovado pela Lei nº 15.388/2026 (decênio 2026–2036, em substituição ao PNE 2014–2024): define 19 objetivos e 73 metas, incluindo atender 100% da demanda manifesta por creche e, no mínimo, 60% das crianças de até 3 anos (Meta 1.a), universalizar a pré-escola (Meta 1.c) e o acesso dos 6 aos 17 anos (Meta 4.a), além da formação docente específica (Meta 17.a). |
 | **SAEB** | Sistema de Avaliação da Educação Básica: provas de língua portuguesa e matemática, bienal. Seus microdados mascaram escola e município e não entram no modelo; as notas entram já calculadas por escola, no IDEB. |
 | **IDEB** | Índice de Desenvolvimento da Educação Básica, de 0 a 10: nota padronizada do SAEB (N) vezes o indicador de rendimento (P). O INEP publica o valor por escola, rede, município, UF e Brasil. |
 | **LAI / LGPD** | Lei de Acesso à Informação (12.527/2011) e Lei Geral de Proteção de Dados Pessoais (13.709/2018); motivam a divulgação dos microdados apenas ao nível de escola. |

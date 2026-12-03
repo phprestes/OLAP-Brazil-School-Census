@@ -617,7 +617,7 @@ ROUND(100.0 * mat.matriculas / NULLIF(pop.pessoas, 0), 1) AS taxa_escolarizacao_
 
 A taxa é **bruta**: conta todas as matrículas da etapa, inclusive de alunos fora da idade ou de outros municípios, e por isso pode passar de 100%.
 
-**Resultado, São Carlos, 2022.** Creche 57,3% (6.084 matrículas para 10.626 crianças); pré-escola 90,9% (553 matrículas a menos que crianças de 4 e 5 anos, numa etapa obrigatória); anos iniciais, finais e médio entre 105% e 106%. A creche passa dos 50% da Meta 1 do PNE 2014–2024, que a taxa bruta só aproxima, porque a meta mede crianças atendidas na idade.
+**Resultado, São Carlos, 2022.** Creche 57,3% (6.084 matrículas para 10.626 crianças); pré-escola 90,9% (553 matrículas a menos que crianças de 4 e 5 anos, numa etapa obrigatória); anos iniciais, finais e médio entre 105% e 106%. A creche (57,3%) — embora superasse os 50% do plano 2014–2024 — fica abaixo dos 60% da Meta 1.a do PNE 2026–2036 (Lei nº 15.388/2026), que a taxa bruta só aproxima, porque a meta mede crianças atendidas na idade.
 
 ![Q6: taxa de escolarização bruta por etapa.](../relatorio/02/figuras/Q6.png){width=90%}
 
@@ -790,7 +790,7 @@ Para mudar o recorte, edite `recorte` em `config/pipeline.yaml` e rode `make tud
 | *Lakehouse* medalhão | arquivos em camadas bronze, silver e gold, servidos por um banco de consulta |
 | Medida semiaditiva | soma em algumas dimensões, não em todas (estoques no tempo, docentes entre etapas) |
 | Parquet | formato de arquivo colunar e comprimido |
-| PNE | Plano Nacional de Educação; a Meta 1 do PNE 2014–2024 previa atender 50% das crianças de 0 a 3 anos |
+| PNE | Plano Nacional de Educação 2026–2036 (Lei nº 15.388/2026); a Meta 1.a prevê atender 100% da demanda manifesta e, no mínimo, 60% das crianças de até 3 anos em creche (acima dos 50% do plano 2014–2024) |
 | SCD tipo 2 | dimensão versionada: cada mudança gera uma nova linha com nova chave |
 | Serving | camada de consulta: o PostgreSQL |
 | SIDRA | banco de tabelas do IBGE; a tabela 9514 tem a população do Censo 2022 por idade |

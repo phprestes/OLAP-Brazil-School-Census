@@ -35,7 +35,7 @@ def montar(r: dict, ano: int, onde: dict) -> dict:
         "titulo": titulo,
         "subtitulo": "Taxa bruta: matrículas da etapa ÷ população da idade. Conta alunos fora da idade e de "
                      "outros municípios; por isso passa de 100% e não mede cobertura exata.",
-        "decisao": "Onde abrir vagas primeiro, e acompanhar as metas de atendimento do PNE.",
+        "decisao": "Onde abrir vagas primeiro, e acompanhar as metas de atendimento do PNE 2026–2036.",
         "graficos": [{"tipo": "barras", "titulo": "Taxa de escolarização bruta (%)",
                       "categorias": list(q["etapadetalhada"]),
                       "valores": [float(v) for v in q["taxa_escolarizacao_bruta"]],

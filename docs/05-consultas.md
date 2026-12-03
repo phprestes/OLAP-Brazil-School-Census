@@ -91,7 +91,7 @@ Exemplo, São Carlos, 2023: 24 escolas de anos finais com as quatro medidas.
 - O ano é comparado pelo atributo `tempo.ano`, porque a matrícula aponta para 25/05/2022 e a população para 31/07/2022.
 - A taxa é calculada depois das somas.
 
-A taxa pode passar de 100%, porque conta alunos com atraso e alunos de outros municípios; só valores abaixo de 100% indicam cobertura incompleta. Exemplo, São Carlos, 2022: creche 57,3%, pré-escola 90,9%, anos iniciais 105,0%, anos finais 106,0%, médio 105,7%.
+A taxa pode passar de 100%, porque conta alunos com atraso e alunos de outros municípios; só valores abaixo de 100% indicam cobertura incompleta. Exemplo, São Carlos, 2022: creche 57,3%, pré-escola 90,9%, anos iniciais 105,0%, anos finais 106,0%, médio 105,7%. Como métrica de referência, adota-se o **PNE 2026–2036 (Lei nº 15.388/2026)**: a creche (57,3%), embora superasse os 50% do plano 2014–2024, fica abaixo dos 60% da Meta 1.a (além de 100% da demanda manifesta), e a pré-escola (90,9%) fica abaixo da universalização (Meta 1.c).
 
 ## Q7: turmas e matrículas por sala e por equipamento (drill-across)
 

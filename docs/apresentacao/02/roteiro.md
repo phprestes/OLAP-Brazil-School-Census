@@ -120,7 +120,7 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As notas do `.p
 **7. Vagas (0:55)**
 - Compara as matrículas com as crianças na idade de cada etapa.
 - A pré-escola é obrigatória e tem 553 matrículas a menos que crianças de 4 e 5 anos.
-- A creche (57%) passa dos 50% da Meta 1 do PNE 2014–2024; a meta mede crianças atendidas na idade, que a taxa bruta só aproxima.
+- A creche (57%) — que atendia aos 50% do PNE 2014–2024 — fica abaixo dos 60% da Meta 1.a do PNE 2026–2036 (Lei nº 15.388/2026); a meta mede crianças atendidas na idade, que a taxa bruta só aproxima.
 - Acima de 100% entram alunos atrasados e de outras cidades.
 
 **8. Quem atende (0:40)**
