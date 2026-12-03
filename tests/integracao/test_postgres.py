@@ -38,8 +38,11 @@ def test_consultas_geram_tabelas_e_graficos(cfg_carregado, tmp_path):
     assert set(resultados) == {"Q1a", "Q1b", "Q2", "Q3", "Q4a", "Q4b", "Q5", "Q6", "Q7", "Q8"}
     assert all(not df.empty for df in resultados.values())
     assert len(list((tmp_path / "res").glob("Q*.csv"))) == 10
-    assert {p.stem for p in (tmp_path / "fig").glob("*.png")} >= {"Q1a", "Q1b", "Q2", "Q3", "Q4a",
-                                                                   "Q4b", "Q6", "Q7", "Q8"}
+    esperadas = {"Q1a", "Q1b", "Q2", "Q3", "Q4a", "Q4b", "Q6", "Q7", "Q8"}
+    # Os dados sintéticos têm menos de 10 escolas por perfil, e a Q8 omite esses perfis.
+    if consultas.perfis_validos(resultados["Q8"]).empty:
+        esperadas.discard("Q8")
+    assert {p.stem for p in (tmp_path / "fig").glob("*.png")} >= esperadas
 
 
 def test_carga_cria_tabelas_em_banco_novo(cfg_carregado):
