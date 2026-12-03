@@ -13,7 +13,7 @@ Os documentos numerados seguem a ordem de leitura: dos dados e perguntas ao mode
 | [`07-viabilidade.md`](07-viabilidade.md) | verificação de cada estrela e consulta contra os dados, e o que falta confirmar |
 | [`glossario.md`](glossario.md) | termos (TDI, AFD, IDEB, SIDRA, medalhão, drill-across…) |
 | [`relatorio/`](relatorio/) | relatórios entregues: `01/` (1ª entrega) e `02/` (2ª entrega, fonte da verdade do modelo atual), em LaTeX |
-| [`apresentacao/`](apresentacao/) | material das apresentações, por entrega (`01/`) |
+| [`apresentacao/`](apresentacao/) | material das apresentações, por entrega (`01/`, `02/`) |
 
 ## Convenções
 
