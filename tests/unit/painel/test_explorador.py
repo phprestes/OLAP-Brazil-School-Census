@@ -341,3 +341,24 @@ def test_aviso_de_omitidas_so_cita_o_que_foi_omitido():
                                                           {"tempo.ano": ["2024"]}))))
     assert "5 linhas omitidas (as de menor total); os totais incluem todas." in texto
     assert "colunas omitidas" not in texto
+
+
+def test_troca_de_estrela_leva_o_ano_para_um_que_a_estrela_tem():
+    from painel.explorador import ajustar_ano
+    c = Consulta(4, "qtPessoas", "faixaEtaria.idade", None, {"tempo.ano": ["2025"]})
+    assert ajustar_ano(c, ["2022"]).filtros["tempo.ano"] == ["2022"]
+    d = Consulta(2, "ideb", "escola.dependencia", None, {"tempo.ano": ["2024", "2025"]})
+    assert ajustar_ano(d, ["2023", "2025"]).filtros["tempo.ano"] == ["2025"]
+    assert ajustar_ano(c, []) == c
+    sem = Consulta(1, "qtMatriculas", "etapa.nivel", None, {})
+    assert ajustar_ano(sem, ["2022"]) == sem
+
+
+def test_grafico_mostra_as_linhas_de_maior_total():
+    linhas = [(f"M{i:02d}", N, 0, 1, float(i), N, N) for i in range(35)] + [(N, N, 1, 1, 1.0, N, N)]
+    c = Consulta(1, "qtMatriculas", "localizacao.municipio", None, {})
+    fig = grafico(pivotar(_df(linhas), c), c)
+    categorias = list(fig.data[0].y)
+    assert len(categorias) == 30
+    assert "M00" not in categorias and "M34" in categorias
+    assert categorias == sorted(categorias)

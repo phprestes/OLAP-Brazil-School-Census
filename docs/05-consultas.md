@@ -229,7 +229,7 @@ Com o atributo solto, a consulta não roda, e a tela explica o motivo e como res
 | "Girar (pivot)" | *pivot*: troca linhas e colunas |
 | filtro com um valor | *slice* |
 | filtro com vários valores | *dice* |
-| trocar a estrela | as linhas, colunas e filtros que a nova estrela não tem saem; a medida volta à primeira da estrela |
+| trocar a estrela | as linhas, colunas e filtros que a nova estrela não tem saem; a medida volta à primeira da estrela; um filtro de ano que a nova estrela não tem vira o último ano dela (a população só tem 2022; o IDEB, os anos de edição) |
 
 Os filtros ativos aparecem como etiquetas, e o "×" de cada uma o remove. A tela traz a consulta descrita em palavras, o gráfico, a tabela dinâmica com totais e o SQL gerado com os parâmetros. O gráfico é de linhas quando as linhas são anos e de barras nos demais casos; a rede tem as cores fixas do painel.
 

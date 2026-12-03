@@ -183,3 +183,42 @@ def test_valores_do_filtro_e_consulta_no_mesmo_callback():
     saidas = list(painel_app.criar_app(BancoFalso(), CFG).callback_map)
     com_valores = [s for s in saidas if "exp-filtro-valores.value" in s]
     assert len(com_valores) == 1 and "exp-consulta.data" in com_valores[0]
+
+
+class BancoValores:
+    """Responde a lista de valores de um atributo e falha em qualquer outra consulta."""
+
+    def __init__(self, valores):
+        self.valores = valores
+
+    def consultar(self, sql, params=None):
+        assert "AS valor" in sql, sql
+        return pd.DataFrame({"valor": self.valores})
+
+
+def _reagir(app):
+    chave = next(k for k in app.callback_map if "exp-consulta.data" in k)
+    return app.callback_map[chave]["callback"].__wrapped__
+
+
+def _disparar(prop_id, valor):
+    from dash._callback_context import context_value
+    from dash._utils import AttributeDict
+    context_value.set(AttributeDict(triggered_inputs=[{"prop_id": prop_id, "value": valor}]))
+
+
+def test_escolher_atributo_ja_filtrado_traz_opcoes_e_valor_juntos():
+    # o Dropdown apaga um valor ausente das opções; opções e valor vêm na mesma resposta
+    app = painel_app.criar_app(BancoValores(["2023", "2024"]), CFG)
+    _disparar("exp-filtro-atributo.value", "tempo.ano")
+    saida = _reagir(app)(1, "qtMatriculas", "etapa.nivel", "escola.dependencia", None, None, ["2024"], "tempo.ano",
+                         [], [], [], explorador.inicial(2024).como_dict())
+    opcoes = [o["value"] for o in saida[9]]
+    assert opcoes == ["2023", "2024"]
+    assert saida[10] == ["2024"]
+
+
+def test_filtro_ativo_entra_nas_opcoes_mesmo_sem_aparecer_no_banco():
+    c = explorador.Consulta(1, "qtMatriculas", "etapa.nivel", None, {"escola.zona": ["Rural"]})
+    assert [o["value"] for o in explorador.opcoes_de_valores(BancoValores(["Urbana"]), c, "escola.zona")] == [
+        "Urbana", "Rural"]

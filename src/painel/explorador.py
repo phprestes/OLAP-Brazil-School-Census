@@ -282,15 +282,24 @@ def _cor(c: Consulta, nome: str, i: int) -> str:
     return PALETA_CATEGORICA[i % len(PALETA_CATEGORICA)]
 
 
+def _maiores(indices, total, limite: int) -> list[int]:
+    """Os índices de maior total, até o limite, na ordem original."""
+    indices = list(indices)
+    if len(indices) <= limite:
+        return indices
+    return sorted(sorted(indices, key=lambda i: -(total(i) or 0.0))[:limite])
+
+
 def grafico(p: Pivo, c: Consulta) -> go.Figure:
     m = MEDIDAS[c.medida]
-    n = min(len(p.linhas) - 1, MAX_CATEGORIAS)
-    categorias = p.linhas[:n]
+    linhas = _maiores(range(len(p.linhas) - 1), lambda i: p.valores[i][-1], MAX_CATEGORIAS)
+    categorias = [p.linhas[i] for i in linhas]
     if c.colunas:
-        series = [{"nome": nome, "cor": _cor(c, nome, j), "valores": [p.valores[i][j] for i in range(n)]}
-                  for j, nome in enumerate(p.colunas[:-1][:MAX_SERIES])]
+        cols = _maiores(range(len(p.colunas) - 1), lambda j: p.valores[-1][j], MAX_SERIES)
+        series = [{"nome": p.colunas[j], "cor": _cor(c, p.colunas[j], k), "valores": [p.valores[i][j] for i in linhas]}
+                  for k, j in enumerate(cols)]
     else:
-        series = [{"nome": m.rotulo, "cor": CONTEXTO, "valores": [p.valores[i][-1] for i in range(n)]}]
+        series = [{"nome": m.rotulo, "cor": CONTEXTO, "valores": [p.valores[i][-1] for i in linhas]}]
     if c.linhas == "tempo.ano":
         fig = figuras.linhas({"paineis": [{"titulo": "", "x": [int(a) for a in categorias], "series": series}],
                               "casas": m.casas})
@@ -409,6 +418,32 @@ def traduzir(gatilho, entradas: dict) -> tuple | None:
     return None
 
 
+def _valores(db, estrela: int, atributo: str) -> list[str]:
+    try:
+        df = db.consultar(sql_valores(estrela, atributo))
+    except (psycopg.Error, ForaDoCatalogo):
+        return []
+    return [str(v) for v in df["valor"].dropna()] if not df.empty else []
+
+
+def opcoes_de_valores(db, c: Consulta, atributo: str | None) -> list[dict]:
+    if not atributo or c.estrela not in ESTRELAS or not _na_estrela(c.estrela, atributo):
+        return []
+    valores = _valores(db, c.estrela, atributo)
+    # o filtro ativo fica nas opções mesmo sem dado, para o Dropdown não apagá-lo
+    valores += [v for v in c.filtros.get(atributo, []) if v not in valores]
+    return [{"label": v, "value": v} for v in valores]
+
+
+def ajustar_ano(c: Consulta, anos: list[str]) -> Consulta:
+    """Mantém só os anos filtrados que a estrela tem; sem nenhum, usa o último dela."""
+    filtrados = c.filtros.get("tempo.ano")
+    if not filtrados or not anos:
+        return c
+    presentes = [a for a in filtrados if a in anos]
+    return replace(c, filtros={**c.filtros, "tempo.ano": presentes or [anos[-1]]})
+
+
 def _rotulado(rotulo: str, componente) -> html.Label:
     return html.Label([rotulo, componente])
 
@@ -459,7 +494,8 @@ def registrar(app, db) -> None:
         Output("exp-medida", "options"), Output("exp-medida", "value"),
         Output("exp-linhas", "options"), Output("exp-linhas", "value"),
         Output("exp-colunas", "options"), Output("exp-colunas", "value"),
-        Output("exp-filtro-atributo", "options"), Output("exp-filtro-valores", "value"),
+        Output("exp-filtro-atributo", "options"), Output("exp-filtro-valores", "options"),
+        Output("exp-filtro-valores", "value"),
         Output("exp-filtros-ativos", "children"), Output("exp-operacao", "children"),
         Input("exp-estrela", "value"), Input("exp-medida", "value"), Input("exp-linhas", "value"),
         Input("exp-colunas", "value"), Input("exp-girar", "n_clicks"), Input("exp-subir", "n_clicks"),
@@ -473,18 +509,22 @@ def registrar(app, db) -> None:
         gatilho, valor = ctx.triggered_id, ctx.triggered[0]["value"] if ctx.triggered else None
         # botões recém-desenhados disparam com n_clicks vazio; não são cliques
         if (isinstance(gatilho, dict) or gatilho in ("exp-girar", "exp-subir")) and not valor:
-            return (no_update,) * 12
+            return (no_update,) * 13
         antes = _de_store(dados)
         if gatilho == "exp-filtro-atributo":
-            # trocar o atributo só mostra os valores já filtrados dele
-            atual = antes.filtros.get(filtro_atributo, []) if antes and filtro_atributo else []
-            return (*(no_update,) * 9, atual, no_update, no_update)
+            if antes is None:
+                return (no_update,) * 13
+            # opções e valor juntos: o Dropdown apaga o valor que não está nas opções
+            atual = antes.filtros.get(filtro_atributo, []) if filtro_atributo else []
+            return (*(no_update,) * 9, opcoes_de_valores(db, antes, filtro_atributo), atual, no_update, no_update)
         evento = traduzir(gatilho, {"estrela": estrela, "medida": medida, "linhas": linhas, "colunas": colunas,
                                     "filtro_atributo": filtro_atributo, "filtro_valores": filtro_valores,
                                     "clique": valor})
         if antes is None or evento is None:
-            return (no_update,) * 12
+            return (no_update,) * 13
         depois = aplicar(antes, *evento)
+        if evento[0] == "estrela" and depois.estrela != antes.estrela:
+            depois = ajustar_ano(depois, _valores(db, depois.estrela, "tempo.ano"))
         try:
             gerar_sql(depois)
         except ForaDoCatalogo:
@@ -496,20 +536,9 @@ def registrar(app, db) -> None:
         op = operacao(antes, depois)
         return (depois.como_dict() if mudou else no_update, depois.estrela, ctl["medidas"], depois.medida,
                 ctl["atributos"], depois.linhas, ctl["atributos"], depois.colunas, ctl["atributos"],
+                opcoes_de_valores(db, depois, filtro_atributo) if evento[0] == "estrela" else no_update,
                 depois.filtros.get(filtro_atributo, []) if filtro_atributo else [],
                 ctl["etiquetas"], (f"Última operação: {op}" if op else "") if mudou else no_update)
-
-    @app.callback(Output("exp-filtro-valores", "options"),
-                  Input("exp-filtro-atributo", "value"), Input("exp-estrela", "value"), State("exp-consulta", "data"))
-    def valores_do_filtro(atributo, _estrela, dados):
-        c = _de_store(dados)
-        if c is None or c.estrela not in ESTRELAS or not atributo or not _na_estrela(c.estrela, atributo):
-            return []
-        try:
-            df = db.consultar(sql_valores(c.estrela, atributo))
-        except (psycopg.Error, ForaDoCatalogo):
-            return []
-        return [{"label": v, "value": v} for v in df["valor"].dropna()] if not df.empty else []
 
     @app.callback(Output("exp-saida", "children"), Input("exp-consulta", "data"))
     def mostrar(dados):
