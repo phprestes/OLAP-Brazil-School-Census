@@ -5,6 +5,7 @@ import pandas as pd
 from psycopg_pool import ConnectionPool
 
 TEMPO_MAXIMO_MS = 30_000
+SEM_BANCO = "Não foi possível consultar o banco do painel. Confira se ele está no ar e recarregue a página."
 
 
 def _numerica(serie: pd.Series) -> bool:

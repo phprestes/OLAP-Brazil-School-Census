@@ -1,8 +1,13 @@
+import pandas as pd
+import psycopg
 import pytest
+from dash import html
 
 from painel.cubo import atributos
-from painel.explorador import (Consulta, ForaDoCatalogo, Recusada, aplicar, descrever, fixos, gerar_sql, inicial,
-                               operacao, sql_valores)
+from painel.estilo import CORES_REDE
+from painel.explorador import (Consulta, ForaDoCatalogo, Recusada, aplicar, descrever, fixos, gerar_sql, grafico,
+                               inicial, operacao, pivotar, saida, sql_valores)
+from tests.unit.painel.test_figuras import _componentes, _textos
 
 
 def _c(estrela=1, medida="qtMatriculas", linhas="etapa.nivel", colunas="escola.dependencia", filtros=None):
@@ -185,3 +190,146 @@ def test_descricao_em_palavras():
     c = Consulta(1, "taxaAbandono", "escola.zona", None, {"escola.dependencia": ["Estadual", "Municipal"]})
     assert descrever(c) == ("Taxa de abandono (%) (média ponderada) de atendimentoEscolar por Zona, "
                             "onde Rede em Estadual, Municipal")
+
+
+N = float("nan")
+
+
+def _df(linhas):
+    """linhas: (linha, coluna, g_linha, g_coluna, valor, o_linha, o_coluna)"""
+    return pd.DataFrame(linhas, columns=["linha", "coluna", "g_linha", "g_coluna", "valor", "o_linha", "o_coluna"])
+
+
+NIVEL_REDE = _df([
+    ("Educação infantil", "Estadual", 0, 0, 10.0, 1, 1), ("Educação infantil", "Municipal", 0, 0, 90.0, 1, 2),
+    ("Ensino fundamental", "Estadual", 0, 0, 200.0, 3, 1), ("Ensino fundamental", "Municipal", 0, 0, 100.0, 3, 2),
+    ("Educação infantil", N, 0, 1, 100.0, 1, N), ("Ensino fundamental", N, 0, 1, 300.0, 3, N),
+    (N, "Estadual", 1, 0, 210.0, 1, 1), (N, "Municipal", 1, 0, 190.0, 1, 2), (N, N, 1, 1, 400.0, 1, N),
+])
+
+
+def test_pivo_monta_celulas_e_totais():
+    p = pivotar(NIVEL_REDE, inicial(2024))
+    assert p.linhas == ["Educação infantil", "Ensino fundamental", "Total"]
+    assert p.colunas == ["Estadual", "Municipal", "Total"]
+    assert p.valores == [[10.0, 90.0, 100.0], [200.0, 100.0, 300.0], [210.0, 190.0, 400.0]]
+    assert (p.omitidas_linhas, p.omitidas_colunas) == (0, 0)
+
+
+def test_pivo_sem_colunas():
+    df = _df([("Rural", N, 0, 1, 5.0, N, N), ("Urbana", N, 0, 1, 7.0, N, N), (N, N, 1, 1, 12.0, N, N)])
+    p = pivotar(df, Consulta(1, "qtMatriculas", "escola.zona", None, {}))
+    assert p.linhas == ["Rural", "Urbana", "Total"] and p.colunas == ["Total"]
+    assert p.valores == [[5.0], [7.0], [12.0]]
+
+
+def test_nulo_de_dimensao_nao_vira_total():
+    df = _df([("Urbana", N, 0, 1, 7.0, N, N), (N, N, 0, 1, 2.0, N, N), ("Rural", N, 0, 1, 5.0, N, N),
+              (N, N, 1, 1, 14.0, N, N)])
+    p = pivotar(df, Consulta(1, "qtMatriculas", "escola.zona", None, {}))
+    assert p.linhas == ["Rural", "Urbana", "Não informado", "Total"]
+    assert p.valores == [[5.0], [7.0], [2.0], [14.0]]
+
+
+def test_total_proibido_fica_vazio():
+    df = _df([("Anos finais", "2023", 0, 0, 5.0, 4, 2023), ("Ensino médio", "2023", 0, 0, 6.0, 5, 2023),
+              ("Anos finais", N, 0, 1, 5.0, 4, N), ("Ensino médio", N, 0, 1, 6.0, 5, N),
+              (N, "2023", 1, 0, 11.0, 4, 2023), (N, N, 1, 1, 11.0, 4, N)])
+    p = pivotar(df, Consulta(1, "qtDocentes", "etapa.etapaDetalhada", "tempo.ano", {}))
+    assert p.valores[-1] == [None, None]
+    # o total da linha somaria anos, que qtDocentes também exige fixos
+    assert p.valores[0] == [5.0, None]
+
+
+def test_ordem_natural_da_etapa():
+    df = _df([("C", N, 0, 1, 1.0, 3, N), ("A", N, 0, 1, 1.0, 1, N), ("B", N, 0, 1, 1.0, 2, N), (N, N, 1, 1, 3.0, 1, N)])
+    p = pivotar(df, Consulta(1, "qtMatriculas", "etapa.etapaDetalhada", None, {}))
+    assert p.linhas == ["A", "B", "C", "Total"]
+
+
+def test_limite_de_colunas():
+    redes = [f"R{i:02d}" for i in range(15)]
+    df = _df([("X", r, 0, 0, float(i), N, N) for i, r in enumerate(redes)]
+             + [(N, r, 1, 0, float(i), N, N) for i, r in enumerate(redes)]
+             + [("X", N, 0, 1, 105.0, N, N), (N, N, 1, 1, 105.0, N, N)])
+    p = pivotar(df, Consulta(1, "qtMatriculas", "etapa.nivel", "escola.zona", {}))
+    assert len(p.colunas) == 13 and p.colunas[-1] == "Total"
+    assert p.omitidas_colunas == 3
+    assert "R00" not in p.colunas and "R14" in p.colunas
+    assert p.valores[0][-1] == 105.0
+
+
+def test_vazio_vira_pivo_vazio():
+    p = pivotar(_df([]), inicial(2024))
+    assert p.linhas == [] and p.valores == []
+
+
+class BancoFixo:
+    def __init__(self, df=None, erro=None):
+        self.df, self.erro, self.chamadas = df, erro, 0
+
+    def consultar(self, sql, params=None):
+        self.chamadas += 1
+        if self.erro:
+            raise self.erro
+        return self.df.copy()
+
+
+def test_saida_mostra_descricao_grafico_tabela_e_sql():
+    db = BancoFixo(NIVEL_REDE)
+    comps = html.Div(saida(db, inicial(2024)))
+    texto = _textos(comps)
+    assert "Matrículas (soma)" in texto and "GROUP BY CUBE" in texto
+    assert any(getattr(x, "id", None) == "exp-grafico" for x in _componentes(comps))
+    assert "400" in texto
+
+
+def test_saida_oferece_drill_nas_linhas_com_nivel_abaixo():
+    comps = html.Div(saida(BancoFixo(NIVEL_REDE), inicial(2024)))
+    ids = [getattr(x, "id", None) for x in _componentes(comps)]
+    assert {"tipo": "exp-descer", "valor": "Ensino fundamental"} in ids
+    assert {"tipo": "exp-descer", "valor": "Total"} not in ids
+
+
+def test_saida_sem_dados():
+    texto = _textos(html.Div(saida(BancoFixo(_df([])), inicial(2024))))
+    assert "Sem dados para esta combinação." in texto
+
+
+def test_saida_recusada_nao_consulta_o_banco():
+    db = BancoFixo(NIVEL_REDE)
+    texto = _textos(html.Div(saida(db, Consulta(1, "qtDocentes", "escola.dependencia", None, {}))))
+    assert "não se agrega entre etapas" in texto
+    assert db.chamadas == 0
+
+
+def test_saida_com_estado_adulterado():
+    db = BancoFixo(NIVEL_REDE)
+    texto = _textos(html.Div(saida(db, Consulta(1, "qtMatriculas", "x; DROP", None, {}))))
+    assert "Consulta inválida." in texto
+    assert db.chamadas == 0
+
+
+def test_saida_com_banco_fora():
+    texto = _textos(html.Div(saida(BancoFixo(erro=psycopg.OperationalError("fora")), inicial(2024))))
+    assert "Não foi possível consultar o banco" in texto
+
+
+def test_saida_avisa_soma_entre_anos():
+    texto = _textos(html.Div(saida(BancoFixo(NIVEL_REDE), Consulta(1, "qtMatriculas", "etapa.nivel", None, {}))))
+    assert "registros de vários Censos" in texto
+    assert "registros de vários Censos" not in _textos(html.Div(saida(BancoFixo(NIVEL_REDE), inicial(2024))))
+
+
+def test_grafico_usa_cor_da_rede():
+    fig = grafico(pivotar(NIVEL_REDE, inicial(2024)), inicial(2024))
+    cores = {t.name: t.marker.color for t in fig.data}
+    assert cores["Municipal"] == CORES_REDE["Municipal"]
+    assert "Total" not in cores
+
+
+def test_grafico_de_linhas_quando_as_linhas_sao_anos():
+    df = _df([("2023", N, 0, 1, 5.0, 2023, N), ("2024", N, 0, 1, 7.0, 2024, N), (N, N, 1, 1, 12.0, 2023, N)])
+    c = Consulta(1, "qtMatriculas", "tempo.ano", None, {})
+    fig = grafico(pivotar(df, c), c)
+    assert fig.data[0].type == "scatter" and list(fig.data[0].x) == [2023, 2024]

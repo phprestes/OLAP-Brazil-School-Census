@@ -4,6 +4,15 @@ Regras e limites em docs/05-consultas.md, "Explorador do cubo".
 """
 from dataclasses import asdict, dataclass, field, replace
 
+import pandas as pd
+import plotly.graph_objects as go
+import psycopg
+from dash import dcc, html
+
+from painel import figuras
+from painel.banco import SEM_BANCO
+from painel.estilo import CONTEXTO, CORES_REDE, PALETA_CATEGORICA
+from painel.formato import numero
 from painel.cubo import ATRIBUTOS, ESTRELAS, FILHO, MEDIDAS, PAI, Atributo, atributos, chave, medidas
 
 
@@ -202,3 +211,151 @@ def descrever(c: Consulta) -> str:
     filtros = [f"{ATRIBUTOS[a].rotulo} = {v[0]}" if len(v) == 1 else f"{ATRIBUTOS[a].rotulo} em {', '.join(v)}"
                for a, v in c.filtros.items()]
     return texto + (", onde " + "; ".join(filtros) if filtros else "")
+
+
+MAX_LINHAS, MAX_COLUNAS = 200, 12
+# o gráfico tem menos espaço que a tabela; 8 é o máximo de cores categóricas distintas
+MAX_CATEGORIAS, MAX_SERIES = 30, 8
+TOTAL, NAO_INFORMADO = "Total", "Não informado"
+
+
+@dataclass
+class Pivo:
+    linhas: list[str]
+    colunas: list[str]
+    valores: list[list[float | None]]
+    omitidas_linhas: int = 0
+    omitidas_colunas: int = 0
+
+
+def _rotulo(v) -> str:
+    return NAO_INFORMADO if v is None or (isinstance(v, float) and pd.isna(v)) else str(v)
+
+
+def _num(v) -> float | None:
+    return None if v is None or pd.isna(v) else float(v)
+
+
+def _eixo(df: pd.DataFrame, valor: str, g: str, ordem: str, g_outro: str, limite: int) -> tuple[list[str], int]:
+    """Os rótulos de um eixo na ordem natural, até o limite, ficando os de maior total."""
+    d = df[df[g] == 0]
+    total = {_rotulo(r[valor]): (_num(r["valor"]) or 0.0) for _, r in d[d[g_outro] == 1].iterrows()}
+    ordem_de = {}
+    for _, r in d.iterrows():
+        ordem_de.setdefault(_rotulo(r[valor]), _num(r[ordem]))
+    rotulos = list(ordem_de)
+    omitidas = max(0, len(rotulos) - limite)
+    if omitidas:
+        rotulos = sorted(rotulos, key=lambda x: -total.get(x, 0.0))[:limite]
+    # ordem natural quando existe; senão alfabética; "Não informado" por último
+    rotulos.sort(key=lambda x: (x == NAO_INFORMADO, ordem_de[x] is None, ordem_de[x] or 0, x))
+    return rotulos, omitidas
+
+
+def pivotar(df: pd.DataFrame, c: Consulta) -> Pivo:
+    if df.empty or not (df["g_linha"] == 0).any():
+        return Pivo([], [], [])
+    m = MEDIDAS[c.medida]
+    sem_total_linha, sem_total_coluna = c.linhas in m.fixar, c.colunas in m.fixar
+    linhas, omit_l = _eixo(df, "linha", "g_linha", "o_linha", "g_coluna", MAX_LINHAS)
+    colunas, omit_c = _eixo(df, "coluna", "g_coluna", "o_coluna", "g_linha", MAX_COLUNAS) if c.colunas else ([], 0)
+    celula = {}
+    for _, r in df.iterrows():
+        lin = TOTAL if r["g_linha"] == 1 else _rotulo(r["linha"])
+        col = TOTAL if r["g_coluna"] == 1 else _rotulo(r["coluna"])
+        celula[(lin, col)] = _num(r["valor"])
+
+    def valor(lin, col):
+        # um total que colapsa um atributo que a medida exige fixo não tem sentido
+        if (lin == TOTAL and sem_total_linha) or (col == TOTAL and sem_total_coluna):
+            return None
+        return celula.get((lin, col))
+
+    lins, cols = [*linhas, TOTAL], [*colunas, TOTAL]
+    return Pivo(lins, cols, [[valor(lin, col) for col in cols] for lin in lins], omit_l, omit_c)
+
+
+def _cor(c: Consulta, nome: str, i: int) -> str:
+    if c.colunas == "escola.dependencia":
+        return CORES_REDE.get(nome, CONTEXTO)
+    return PALETA_CATEGORICA[i % len(PALETA_CATEGORICA)]
+
+
+def grafico(p: Pivo, c: Consulta) -> go.Figure:
+    m = MEDIDAS[c.medida]
+    n = min(len(p.linhas) - 1, MAX_CATEGORIAS)
+    categorias = p.linhas[:n]
+    if c.colunas:
+        series = [{"nome": nome, "cor": _cor(c, nome, j), "valores": [p.valores[i][j] for i in range(n)]}
+                  for j, nome in enumerate(p.colunas[:-1][:MAX_SERIES])]
+    else:
+        series = [{"nome": m.rotulo, "cor": CONTEXTO, "valores": [p.valores[i][-1] for i in range(n)]}]
+    if c.linhas == "tempo.ano":
+        fig = figuras.linhas({"paineis": [{"titulo": "", "x": [int(a) for a in categorias], "series": series}],
+                              "casas": m.casas})
+    else:
+        fig = figuras.agrupadas({"categorias": categorias, "series": series, "casas": m.casas})
+    # uma série só: o título já a nomeia
+    return fig.update_layout(showlegend=bool(c.colunas))
+
+
+def _celula(v, casas: int) -> str:
+    return "–" if v is None else numero(v, casas)
+
+
+def _tabela(p: Pivo, c: Consulta) -> html.Table:
+    m = MEDIDAS[c.medida]
+    filho = FILHO.get(c.linhas)
+    desce = filho is not None and _na_estrela(c.estrela, filho) and filho != c.colunas
+
+    def cabeca(rotulo):
+        if desce and rotulo not in (TOTAL, NAO_INFORMADO):
+            return html.Th(html.Button(rotulo, id={"tipo": "exp-descer", "valor": rotulo}, className="exp-descer",
+                                       title=f"Detalhar {rotulo} ({ATRIBUTOS[filho].rotulo})"))
+        return html.Th(rotulo)
+
+    titulo = ATRIBUTOS[c.linhas].rotulo + (f" \\ {ATRIBUTOS[c.colunas].rotulo}" if c.colunas else "")
+    return html.Table(className="exp-tabela", children=[
+        html.Thead(html.Tr([html.Th(titulo), *[html.Th(col) for col in p.colunas]])),
+        html.Tbody([html.Tr([cabeca(lin), *[html.Td(_celula(v, m.casas)) for v in linha]],
+                            className="total" if lin == TOTAL else None)
+                    for lin, linha in zip(p.linhas, p.valores)]),
+    ])
+
+
+def _aviso(texto: str) -> html.P:
+    return html.P(texto, className="aviso")
+
+
+def saida(db, c: Consulta) -> list:
+    try:
+        sql, params = gerar_sql(c)
+    except Recusada as e:
+        return [html.P(descrever(c), className="exp-descricao"), _aviso(str(e))]
+    except ForaDoCatalogo:
+        return [_aviso("Consulta inválida.")]
+    try:
+        df = db.consultar(sql, params)
+    except psycopg.Error:
+        return [_aviso(SEM_BANCO)]
+    p = pivotar(df, c)
+    cabecalho = [html.P(descrever(c), className="exp-descricao")]
+    if not p.linhas:
+        return [*cabecalho, _aviso("Sem dados para esta combinação.")]
+    avisos = []
+    if MEDIDAS[c.medida].soma_anos and len(c.filtros.get("tempo.ano", [])) != 1:
+        avisos.append("Somar anos conta registros de vários Censos, não alunos distintos.")
+    if p.omitidas_linhas or p.omitidas_colunas:
+        avisos.append(f"{p.omitidas_linhas} linhas e {p.omitidas_colunas} colunas omitidas (as de menor total); "
+                      "os totais incluem todas.")
+    if len(p.linhas) - 1 > MAX_CATEGORIAS or len(p.colunas) - 1 > MAX_SERIES:
+        avisos.append(f"O gráfico mostra até {MAX_CATEGORIAS} linhas e {MAX_SERIES} colunas; a tabela tem as demais.")
+    fig = grafico(p, c)
+    return [
+        *cabecalho, *map(_aviso, avisos),
+        html.Figure(dcc.Graph(id="exp-grafico", figure=fig, style={"height": f"{fig.layout.height}px"},
+                              config={"displayModeBar": False, "responsive": True})),
+        html.Div(_tabela(p, c), className="exp-rolagem"),
+        html.Details([html.Summary("Ver o SQL gerado"), html.Pre(sql, className="exp-sql"),
+                      html.Pre(f"parâmetros: {params}", className="exp-sql")]),
+    ]

@@ -7,13 +7,12 @@ import psycopg
 from dash import Dash, Input, Output, State, ctx, dcc, html, no_update
 
 from painel import capitulos, consultas, figuras
-from painel.banco import Banco
+from painel.banco import SEM_BANCO, Banco
 from painel.config import Config, carregar
 
 log = logging.getLogger(__name__)
 
 GRAFICO_Q1 = {"tipo": "grafico", "capitulo": "Q1", "i": 1}
-SEM_BANCO = "Não foi possível consultar o banco do painel. Confira se ele está no ar e recarregue a página."
 FONTES = ("Fontes: microdados do Censo Escolar, Indicadores Educacionais e IDEB (INEP); "
           "SIDRA 9514 e API de Localidades (IBGE).")
 

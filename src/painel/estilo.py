@@ -2,6 +2,8 @@
 
 # a mesma rede tem sempre a mesma cor; paleta validada para daltonismo
 CORES_REDE = {"Estadual": "#257de0", "Municipal": "#f47230", "Privada": "#00b894", "Federal": "#f2a600"}
+# ordem fixa das séries que não são redes; os 4 primeiros são os de CORES_REDE (validada com o skill dataviz)
+PALETA_CATEGORICA = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 DESTAQUE = "#6a4ce2"
 CONTEXTO = "#b4b4b4"
 TEXTO = "#191919"
