@@ -2,9 +2,9 @@
 
 Regras e limites em docs/05-consultas.md, "Explorador do cubo".
 """
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
-from painel.cubo import ATRIBUTOS, ESTRELAS, MEDIDAS, Atributo, atributos, chave
+from painel.cubo import ATRIBUTOS, ESTRELAS, FILHO, MEDIDAS, PAI, Atributo, atributos, chave, medidas
 
 
 class ForaDoCatalogo(ValueError):
@@ -123,3 +123,82 @@ def sql_valores(estrela: int, atributo: str) -> str:
     a = _atributo(estrela, atributo)
     return "\n".join([f"SELECT ({a.expr})::text AS valor", _de(estrela, {a.dimensao}),
                       f"GROUP BY {a.expr}", f"ORDER BY {a.ordem or 'MIN(' + a.expr + ')'}, 1"])
+
+
+def inicial(ano: int) -> Consulta:
+    return Consulta(1, "qtMatriculas", "etapa.nivel", "escola.dependencia", {"tempo.ano": [str(ano)]})
+
+
+def _na_estrela(estrela: int, aid: str | None) -> bool:
+    return aid in ATRIBUTOS and ATRIBUTOS[aid].dimensao in ESTRELAS[estrela].dimensoes
+
+
+def aplicar(c: Consulta, evento: str, valor=None) -> Consulta:
+    """O estado depois de uma ação do usuário; nunca altera c."""
+    filtros = {k: list(v) for k, v in c.filtros.items()}
+    if evento == "estrela":
+        linhas = c.linhas if _na_estrela(valor, c.linhas) else atributos(valor)[0].id
+        colunas = c.colunas if _na_estrela(valor, c.colunas) and c.colunas != linhas else None
+        return Consulta(valor, medidas(valor)[0].id, linhas, colunas,
+                        {k: v for k, v in filtros.items() if _na_estrela(valor, k)})
+    if evento == "medida":
+        return replace(c, medida=valor, filtros=filtros)
+    if evento == "linhas":
+        return replace(c, linhas=valor, colunas=None if valor == c.colunas else c.colunas, filtros=filtros)
+    if evento == "colunas":
+        return c if valor == c.linhas else replace(c, colunas=valor, filtros=filtros)
+    if evento == "girar":
+        return c if c.colunas is None else replace(c, linhas=c.colunas, colunas=c.linhas, filtros=filtros)
+    if evento == "descer":
+        filho = FILHO.get(c.linhas)
+        if filho is None or not _na_estrela(c.estrela, filho) or filho == c.colunas:
+            return c
+        return replace(c, linhas=filho, filtros={**filtros, c.linhas: [str(valor)]})
+    if evento == "subir":
+        pai = PAI.get(c.linhas)
+        if pai is None or pai == c.colunas:
+            return c
+        filtros.pop(pai, None)
+        return replace(c, linhas=pai, filtros=filtros)
+    if evento == "filtro":
+        aid, valores = valor
+        if valores:
+            filtros[aid] = [str(v) for v in valores]
+        else:
+            filtros.pop(aid, None)
+        return replace(c, filtros=filtros)
+    if evento == "remover":
+        filtros.pop(valor, None)
+        return replace(c, filtros=filtros)
+    return c
+
+
+def operacao(antes: Consulta, depois: Consulta) -> str:
+    """O nome da operação OLAP que leva de um estado ao outro."""
+    if antes.estrela != depois.estrela:
+        return "troca de estrela"
+    if antes.medida != depois.medida:
+        return "troca de medida"
+    if (antes.linhas, antes.colunas) == (depois.colunas, depois.linhas):
+        return "pivot"
+    if depois.linhas == FILHO.get(antes.linhas) and antes.linhas in depois.filtros:
+        return "drill-down"
+    if depois.linhas == PAI.get(antes.linhas):
+        return "roll-up"
+    if (antes.linhas, antes.colunas) != (depois.linhas, depois.colunas):
+        return "troca de eixo"
+    mudou = [a for a in {*antes.filtros, *depois.filtros} if antes.filtros.get(a) != depois.filtros.get(a)]
+    if not mudou:
+        return ""
+    if all(a not in depois.filtros for a in mudou):
+        return "filtro removido"
+    return "dice" if any(len(depois.filtros.get(a, [])) > 1 for a in mudou) else "slice"
+
+
+def descrever(c: Consulta) -> str:
+    m = MEDIDAS[c.medida]
+    eixos = " × ".join(ATRIBUTOS[a].rotulo for a in [c.linhas, c.colunas] if a)
+    texto = f"{m.rotulo} ({'soma' if m.peso is None else 'média ponderada'}) de {ESTRELAS[c.estrela].fato} por {eixos}"
+    filtros = [f"{ATRIBUTOS[a].rotulo} = {v[0]}" if len(v) == 1 else f"{ATRIBUTOS[a].rotulo} em {', '.join(v)}"
+               for a, v in c.filtros.items()]
+    return texto + (", onde " + "; ".join(filtros) if filtros else "")

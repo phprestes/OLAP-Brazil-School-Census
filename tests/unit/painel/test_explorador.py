@@ -1,6 +1,8 @@
 import pytest
 
-from painel.explorador import Consulta, ForaDoCatalogo, Recusada, fixos, gerar_sql, sql_valores
+from painel.cubo import atributos
+from painel.explorador import (Consulta, ForaDoCatalogo, Recusada, aplicar, descrever, fixos, gerar_sql, inicial,
+                               operacao, sql_valores)
 
 
 def _c(estrela=1, medida="qtMatriculas", linhas="etapa.nivel", colunas="escola.dependencia", filtros=None):
@@ -93,3 +95,93 @@ def test_valores_de_um_atributo_da_estrela():
     assert "FROM atendimentoEscolar f" in sql and "JOIN localizacao" in sql and "GROUP BY" in sql
     with pytest.raises(ForaDoCatalogo):
         sql_valores(4, "escola.zona")
+
+
+def test_inicial():
+    assert inicial(2024) == Consulta(1, "qtMatriculas", "etapa.nivel", "escola.dependencia", {"tempo.ano": ["2024"]})
+
+
+def test_trocar_estrela_limpa_o_que_ela_nao_tem():
+    c = Consulta(4, "qtPessoas", "faixaEtaria.idade", None, {"faixaEtaria.faixaEscolar": ["0-3"], "tempo.ano": ["2022"]})
+    d = aplicar(c, "estrela", 1)
+    assert d.medida == "qtMatriculas"
+    assert d.linhas in [a.id for a in atributos(1)]
+    assert d.filtros == {"tempo.ano": ["2022"]}
+    assert operacao(c, d) == "troca de estrela"
+    assert c.estrela == 4
+
+
+def test_trocar_estrela_mantem_eixos_validos():
+    c = inicial(2024)
+    d = aplicar(c, "estrela", 2)
+    assert (d.medida, d.linhas, d.colunas) == ("ideb", "etapa.nivel", "escola.dependencia")
+
+
+def test_drill_down_desce_e_fatia():
+    c = Consulta(1, "qtMatriculas", "localizacao.uf", None, {})
+    d = aplicar(c, "descer", "SP")
+    assert d.linhas == "localizacao.municipio"
+    assert d.filtros["localizacao.uf"] == ["SP"]
+    assert operacao(c, d) == "drill-down"
+
+
+def test_roll_up_sobe_e_solta_o_filtro():
+    d = Consulta(1, "qtMatriculas", "localizacao.municipio", None, {"localizacao.uf": ["SP"], "tempo.ano": ["2024"]})
+    e = aplicar(d, "subir")
+    assert e.linhas == "localizacao.uf"
+    assert e.filtros == {"tempo.ano": ["2024"]}
+    assert operacao(d, e) == "roll-up"
+
+
+def test_sem_nivel_abaixo_ou_acima_nao_muda():
+    c = Consulta(1, "qtMatriculas", "escola.zona", None, {})
+    assert aplicar(c, "descer", "Rural") == c
+    assert aplicar(c, "subir") == c
+
+
+def test_descer_para_o_eixo_das_colunas_nao_repete_o_atributo():
+    c = Consulta(1, "qtMatriculas", "etapa.nivel", "etapa.etapaDetalhada", {})
+    assert aplicar(c, "descer", "Ensino fundamental") == c
+
+
+def test_girar_troca_linhas_e_colunas():
+    c = inicial(2024)
+    d = aplicar(c, "girar")
+    assert (d.linhas, d.colunas) == ("escola.dependencia", "etapa.nivel")
+    assert operacao(c, d) == "pivot"
+    sem = Consulta(1, "qtMatriculas", "etapa.nivel", None, {})
+    assert aplicar(sem, "girar") == sem
+
+
+def test_slice_e_dice():
+    c = inicial(2024)
+    assert operacao(c, aplicar(c, "filtro", ("escola.zona", ["Rural"]))) == "slice"
+    assert operacao(c, aplicar(c, "filtro", ("escola.zona", ["Rural", "Urbana"]))) == "dice"
+
+
+def test_filtro_vazio_e_remover_tiram_o_filtro():
+    c = aplicar(inicial(2024), "filtro", ("escola.zona", ["Rural"]))
+    assert "escola.zona" not in aplicar(c, "filtro", ("escola.zona", [])).filtros
+    assert "escola.zona" not in aplicar(c, "remover", "escola.zona").filtros
+    assert operacao(c, aplicar(c, "remover", "escola.zona")) == "filtro removido"
+
+
+def test_linhas_iguais_as_colunas_tiram_as_colunas():
+    c = inicial(2024)
+    d = aplicar(c, "linhas", "escola.dependencia")
+    assert (d.linhas, d.colunas) == ("escola.dependencia", None)
+    assert aplicar(c, "colunas", "etapa.nivel") == c
+    assert operacao(c, d) == "troca de eixo"
+
+
+def test_troca_de_medida():
+    c = inicial(2024)
+    assert operacao(c, aplicar(c, "medida", "taxaAbandono")) == "troca de medida"
+    assert operacao(c, c) == ""
+
+
+def test_descricao_em_palavras():
+    assert descrever(inicial(2024)) == "Matrículas (soma) de atendimentoEscolar por Nível × Rede, onde Ano = 2024"
+    c = Consulta(1, "taxaAbandono", "escola.zona", None, {"escola.dependencia": ["Estadual", "Municipal"]})
+    assert descrever(c) == ("Taxa de abandono (%) (média ponderada) de atendimentoEscolar por Zona, "
+                            "onde Rede em Estadual, Municipal")
