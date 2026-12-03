@@ -45,12 +45,6 @@ def test_consultas_geram_tabelas_e_graficos(cfg_carregado, tmp_path):
     assert {p.stem for p in (tmp_path / "fig").glob("*.png")} >= esperadas
 
 
-def test_carga_cria_tabelas_em_banco_novo(cfg_carregado):
-    subprocess.run(["dropdb", "--if-exists", BANCO], check=True)
-    carga.executar(cfg_carregado, BANCO)
-    assert banco.consultar(BANCO, "SELECT COUNT(*) AS n FROM tempo")["n"][0] > 0
-
-
 def test_carga_cria_as_tabelas_num_banco_novo(cfg_carregado):
     novo = "censo_dw_teste_novo"
     subprocess.run(["dropdb", "--if-exists", novo], check=True)

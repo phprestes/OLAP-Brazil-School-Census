@@ -136,7 +136,7 @@ def test_todos_os_capitulos_viram_secoes():
     from tests.unit.painel.test_capitulos import CSV
     resultados = {k: pd.read_csv(io.StringIO(v)) for k, v in CSV.items()}
     secoes = [figuras.secao(c) for c in capitulos.montar(resultados, 2025)]
-    assert [s.id for s in secoes] == ["Q1", "Q6", "Q4", "Q2", "Q5", "Q3", "Q7", "Q8"]
+    assert [s.id for s in secoes] == ["Q1", "Q6", "Q4", "Q3", "Q7", "Q2", "Q5", "Q8"]
 
 
 def test_grafico_tem_a_altura_da_figura():

@@ -44,10 +44,6 @@ def test_consulta_vazia_nao_gera_grafico(tmp_path):
     assert not (tmp_path / "Q6.png").exists()
 
 
-def test_rotulo_de_serie_composta():
-    from censo_dw.c04_serving.consultas import rotulo
-    assert rotulo(("Estadual", "Anos finais")) == "Estadual – Anos finais"
-    assert rotulo("Estadual") == "Estadual"
 
 
 def test_eixo_de_anos_so_com_inteiros():
@@ -120,3 +116,40 @@ def test_infraestrutura_ignora_perfis_com_poucas_escolas_e_resume_cada_rede():
     assert len(perfis_validos(df)) == 4
     assert titulo_infraestrutura(df) == ("Nas redes municipais do estado, escolas sem banda larga têm IDEB menor; "
                                          "na estadual, o IDEB quase não muda entre os perfis")
+
+
+def test_tabela_latex_formata_numeros_e_escapa_texto():
+    from censo_dw.c04_serving.consultas import tabela_latex
+    df = pd.DataFrame({"ano": [2025, 2025], "etapa_detalhada": ["Pré & creche", "Creche"],
+                       "matriculas": [49004, 1], "taxa": [57.3, 2.0], "federal": [None, 66.0],
+                       "redes": [3759.0, 1.0]})
+    tex = tabela_latex(df)
+    assert r"ano & etapa\_detalhada & matriculas & taxa & federal & redes \\" in tex
+    assert r"2025 & Pré \& creche & 49.004 & 57,3 & – & 3.759 \\" in tex
+    assert r"2025 & Creche & 1 & 2,0 & 66 & 1 \\" in tex
+    assert tex.startswith(r"\begin{tabular}{rlrrrr}")
+
+
+def test_tabela_latex_omite_colunas_vazias():
+    from censo_dw.c04_serving.consultas import tabela_latex
+    df = pd.DataFrame({"dependencia": ["Estadual"], "2015": [None], "2025": [8146.0]})
+    assert "2015" not in tabela_latex(df)
+
+
+def test_sql_de_cada_bloco_com_o_comentario_da_operacao(tmp_path):
+    from censo_dw.c04_serving.consultas import sql_por_consulta
+    arq = tmp_path / "c.sql"
+    arq.write_text("\\set ano NULL\n\n-- " + "-" * 30 + "\n-- Q1a  ROLL-UP no território\n-- " + "-" * 30 +
+                   "\nSELECT 1;\n\n-- " + "-" * 30 + "\n-- Q2   ROLL-UP\n-- " + "-" * 30 + "\nSELECT 2;\n",
+                   encoding="utf-8")
+    blocos = sql_por_consulta(arq)
+    assert list(blocos) == ["Q1a", "Q2"]
+    assert blocos["Q1a"] == "-- Q1a  ROLL-UP no território\nSELECT 1;"
+
+
+def test_apendice_grava_sql_e_tabela_de_cada_consulta(tmp_path):
+    from censo_dw.c04_serving.consultas import gerar_apendice
+    r = _resultados()
+    gerar_apendice(r, tmp_path)
+    assert {p.name for p in tmp_path.glob("Q1a.*")} == {"Q1a.sql", "Q1a.tex"}
+    assert (tmp_path / "recorte.sql").read_text(encoding="utf-8").startswith("\\if :{?cod_municipio}")

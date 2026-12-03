@@ -34,7 +34,8 @@ recorte:
 | Camada | Efeito do recorte |
 |---|---|
 | bronze | F1 a F3 chegam com o país inteiro; o SIDRA é pedido só para as UFs do recorte |
-| silver | as tabelas de F1 e da população ficam só com as UFs e municípios do recorte; F2 e F3 ficam só com as escolas do recorte, na ligação ao Censo |
+| silver | as tabelas de F1 e da população ficam só com as UFs e municípios do recorte (a população já vem recortada da extração); F2 e F3 cobrem o país inteiro |
+| gold | F2 e F3 ficam só com as escolas do recorte, na ligação ao Censo (T5) |
 | gold | `localizacao` traz todos os municípios do país; fatos e `escola`, só o recorte |
 
 - O território das consultas é uma variável do psql em `src/sql/03_consultas.sql`: `cod_municipio` (padrão São Carlos, 3548906) e `uf` (padrão SP). Para outro território, passe `-v cod_municipio=<código IBGE> -v uf=<sigla>` ao `psql`, ou escolha o município no painel (`src/painel/`). O município precisa estar no recorte carregado.

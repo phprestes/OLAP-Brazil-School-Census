@@ -82,7 +82,7 @@ def _cabecalho(filtros: list) -> list:
     # a barra de filtros fica fora do header para o sticky valer na página inteira
     return [html.Header([
         html.H1("Censo Escolar: o que os dados dizem ao município"),
-        html.P("Oito perguntas de gestão respondidas pelo data warehouse do Censo Escolar (INEP e IBGE). "
+        html.P("Oito análises para seis perguntas de gestão, respondidas pelo data warehouse do Censo Escolar (INEP e IBGE). "
                "Cada título é a resposta; o gráfico mostra a evidência e a tabela, os números."),
     ]), html.Div(className="filtros", children=filtros)]
 

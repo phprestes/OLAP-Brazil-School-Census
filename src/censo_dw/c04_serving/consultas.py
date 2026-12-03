@@ -6,6 +6,7 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+import re
 import textwrap
 
 import matplotlib.pyplot as plt
@@ -23,10 +24,6 @@ ROTULO = r"-{20,}\n-- (Q\d+[ab]?)\b"
 def _periodo(df: pd.DataFrame) -> str:
     anos = sorted(df["ano"].dropna().astype(int).unique())
     return "–".join(map(str, [anos[0], anos[-1]] if len(anos) > 1 else anos))
-
-
-def rotulo(serie) -> str:
-    return " – ".join(serie) if isinstance(serie, tuple) else str(serie)
 
 
 def eixo_de_anos(ax, anos):
@@ -424,6 +421,59 @@ def resultados_por_infraestrutura(df, destino, local="o município"):
     _salvar(destino)
 
 
+ESCAPE = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
+          "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+SEPARADOR = r"\n-- -{20,}\n"
+
+
+def _escapar(texto) -> str:
+    return "".join(ESCAPE.get(c, c) for c in str(texto))
+
+
+def _formatador(nome: str, serie: pd.Series):
+    if nome == "ano":
+        return lambda v: "–" if pd.isna(v) else str(int(v))
+    if not pd.api.types.is_numeric_dtype(serie):
+        return lambda v: "–" if v is None or (not isinstance(v, str) and pd.isna(v)) else _escapar(v)
+    validos = serie.dropna()
+    casas = max((len(f"{v:.2f}".rstrip("0").split(".")[1]) for v in validos if v % 1), default=0)
+    return lambda v: num(v, casas)
+
+
+def tabela_latex(df: pd.DataFrame) -> str:
+    d = df.dropna(axis=1, how="all")
+    alinhamento = "".join("r" if pd.api.types.is_numeric_dtype(d[c]) else "l" for c in d)
+    formatos = {c: _formatador(c, d[c]) for c in d}
+    linhas = [rf"\begin{{tabular}}{{{alinhamento}}}", r"\toprule",
+              " & ".join(_escapar(c) for c in d) + r" \\", r"\midrule"]
+    linhas += [" & ".join(formatos[c](v) for c, v in linha.items()) + r" \\" for _, linha in d.iterrows()]
+    return "\n".join(linhas + [r"\bottomrule", r"\end{tabular}"]) + "\n"
+
+
+def sql_por_consulta(arquivo: Path) -> dict[str, str]:
+    """O texto de cada bloco Qx, com o comentário que descreve a operação."""
+    partes = re.split(SEPARADOR, "\n" + Path(arquivo).read_text(encoding="utf-8"))
+    blocos = {}
+    for cabeca, corpo in zip(partes[1::2], partes[2::2]):
+        m = re.match(r"-- (Q\d+[ab]?)\b", cabeca.strip())
+        if m:
+            blocos[m.group(1)] = cabeca.strip() + "\n" + corpo.strip()
+    return blocos
+
+
+def gerar_apendice(resultados: dict[str, pd.DataFrame], destino: Path, arquivo: Path = ARQUIVO):
+    """SQL e tabela de cada consulta, incluídos pelo apêndice do relatório."""
+    destino.mkdir(parents=True, exist_ok=True)
+    antes = re.split(SEPARADOR, "\n" + Path(arquivo).read_text(encoding="utf-8"))[0]
+    recorte = "\n".join(l for l in antes.splitlines() if l.strip() and not l.lstrip().startswith("--"))
+    (destino / "recorte.sql").write_text(recorte + "\n", encoding="utf-8")
+    for rot, sql in sql_por_consulta(arquivo).items():
+        (destino / f"{rot}.sql").write_text(sql + "\n", encoding="utf-8")
+        df = resultados.get(rot, pd.DataFrame())
+        if not df.empty:
+            (destino / f"{rot}.tex").write_text(tabela_latex(df), encoding="utf-8")
+
+
 GRAFICOS = {
     "Q1a": matriculas_por_nivel_e_territorio, "Q1b": matriculas_por_etapa, "Q2": abandono_por_rede,
     "Q3": turmas_por_rede_e_etapa, "Q4a": participacao_das_redes_por_etapa,
@@ -446,7 +496,8 @@ def gerar_graficos(resultados: dict[str, pd.DataFrame], figuras: Path):
         grafico(df, figuras / f"{rotulo}.png", local)
 
 
-def executar(nome_banco: str, resultados: Path, figuras: Path) -> dict[str, pd.DataFrame]:
+def executar(nome_banco: str, resultados: Path, figuras: Path,
+             apendice: Path | None = None) -> dict[str, pd.DataFrame]:
     resultados.mkdir(parents=True, exist_ok=True)
     padroes = banco.cabecalho(ARQUIVO, ROTULO)
     r = {rotulo: banco.consultar(nome_banco, f"{padroes}\n{sql}")
@@ -455,4 +506,6 @@ def executar(nome_banco: str, resultados: Path, figuras: Path) -> dict[str, pd.D
         df.to_csv(resultados / f"{rotulo}.csv", index=False)
         log.info("%s\n%s\n", rotulo, df.to_string(index=False))
     gerar_graficos(r, figuras)
+    if apendice is not None:
+        gerar_apendice(r, apendice)
     return r

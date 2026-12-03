@@ -72,7 +72,7 @@ def test_capitulos_do_recorte_e_grafico_da_q1_para_o_drill():
     filhos, q1 = painel_app.montar_capitulos(BancoFalso(), 3548906, 2025, "SP")
     assert isinstance(filhos[0], html.Nav)
     secoes = filhos[1:]
-    assert [s.id for s in secoes] == ["Q1", "Q6", "Q4", "Q2", "Q5", "Q3", "Q7", "Q8"]
+    assert [s.id for s in secoes] == ["Q1", "Q6", "Q4", "Q3", "Q7", "Q2", "Q5", "Q8"]
     assert "Ensino fundamental" in q1["drill"]
     assert any(isinstance(c, dcc.Graph) and c.id == painel_app.GRAFICO_Q1 for s in secoes for c in _componentes(s))
 

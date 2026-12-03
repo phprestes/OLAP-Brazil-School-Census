@@ -11,15 +11,15 @@ log = logging.getLogger(__name__)
 SEM_DADOS = "Sem dados para este município e ano."
 SEM_IDEB = "Sem edição do IDEB até este ano, ou sem escolas com IDEB neste recorte."
 
-# ordem das perguntas de um gestor: (id, rótulo, módulo, consultas necessárias)
+# ordem das perguntas P1 a P6 do relatório e dos slides: (id, rótulo, módulo, consultas necessárias)
 ORDEM = [
     ("Q1", "Retrato", retrato, ["Q1a", "Q1b"]),
     ("Q6", "Vagas", vagas, ["Q6"]),
     ("Q4", "Quem atende", quem_atende, ["Q4a"]),
-    ("Q2", "Fluxo", fluxo, ["Q2"]),
-    ("Q5", "Escolas prioritárias", prioridades, ["Q5"], SEM_IDEB),
-    ("Q3", "Turmas e professores", turmas, ["Q3"]),
+    ("Q3", "Professores e turmas", turmas, ["Q3"]),
     ("Q7", "Salas e equipamentos", salas, ["Q7"]),
+    ("Q2", "Atraso e abandono", fluxo, ["Q2"]),
+    ("Q5", "Escolas prioritárias", prioridades, ["Q5"], SEM_IDEB),
     ("Q8", "Infraestrutura", infraestrutura, ["Q8"], SEM_IDEB),
 ]
 

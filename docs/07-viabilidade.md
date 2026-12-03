@@ -10,16 +10,16 @@ Verificação do modelo ([`02-modelagem.md`](02-modelagem.md)) contra os arquivo
 | 2 `desempenhoEscolar` | cabe | arquivo da edição de 2025 com todas as edições; códigos casam com o Censo de 2024 em 29 de 29 (anos iniciais), 28 de 28 (anos finais) e 25 de 26 (médio); a que falta foi extinta em 2022 e casa com Censos anteriores [V] |
 | 3 `formacaoDocente` | cabe | AFD de 2016 a 2025, mesmo cabeçalho; grupos somam 100% [V] |
 | 4 `populacao` | cabe, um ano | SIDRA 9514, Censo 2022 [V] |
-| 5 `infraestruturaEscola` | cabe | salas e equipamentos de 2015 a 2025; código 88888 tratado como nulo; transporte fora (só de 2023 em diante) [V] |
+| 5 `infraestruturaEscola` | cabe | salas e equipamentos nos anos conferidos (2015, 2020, 2022–2025); código 88888 tratado como nulo; transporte fora (só de 2023 em diante) [V] |
 
 ## 2. Dimensões
 
 | Dimensão | Evidência |
 |---|---|
 | tempo | calendário diário gerado, sem depender das fontes |
-| escola | `CO_ENTIDADE`, `NO_ENTIDADE`, `TP_LOCALIZACAO`, `TP_DEPENDENCIA` em todos os anos [V]; o município (`CO_MUNICIPIO`) vai para `localizacao`; endereço, bairro e distrito ficam fora por não serem contínuos [V] |
+| escola | `CO_ENTIDADE`, `NO_ENTIDADE`, `TP_LOCALIZACAO`, `TP_DEPENDENCIA` em todos os anos conferidos [V]; o município (`CO_MUNICIPIO`) vai para `localizacao`; endereço, bairro e distrito ficam fora por não serem contínuos [V] |
 | etapa | de-para entre colunas de etapa de F1, F2 e arquivos do IDEB (`config/pipeline.yaml`) |
-| infraestrutura | as 10 flags existem de 2015 a 2025 [V] |
+| infraestrutura | as 10 flags existem nos anos conferidos (2015, 2020, 2022–2025) [V] |
 | grupoAdequacao | grupos 1 a 5 pela Nota Técnica INEP nº 020/2014 [V] |
 | faixaEtaria | idades 0 a 17 do SIDRA [V] |
 | localizacao | API de Localidades e código do SIDRA [V] |
@@ -34,7 +34,7 @@ Verificação do modelo ([`02-modelagem.md`](02-modelagem.md)) contra os arquivo
 | Q4 | cabe | anos finais 2024: estadual 8.112, municipal 847, privada 3.233 [V] |
 | Q5 | cabe | 24 escolas de anos finais com as quatro medidas em 2023 [V] |
 | Q6 | cabe | 2022: creche 57,3%, pré-escola 90,9%, anos iniciais 105,0%, anos finais 106,0%, médio 105,7% [V] |
-| Q7 | cabe | matrículas por sala 2024: estadual 43,9, municipal 27,2, privada 16,5 [V]; turmas por sala é a leitura principal |
+| Q7 | cabe | matrículas por sala 2024, levantadas nos arquivos na 1ª entrega: estadual 43,9, municipal 27,2, privada 16,5 [V] (a carga atual dá 44,7, 27,2 e 16,0); turmas por sala é a leitura principal |
 | Q8 | cabe | em São Carlos, 28 escolas de anos finais caem em 8 combinações de infraestrutura (Censo 2023) [V]; por isso a consulta usa SP e só biblioteca e banda larga |
 
 ## 4. O que falta confirmar

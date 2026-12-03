@@ -1,4 +1,4 @@
-/* Mesma identidade do painel estático: superfícies claras, cinza para contexto, roxo para destaque. */
+/* Mesma identidade do relatório e dos slides: superfícies claras, cinza para contexto, roxo para destaque. */
 :root {
   --pagina: #f9f9f9; --superficie: #ffffff; --texto: #191919; --texto-2: #666666;
   --grade: #e7e7e7; --borda: rgba(11,11,11,0.10); --destaque: #6a4ce2;

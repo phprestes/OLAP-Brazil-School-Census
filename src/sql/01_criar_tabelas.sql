@@ -144,7 +144,7 @@ CREATE TABLE populacao (
 );
 
 -- ------------------- totais das fontes para o passo C2 -----------------
--- Fora do esquema estrela: só servem para conferir a carga (sql/04_validar.sql).
+-- Fora do esquema estrela: só servem para conferir a carga (src/sql/04_validar.sql).
 
 CREATE SCHEMA conferencia;
 

@@ -1,5 +1,6 @@
 // Gera apresentacao.pptx e, se o LibreOffice estiver instalado, apresentacao.pdf.
-// Os números vêm de resultados/*.csv (make consultas); nenhum valor de dado fica fixo aqui.
+// Os números das consultas vêm de resultados/*.csv (make consultas). Ficam fixos o volume e as
+// conferências do pipeline (slide 17) e os nomes das escolas (NOMES): revisar a cada carga.
 // Uso: npm install pptxgenjs react-icons react react-dom sharp && node gerar_slides.js
 const fs = require("fs");
 const path = require("path");
@@ -49,7 +50,7 @@ const W = 13.333;
 const M = 0.6;
 const Y0 = 2.05; // início do conteúdo, abaixo de títulos de até duas linhas
 
-// ---------------------------------------------------------------- dados
+// dados
 function ler(nome) {
   const [cab, ...linhas] = fs.readFileSync(path.join(RESULTADOS, nome + ".csv"), "utf8").trim().split("\n");
   const cols = cab.split(",");
@@ -76,8 +77,15 @@ const dalila = q5.find((r) => r.nomeescola.startsWith("DALILA"));
 const dist = (nivel, rede, ano) => q2.find((r) => r.nivel === nivel && r.dependencia === rede && r.ano === String(ano));
 const anoFinal = Math.max(...q2.map((r) => +r.ano));
 const distMun = +dist("Município", "Municipal", anoFinal).distorcao, distUf = +dist("UF", "Municipal", anoFinal).distorcao;
+const anosQ2 = [...new Set(q2.map((r) => +r.ano))].sort();
+let desde = anoFinal;
+for (const a of [...anosQ2].reverse()) {
+  const m = dist("Município", "Municipal", a), u = dist("UF", "Municipal", a);
+  if (!m || !u || +m.distorcao <= +u.distorcao) break;
+  desde = a;
+}
 
-// ---------------------------------------------------------------- peças
+// peças
 async function icone(nome, cor, tamanho = 256) {
   const svg = ReactDOMServer.renderToStaticMarkup(React.createElement(Md[nome], { color: "#" + cor, size: tamanho }));
   const buf = await sharp(Buffer.from(svg)).resize(tamanho, tamanho).png().toBuffer();
@@ -159,7 +167,7 @@ function barrasH(s, { x, y, rotW, barW, alt = 0.36, passo = 0.5, linhas, escala,
   return y + linhas.length * passo;
 }
 
-// ---------------------------------------------------------------- slides
+// slides
 async function main() {
   const pres = new pptxgen();
   pres.layout = "LAYOUT_WIDE";
@@ -182,7 +190,7 @@ async function main() {
     }
   };
 
-  // ================================================================ BLOCO 1 · abertura
+  // bloco 1: abertura
   let sec = "Abertura";
   pres.addSection({ title: sec });
 
@@ -222,7 +230,7 @@ async function main() {
     texto(s, n.f, { x: x + 0.35, y: Y0 + 2.95, w: w - 0.7, h: 0.4, fontSize: 12, color: COR.cinza });
   });
   texto(s, "Cada número exige juntar duas ou três bases públicas, com formatos e calendários diferentes. Foi isso que automatizamos.", { x: M, y: 6.0, w: W - 2 * M, h: 0.6, fontSize: 16, bold: true, color: COR.azulEscuro });
-  fonte(s, `Fonte: INEP e IBGE, ${creche.ano} e ${anoFinal}`);
+  fonte(s, `Fonte: INEP e IBGE, ${creche.ano} (vagas) e ${q5[0].ano} (escolas)`);
   s.addNotes("Abrir com três números de São Carlos que nenhuma base pública mostra sozinha: é preciso juntar o Censo Escolar com a população do IBGE, e o IDEB com o abandono. Hoje isso exige planilhas enormes (cerca de 400 colunas por ano) e muito trabalho manual. Nós automatizamos essa junção.");
 
   // 3 o que construímos
@@ -256,7 +264,7 @@ async function main() {
     { ic: "MdGroups", p: "P3", t: "Há professores e salas para as turmas?", d: "dimensionar professores e salas", q: "Q3 · Q7" },
     { ic: "MdTrendingDown", p: "P4", t: "Onde o fluxo escolar falha?", d: "focar a correção de fluxo", q: "Q2" },
     { ic: "MdFactCheck", p: "P5", t: "Que escolas apoiar primeiro?", d: "priorizar escolas", q: "Q5" },
-    { ic: "MdConstruction", p: "P6", t: "A infraestrutura acompanha os resultados?", d: "orientar investimento", q: "Q8" },
+    { ic: "MdConstruction", p: "P6", t: "A infraestrutura acompanha os resultados?", d: "orientar investimento", q: "Q7 · Q8" },
   ];
   for (let i = 0; i < perguntas.length; i++) {
     const d = perguntas[i], col = i % 3, lin = Math.floor(i / 3);
@@ -271,7 +279,7 @@ async function main() {
   fonte(s, "A seguir, uma resposta por pergunta, com dados de São Carlos");
   s.addNotes("Cada pergunta corresponde a uma decisão de gestão. A apresentação responde uma por uma, sempre com o mesmo formato: a conclusão no título e o gráfico que a sustenta. Para a banca: as etiquetas no canto são as consultas (Q1 a Q8).");
 
-  // 4 fontes
+  // 5 fontes
   s = nova(sec);
   s.addText("OS DADOS", { placeholder: "kicker" });
   s.addText("Quatro fontes públicas e gratuitas, reunidas numa base única", { placeholder: "title" });
@@ -294,11 +302,11 @@ async function main() {
   fonte(s, "Fonte: INEP (microdados e indicadores) · IBGE (SIDRA, tabela 9514)");
   s.addNotes("Destacar só o essencial: o que cada fonte traz. São todas públicas e gratuitas. Carregamos todo o estado de São Paulo, de 2022 a 2025; os exemplos são de São Carlos.");
 
-  // ================================================================ BLOCO 2 · resultados
+  // bloco 2: resultados
   sec = "Resultados";
   pres.addSection({ title: sec });
 
-  // 5 Q1 retrato
+  // 6 Q1 retrato
   const total = +q1b.find((r) => !r.nivel).matriculas;
   const etapas = q1b.filter((r) => r.etapadetalhada);
   const fund = etapas.filter((r) => r.nivel === "Ensino fundamental").reduce((a, r) => a + +r.matriculas, 0);
@@ -314,7 +322,7 @@ async function main() {
   fonte(s, `Fonte: INEP, Censo Escolar ${q1b[0].ano}`);
   s.addNotes(`Bloco 2 de 4 (cerca de 3 min, slides 6 a 9). Consulta Q1 (drill-down e roll-up). Começamos pelo retrato: quantos alunos há e em que etapa. Os anos iniciais são a maior etapa; somados aos anos finais, o fundamental tem ${num(fund)} matrículas.`);
 
-  // 6 Q6 vagas
+  // 7 Q6 vagas
   s = nova(sec);
   s.addText("P1 · ONDE FALTAM VAGAS?", { placeholder: "kicker" });
   s.addText(`Em ${creche.ano}, as matrículas equivaliam a ${Math.round(+creche.taxa_escolarizacao_bruta)}% das crianças de 0 a 3 anos e a ${Math.round(+pre.taxa_escolarizacao_bruta)}% das de 4 e 5; dos 6 anos em diante, passam de 100%`, { placeholder: "title" });
@@ -324,9 +332,9 @@ async function main() {
   });
   texto(s, "Ao lado de cada taxa: matrículas / pessoas na idade da etapa. Acima de 100% entram alunos atrasados e de outros municípios. Abaixo de 100%, há menos matrículas que crianças na idade: sinal de falta de vagas ou de procura menor.", { x: M, y: 6.05, w: W - 2 * M, h: 0.75, fontSize: 14, color: COR.cinza });
   fonte(s, `Fonte: INEP, Censo Escolar ${creche.ano} · IBGE, Censo Demográfico ${creche.ano}`);
-  s.addNotes(`Consulta Q6 (drill-across). Taxa de escolarização bruta: matrículas da etapa divididas pela população na idade da etapa, em ${creche.ano}, ano do Censo Demográfico. A pré-escola é obrigatória e tem ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. A creche não é obrigatória; ${num(creche.taxa_escolarizacao_bruta, 1)}% já passa da meta de 50% do PNE 2014–2024, e cada 10 pontos percentuais equivalem a cerca de ${num(Math.round(+creche.pessoas / 10 / 10) * 10)} vagas.`);
+  s.addNotes(`Consulta Q6 (drill-across). Taxa de escolarização bruta: matrículas da etapa divididas pela população na idade da etapa, em ${creche.ano}, ano do Censo Demográfico. A pré-escola é obrigatória e tem ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. A creche não é obrigatória; ${num(creche.taxa_escolarizacao_bruta, 1)}% passa dos 50% da Meta 1 do PNE 2014–2024 (Lei 13.005); a meta mede crianças atendidas na idade, que a taxa bruta só aproxima; e cada 10 pontos percentuais equivalem a cerca de ${num(Math.round(+creche.pessoas / 10 / 10) * 10)} vagas.`);
 
-  // 7 Q4 redes
+  // 8 Q4 redes
   s = nova(sec);
   s.addText("P2 · QUEM ATENDE CADA ETAPA?", { placeholder: "kicker" });
   s.addText("O município responde pela infância; o estado, pelos anos finais e pelo ensino médio", { placeholder: "title" });
@@ -350,13 +358,17 @@ async function main() {
   fonte(s, `Fonte: INEP, Censo Escolar ${q4[0].ano}`);
   s.addNotes("Consulta Q4 (pivot). Quem é responsável por quê. A rede municipal tem a maior parte da creche e da pré-escola; a estadual, dos anos finais e do médio. A rede privada tem cerca de um quarto das matrículas em quase todas as etapas. Os percentuais abaixo de 8% (estadual e federal na educação infantil, federal no médio) não têm rótulo.");
 
-  // 8 Q3 professores
+  // 9 Q3 professores
   const est = (etapa) => q3.filter((r) => r.dependencia === "Estadual" && r.etapadetalhada === etapa);
   const varia = (d, c) => Math.round((100 * (+d[d.length - 1][c] - +d[0][c])) / +d[0][c]);
   const af = est("Anos finais"), em = est("Ensino médio");
+  const mun = q3.filter((r) => r.dependencia === "Municipal" && r.etapadetalhada === "Anos finais");
+  const maiorQueda = af.slice(1).map((r, i) => ({ ano: +r.ano, q: +af[i].vinculos_docentes - +r.vinculos_docentes })).sort((a, b) => b.q - a.q)[0];
   s = nova(sec);
   s.addText("P3 · HÁ PROFESSORES E SALAS PARA AS TURMAS?", { placeholder: "kicker" });
-  s.addText(`Na rede estadual, os vínculos de professores caíram ${Math.abs(varia(af, "vinculos_docentes"))}% desde ${af[0].ano}, nos anos finais e no médio; as turmas caíram ${Math.abs(varia(af, "turmas"))}% e ${Math.abs(varia(em, "turmas"))}%`, { placeholder: "title" });
+  const vAf = Math.abs(varia(af, "vinculos_docentes")), vEm = Math.abs(varia(em, "vinculos_docentes"));
+  const vinculos = vAf === vEm ? `${vAf}% desde ${af[0].ano}, nos anos finais e no médio` : `${vAf}% nos anos finais e ${vEm}% no médio desde ${af[0].ano}`;
+  s.addText(`Na rede estadual, os vínculos de professores caíram ${vinculos}; as turmas caíram ${Math.abs(varia(af, "turmas"))}% e ${Math.abs(varia(em, "turmas"))}%`, { placeholder: "title" });
   const vmax = Math.max(...q3.map((r) => +r.vinculos_docentes));
   [["Anos finais, rede estadual", af], ["Ensino médio, rede estadual", em]].forEach(([titulo, d], p) => {
     const x = M + p * 6.2, base = 5.55, altMax = 2.3;
@@ -374,10 +386,10 @@ async function main() {
   });
   texto(s, "Anos finais: 6º ao 9º ano. Vínculo: um professor numa etapa de uma escola; o mesmo professor pode contar mais de uma vez.", { x: M, y: 6.45, w: W - 2 * M, h: 0.4, fontSize: 14, color: COR.cinza });
   fonte(s, `Fonte: INEP, Censo Escolar ${af[0].ano} a ${af[af.length - 1].ano}`);
-  s.addNotes(`Consulta Q3 (slice and dice). Nos anos finais (6º ao 9º ano), ${num(af[0].vinculos_docentes)} vínculos em ${af[0].ano} e ${num(af[af.length - 1].vinculos_docentes)} em ${af[af.length - 1].ano}, com cerca de 260 turmas todo ano. No médio, ${num(em[0].vinculos_docentes)} e ${num(em[em.length - 1].vinculos_docentes)}, com ${em[0].turmas} e ${em[em.length - 1].turmas} turmas. A maior queda foi de 2022 para 2023; antes de concluir que faltam professores, vale conferir com a Diretoria de Ensino se a forma de registro mudou. Na rede municipal, os anos finais são pequenos (cerca de 30 turmas e 60 vínculos).`);
+  s.addNotes(`Consulta Q3 (slice and dice). Nos anos finais (6º ao 9º ano), ${num(af[0].vinculos_docentes)} vínculos em ${af[0].ano} e ${num(af[af.length - 1].vinculos_docentes)} em ${af[af.length - 1].ano}, com ${num(af[0].turmas)} turmas em ${af[0].ano} e ${num(af[af.length - 1].turmas)} em ${af[af.length - 1].ano}. No médio, ${num(em[0].vinculos_docentes)} e ${num(em[em.length - 1].vinculos_docentes)}, com ${em[0].turmas} e ${em[em.length - 1].turmas} turmas. A maior queda foi de ${maiorQueda.ano - 1} para ${maiorQueda.ano}; antes de concluir que faltam professores, vale conferir com a Diretoria de Ensino se a forma de registro mudou. Na rede municipal, os anos finais são pequenos (${num(mun[mun.length - 1].turmas)} turmas e ${num(mun[mun.length - 1].vinculos_docentes)} vínculos em ${mun[mun.length - 1].ano}).`);
 
-  // ================================================================ BLOCO 3 · resultados
-  // 9 Q7 salas
+  // bloco 3: resultados
+  // 10 Q7 salas
   const porRede = Object.fromEntries(q7.map((r) => [r.dependencia, r]));
   const redesQ7 = REDES.filter((k) => porRede[k]);
   s = nova(sec);
@@ -395,11 +407,11 @@ async function main() {
   fonte(s, `Fonte: INEP, Censo Escolar ${q7[0].ano}`);
   s.addNotes(`Bloco 3 de 4 (cerca de 3 min, slides 10 a 13). Consulta Q7 (drill-across). Estadual e municipal têm a mesma ocupação (${num(porRede.Estadual.turmas_por_sala, 2)} e ${num(porRede.Municipal.turmas_por_sala, 2)} turma por sala); a privada, ${num(porRede.Privada.turmas_por_sala, 2)}; a federal, ${num(porRede.Federal.turmas_por_sala, 2)}. Por sala, a rede estadual tem ${num(porRede.Estadual.matriculas_por_sala, 1)} matrículas; a municipal, ${num(porRede.Municipal.matriculas_por_sala, 1)}. Equipamento multimídia: ${num(porRede.Estadual.matriculas_por_multimidia)} alunos por equipamento na estadual e ${num(porRede.Municipal.matriculas_por_multimidia)} na municipal.`);
 
-  // 10 Q2 fluxo
+  // 11 Q2 fluxo
   const anos = [...new Set(q2.map((r) => +r.ano))].sort();
   s = nova(sec);
   s.addText("P4 · ONDE O FLUXO ESCOLAR FALHA?", { placeholder: "kicker" });
-  s.addText("Na rede municipal, a parcela de alunos atrasados do 6º ao 9º ano cai, mas fica acima da média do estado desde 2023", { placeholder: "title" });
+  s.addText(`Na rede municipal, a parcela de alunos atrasados do 6º ao 9º ano cai, mas fica acima da média do estado desde ${desde}`, { placeholder: "title" });
   ["Municipal", "Estadual"].forEach((rede, p) => {
     const x = M + p * 6.2, px0 = x + 0.6, px1 = x + 4.3, py0 = Y0 + 0.75, py1 = Y0 + 3.55, vmaxD = 12;
     const xy = (i, v) => [px0 + (i * (px1 - px0)) / (anos.length - 1), py1 - (v / vmaxD) * (py1 - py0)];
@@ -424,9 +436,9 @@ async function main() {
   });
   texto(s, "Alunos atrasados (distorção idade-série): dois anos ou mais acima da idade certa para a série, em % dos alunos do 6º ao 9º ano. Linha colorida: São Carlos; cinza: estado de São Paulo.", { x: M, y: 6.05, w: W - 2 * M, h: 0.75, fontSize: 14, color: COR.cinza });
   fonte(s, `Fonte: INEP, Indicadores educacionais ${anos[0]} a ${anos[anos.length - 1]}`);
-  s.addNotes(`Consulta Q2 (roll-up). Na rede municipal, a distorção caiu de ${num(dist("Município", "Municipal", 2023).distorcao, 1)}% em 2023 para ${num(distMun, 1)}% em ${anoFinal}, mas está acima do estado (${num(distUf, 1)}%) desde 2023; em 2022 estava abaixo. A rede municipal tem só duas escolas de anos finais: a EMEB Profa. Dalila Galli, com ${num(dalila.taxadistorcao, 1)}% de distorção, puxa a média. Na rede estadual, São Carlos fica abaixo do estado em todos os anos. O abandono fica abaixo do estado nas duas redes.`);
+  s.addNotes(`Consulta Q2 (roll-up). Na rede municipal, a distorção caiu de ${num(dist("Município", "Municipal", desde).distorcao, 1)}% em ${desde} para ${num(distMun, 1)}% em ${anoFinal}, mas está acima do estado (${num(distUf, 1)}%) desde ${desde}; em 2022 estava abaixo. A rede municipal tem só duas escolas de anos finais: a EMEB Profa. Dalila Galli, com ${num(dalila.taxadistorcao, 1)}% de distorção, puxa a média. Na rede estadual, São Carlos fica abaixo do estado em todos os anos. O abandono fica abaixo do estado nas duas redes.`);
 
-  // 11 Q5 escolas
+  // 12 Q5 escolas
   const NOMES = {
     "MARIVALDO CARLOS DEGAN PROFESSOR": "Prof. Marivaldo Carlos Degan",
     "GABRIEL FELIX DO AMARAL PROFESSOR": "Prof. Gabriel Félix do Amaral",
@@ -465,9 +477,9 @@ async function main() {
   });
   texto(s, `IDEB: nota de 0 a 10 que combina aprovação e prova. Linhas tracejadas: o meio das ${q5.length} escolas (IDEB ${num(medIdeb, 1)}; abandono ${num(medAband, 1)}%).`, { x: 7.6, y: Y0 + 4.2, w: 5.1, h: 0.6, fontSize: 13, color: COR.cinza });
   fonte(s, `Fonte: INEP, IDEB ${q5[0].ano}, Censo Escolar e indicadores ${q5[0].ano}`);
-  s.addNotes(`Consulta Q5 (drill-across). Cada ponto é uma das ${q5.length} escolas de anos finais de São Carlos com IDEB, abandono e distorção em ${q5[0].ano}. As cinco em destaque estão no quadrante de cima à esquerda: IDEB baixo e abandono alto. Todas são estaduais: a ação depende de um plano conjunto com a rede estadual.`);
+  s.addNotes(`Consulta Q5 (drill-across). Cada ponto é uma das ${q5.length} escolas de anos finais de São Carlos com IDEB, abandono, distorção e formação docente em ${q5[0].ano}. As cinco em destaque estão no quadrante de cima à esquerda: IDEB baixo e abandono alto. Todas são estaduais: a ação depende de um plano conjunto com a rede estadual.`);
 
-  // 12 Q8 infraestrutura
+  // 13 Q8 infraestrutura
   const perfis = ["com biblioteca / com banda larga", "com biblioteca / sem banda larga", "sem biblioteca / com banda larga", "sem biblioteca / sem banda larga"];
   const q8r = (rede, p) => q8.find((r) => r.dependencia === rede && r.perfil === p);
   s = nova(sec);
@@ -499,11 +511,11 @@ async function main() {
   const ab = (rede, p) => num(q8r(rede, p).abandono, 2);
   s.addNotes(`Consulta Q8 (drill-across). Aqui saímos de São Carlos para o estado, porque o município tem poucas escolas por perfil. Nas redes municipais, as escolas sem banda larga têm IDEB de ${num(q8r("Municipal", perfis[1]).ideb_medio, 2)} e ${num(q8r("Municipal", perfis[3]).ideb_medio, 2)}, contra ${num(q8r("Municipal", perfis[2]).ideb_medio, 2)} a ${num(q8r("Municipal", perfis[0]).ideb_medio, 2)} nas que têm. O abandono vai no mesmo sentido na rede municipal (${ab("Municipal", perfis[3])}% sem biblioteca e sem banda larga, contra ${ab("Municipal", perfis[0])}% com as duas), mas no sentido contrário na estadual (${ab("Estadual", perfis[3])}% contra ${ab("Estadual", perfis[0])}%). Biblioteca aqui não inclui sala de leitura, por isso quase todas as escolas estaduais aparecem sem biblioteca.`);
 
-  // ================================================================ BLOCO 4 · por trás dos números
+  // bloco 4: por trás dos números
   sec = "Como funciona";
   pres.addSection({ title: sec });
 
-  // 13 estrelas
+  // 14 estrelas
   s = nova(sec);
   s.addText("COMO FUNCIONA · ESQUEMAS ESTRELA", { placeholder: "kicker" });
   s.addText("Por dentro, os dados ficam organizados em cinco assuntos, cada um com o que se mede nele", { placeholder: "title" });
@@ -530,7 +542,7 @@ async function main() {
   fonte(s, "Relatório 02, Seção 2 e Apêndice A");
   s.addNotes("Bloco 4 de 4 (cerca de 4 min 30 s, slides 14 a 21). Cada estrela registra um tipo de evento. Matrículas e turmas se somam em qualquer dimensão; taxas, notas e IDEB entram por média ponderada pelas matrículas. A maior correção está em Atendimento: matrícula, turmas e docentes, e rendimento e distorção, tinham o mesmo grão e viraram uma só estrela. Desempenho, formação docente, população e infraestrutura continuam separadas porque têm grão ou origem diferentes. Os desenhos completos estão no relatório, Apêndice A.");
 
-  // 14 constelação
+  // 15 constelação
   s = nova(sec);
   s.addText("COMO FUNCIONA · CONSTELAÇÃO DE FATOS", { placeholder: "kicker" });
   s.addText("Sete referências comuns (quando, onde, que escola, que etapa...) ligam os assuntos, e é por elas que as fontes se cruzam", { placeholder: "title" });
@@ -553,7 +565,7 @@ async function main() {
   fonte(s, "Relatório 02, Seção 3 e Apêndice A");
   s.addNotes("A constelação: as dimensões compartilhadas têm os mesmos atributos em todas as estrelas. É por elas que juntamos matrícula e população (P1), IDEB, abandono e formação docente (P5) e salas e turmas (P3). A localização agora liga todas as estrelas, e o tempo é uma só dimensão, no nível de dia.");
 
-  // 15 correções
+  // 16 correções
   s = nova(sec);
   s.addText("O QUE MELHORAMOS DESDE A 1ª VERSÃO", { placeholder: "kicker" });
   s.addText("O que a avaliação da primeira versão pediu e o que mudamos", { placeholder: "title" });
@@ -573,9 +585,9 @@ async function main() {
   const corpoC = correcoes.map(([a, b], i) => [String(i + 1), a, b].map((t, j) => ({ text: t, options: { bold: j === 0, color: j === 0 ? COR.azul : COR.texto, fill: { color: i % 2 ? COR.branco : COR.fundoCard } } })));
   s.addTable([cabC, ...corpoC], { x: M, y: Y0 - 0.1, w: W - 2 * M, colW: [0.5, 4.4, 7.23], fontSize: 14, rowH: 0.45, fontFace: "Arial", border: { type: "solid", pt: 0.5, color: COR.linha }, valign: "middle", margin: [0.04, 0.1, 0.04, 0.1] });
   fonte(s, "Comentários da correção do 1º trabalho · Relatório 02, Tabelas 1 a 4");
-  s.addNotes("Este slide atende ao pedido do enunciado de ressaltar as correções (em termos técnicos: estrelas 1 e 3 fundidas em Atendimento; matrícula aditiva; tipoAno substituído pela dimensão tempo no nível de dia; localização ligada a todas as estrelas; Q8 como drill-across). Destacar as duas maiores: a fusão das estrelas de mesmo grão em Atendimento, e a dimensão tempo única, no nível de dia. As mudanças avaliadas e não feitas (como reunir o IDEB, que é bienal) estão justificadas no relatório.");
+  s.addNotes("Este slide atende ao pedido do enunciado de ressaltar as correções (em termos técnicos: estrelas 1, 2 e 3 fundidas em Atendimento; matrícula aditiva; tipoAno substituído pela dimensão tempo no nível de dia; localização ligada a todas as estrelas; Q8 como drill-across). Destacar as duas maiores: a fusão das estrelas de mesmo grão em Atendimento, e a dimensão tempo única, no nível de dia. As mudanças avaliadas e não feitas (como reunir o IDEB, que é bienal) estão justificadas no relatório.");
 
-  // 16 pipeline
+  // 17 atualização
   s = nova(sec);
   s.addText("COMO FUNCIONA · ATUALIZAÇÃO", { placeholder: "kicker" });
   s.addText("Um processo automático leva os arquivos públicos até as respostas, e se repete a cada novo Censo", { placeholder: "title" });
@@ -596,7 +608,7 @@ async function main() {
     if (i < etapasP.length - 1) texto(s, "→", { x: x + w, y: Y0 + 0.75, w: 0.41, h: 0.5, fontSize: 24, color: COR.cinza, align: "center", valign: "middle" });
   });
   const stats = [
-    ["981 mil", "registros das escolas de SP, de 2022 a 2025"],
+    ["981 mil", "registros de escolas e população de SP, de 2022 a 2025"],
     ["6 de 6", "conferências sem erro contra os totais oficiais do INEP e do IBGE"],
     ["1 comando", "atualiza tudo quando sai um novo Censo; serve para qualquer estado"],
   ];
@@ -609,7 +621,7 @@ async function main() {
   fonte(s, "Relatório 02, Seções 4 e 5 e Apêndice B");
   s.addNotes("Para a banca: arquitetura medalhão (PySpark e Parquet); bronze guarda o original, silver limpa e integra, gold monta o modelo dimensional, e o PostgreSQL serve as consultas. O Spark lê só as cerca de 50 colunas usadas das cerca de 400 de cada ano. A validação confere as matrículas com os totais do próprio Censo e a população com os grupos de idade do IBGE. O desenho C4 está no relatório, Apêndice B.");
 
-  // possibilidades
+  // 18 e 19 possibilidades
   sec = "Possibilidades";
   pres.addSection({ title: sec });
   s = nova(sec);
@@ -621,7 +633,7 @@ async function main() {
   const recursos = [
     ["MdTravelExplore", "Escolha a cidade e o ano", "os 645 municípios de SP, de 2022 a 2025"],
     ["MdShortText", "A conclusão em uma frase", "cada gráfico vem com um título que resume o que ele mostra"],
-    ["MdZoomIn", "Detalhe com um clique", "do nível de ensino às etapas; das redes a cada escola"],
+    ["MdZoomIn", "Detalhe com um clique", "do nível de ensino às etapas de cada nível"],
     ["MdTableView", "Os números completos", "uma tabela sob cada gráfico, para copiar e conferir"],
   ];
   for (let i = 0; i < recursos.length; i++) {
@@ -655,16 +667,16 @@ async function main() {
   fonte(s, "As cinco primeiras usam só os dados já carregados; a última exige incluir dados da prefeitura");
   s.addNotes("Abrir o leque: o trabalho pesado (baixar, limpar, juntar, conferir) está feito; novas perguntas viram novas análises sobre a mesma base. Ser honesto sobre os limites: a população por idade é do Censo 2022, e dados próprios da prefeitura (como a fila da creche) precisariam ser incluídos.");
 
-  // decisões
+  // 20 decisões
   sec = "Fechamento";
   pres.addSection({ title: sec });
   s = nova(sec);
   s.addText("O QUE FAZER COM ISSO", { placeholder: "kicker" });
   s.addText("Três decisões que os dados sustentam", { placeholder: "title" });
   const acoes = [
-    ["MdChildCare", "Completar a pré-escola e ampliar a creche", `Pré-escola, obrigatória: ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. Creche: ${Math.round(+creche.taxa_escolarizacao_bruta)}%, acima da meta de 50% do PNE 2014–2024.`, "P1"],
-    ["MdTrendingDown", "Acompanhar a EMEB Profa. Dalila Galli", `${num(dalila.taxadistorcao, 1)}% de alunos atrasados, a maior parcela entre as ${q5.length} escolas do 6º ao 9º ano; ela leva a rede municipal a ${num(distMun, 1)}%, acima dos ${num(distUf, 1)}% do estado.`, "P4"],
-    ["MdFactCheck", "Apoiar cinco escolas estaduais", "Plano conjunto com a rede estadual para as escolas com nota baixa e mais abandono.", "P5"],
+    ["MdChildCare", "Completar a pré-escola e ampliar a creche", `Pré-escola, obrigatória: ${num(faltaPre)} matrículas a menos que crianças de 4 e 5 anos. Creche: ${Math.round(+creche.taxa_escolarizacao_bruta)}%, acima dos 50% da meta do PNE 2014–2024.`, "P1"],
+    ["MdTrendingDown", "Acompanhar a EMEB Profa. Dalila Galli", `${num(dalila.taxadistorcao, 1)}% de alunos atrasados, a maior parcela entre as ${q5.length} escolas do 6º ao 9º ano com IDEB; ela leva a rede municipal a ${num(distMun, 1)}%, acima dos ${num(distUf, 1)}% do estado.`, "P4"],
+    ["MdFactCheck", `Apoiar ${prior.length === 5 ? "cinco" : prior.length} escolas estaduais`, "Plano conjunto com a rede estadual para as escolas com nota baixa e mais abandono.", "P5"],
   ];
   for (let i = 0; i < acoes.length; i++) {
     const [ic, t, d, q] = acoes[i], x = M + i * 4.12, w = 3.85, h = 3.75;
@@ -678,7 +690,7 @@ async function main() {
   fonte(s, "Fontes: INEP e IBGE, 2022 a 2025");
   s.addNotes("Fechar com o pedido ao público: três ações concretas, ligadas a P1, P4 e P5. Reforçar que o data warehouse serve para outros municípios e anos.");
 
-  // 18 perguntas
+  // 21 perguntas
   s = pres.addSlide({ masterName: "CAPA", sectionTitle: sec });
   s.addText("OBRIGADO", { placeholder: "kicker" });
   s.addText("Perguntas?", { placeholder: "title" });

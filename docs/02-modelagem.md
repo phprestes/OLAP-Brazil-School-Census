@@ -95,7 +95,7 @@ O Dicionário de Indicadores (item C.3) usa as faixas 4–6 e 7–14; o modelo s
 4. outra formação superior;
 5. sem superior completo.
 
-**faixaEtaria**: `idade` de 0 a 17, convertida do texto do SIDRA. `faixaEscolar` agrupa as idades em 0–3, 4–5, 6–10, 11–14 e 15–17. `etapaReferencia` liga cada idade à etapa, pelo mesmo valor de `etapa.faixaEtariaReferencia`.
+**faixaEtaria**: `idade` de 0 a 17, convertida do texto do SIDRA. `faixaEscolar` agrupa as idades em 0–3, 4–5, 6–10, 11–14 e 15–17. `faixaEscolar` liga cada idade à etapa, pelo mesmo valor de `etapa.faixaEtariaReferencia`; `etapaReferencia` guarda o nome dessa etapa (`etapa.etapaDetalhada`).
 
 **infraestrutura**: uma linha por combinação distinta dos 10 indicadores `IN_*`. Nulo significa "não informado".
 

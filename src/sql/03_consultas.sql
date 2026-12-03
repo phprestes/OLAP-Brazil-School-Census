@@ -11,7 +11,7 @@
 -- registros de vários Censos; as salas (Q7) são estoque. Q5 usa a última
 -- edição do IDEB com formação docente; Q8, a última edição do IDEB. Q6 fica
 -- em 2022, ano do Censo Demográfico. Q2, Q3 e Q4b percorrem todos os anos.
--- Cada consulta devolve a coluna ano.
+-- Cada consulta devolve a coluna ano, menos a Q4b, que tem um ano por coluna.
 -- =====================================================================
 \if :{?cod_municipio}
 \else
@@ -30,7 +30,7 @@
 -- Q1a  ROLL-UP na hierarquia de localizacao (município -> UF -> total)
 --      Matrículas por nível de ensino no último ano carregado.
 --      ROLLUP gera os subtotais de cada nível da hierarquia. O topo é
---      "Total carregado": soma só as UFs carregadas (UFS em config.py).
+--      "Total carregado": soma só as UFs carregadas (recorte.ufs em config/pipeline.yaml).
 -- ---------------------------------------------------------------------
 WITH ref AS (                           -- o ano escolhido ou, sem ele, o último carregado
     SELECT COALESCE(:ano, MAX(t.ano)) AS ano

@@ -4,7 +4,7 @@
 -- Blocos [verificacao] devem voltar vazios: cada linha é um problema.
 -- Blocos [relatorio] só informam (contagens, cobertura, São Carlos).
 -- Chaves estrangeiras e domínios (taxas de 0 a 100, matrícula > 0) já são
--- garantidos pelas restrições de sql/01_criar_tabelas.sql.
+-- garantidos pelas restrições de src/sql/01_criar_tabelas.sql.
 -- =====================================================================
 
 -- [verificacao] versao_unica_da_escola_por_ano

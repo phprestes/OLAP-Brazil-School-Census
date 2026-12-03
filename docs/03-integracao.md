@@ -1,14 +1,14 @@
 # Integração entre fontes (T1 a T3)
 
-Regras que a camada silver aplica quando o mesmo dado vem de fontes diferentes ou de anos com codificações diferentes, e a resolução do tempo na gold. As fontes são F1 (Censo), F2 (Indicadores), F3 (IDEB) e F4 (IBGE), como no relatório 02 (Seção 3.2). Os de-paras ficam em `config/pipeline.yaml`; o código, em `src/censo_dw/c02_silver/`.
+Regras que a camada silver aplica quando o mesmo dado vem de fontes diferentes ou de anos com codificações diferentes, e a resolução do tempo na gold. As fontes são F1 (Censo), F2 (Indicadores), F3 (IDEB) e F4 (IBGE), como no relatório 02 (Seção 4.2). Os de-paras ficam em `config/pipeline.yaml`; o código, em `src/censo_dw/c02_silver/`.
 
-## 1. T1: limpeza (`silver/limpeza.py`)
+## 1. T1: limpeza (`c02_silver/limpeza.py`)
 
 | Valor | Origem | Regra |
 |---|---|---|
 | `--`, `***` | F2 | nulo |
 | `ND`, `-` | F3 | nulo |
-| 88888 | quantidades de equipamentos em F1, desde 2019 (valor extremo) [V] | nulo |
+| 88888 | quantidades de equipamentos em F1, desde 2019 (valor extremo) [V]; a limpeza o trata como nulo em qualquer coluna numérica, porque nenhuma contagem real chega a esse valor | nulo |
 | vírgula decimal (`95,3`) | F2, F3 | ponto decimal; texto vira número |
 | nome da escola | F1 `NO_ENTIDADE` | maiúsculas, sem espaços repetidos |
 | idade do SIDRA (`Menos de 1 ano`, `1 ano`, `12 anos`) | F4 | inteiro; total, grupos (`0 a 4 anos`) e meses são descartados |
@@ -16,7 +16,7 @@ Regras que a camada silver aplica quando o mesmo dado vem de fontes diferentes o
 
 As marcas de ausência estão em `nulos` e `codigos_nulos` no YAML. 99999, 77777 e zero como ausência em `QT_*` aparecem em relatos de terceiros, sem confirmação nos dicionários [P].
 
-## 2. T2: integração (`silver/integracao.py`)
+## 2. T2: integração (`c02_silver/integracao.py`)
 
 ### 2.1 Conflitos de nome
 
@@ -52,12 +52,12 @@ Em F1, dependência e zona são lidas sempre do Censo, e a dimensão `escola` ve
 
 ### 2.4 Ligação ao Censo
 
-As linhas de F2 e F3 recebem as chaves da escola no Censo do mesmo ano.
+As linhas de F2 e F3 recebem as chaves da escola no Censo do mesmo ano. A função fica em `c02_silver/integracao.py` (`ligar_ao_censo`), mas roda na gold, ao montar os fatos (T5): na silver, F2 e F3 ainda cobrem o país inteiro.
 - **Escolas fora do recorte** (outras UFs ou municípios) são ignoradas, com uma mensagem informativa.
 - **Escolas do recorte sem registro no Censo do ano** são descartadas, com aviso.
 - **Rendimento ou distorção sem matrícula** na escola, etapa e ano também são descartados, com aviso.
 
-## 3. T3: despivotagem (`silver/despivotagem.py`)
+## 3. T3: despivotagem (`c02_silver/despivotagem.py`)
 
 | Origem | Colunas | Linhas geradas |
 |---|---|---|
@@ -66,7 +66,7 @@ As linhas de F2 e F3 recebem as chaves da escola no Censo do mesmo ano.
 | F2 AFD | `<etapa>_CAT_<grupo>` | (escola, etapa, grupo, ano); grupo nulo não gera linha |
 | F3 | `VL_<medida>_<edição>` | (escola, etapa, edição); edição sem nenhum resultado não gera linha |
 
-## 4. Tempo (gold, `gold/dimensoes.py`)
+## 4. Tempo (gold, `c03_gold/dimensoes.py`)
 
 O mesmo número de ano significa coisas diferentes em cada fonte: retrato de maio (F1), ano letivo (F2), edição bienal (F3) e Censo Demográfico (F4). A dimensão `tempo` é um calendário diário, e cada fato aponta para uma data:
 

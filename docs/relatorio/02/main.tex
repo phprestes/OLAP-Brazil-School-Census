@@ -17,6 +17,18 @@
 \usepackage{setspace}
 \usepackage{float}
 \usepackage{chngcntr}
+\usepackage{listings}
+\usepackage{adjustbox}
+\lstset{language=SQL, basicstyle=\ttfamily\scriptsize, columns=fullflexible, keepspaces=true,
+  breaklines=true, frame=single, rulecolor=\color{black!25}, xleftmargin=2pt, xrightmargin=2pt,
+  commentstyle=\color{black!55}, keywordstyle=\bfseries, upquote=true,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {é}{{\'e}}1 {ê}{{\^e}}1 {í}{{\'i}}1
+    {ó}{{\'o}}1 {ô}{{\^o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {ç}{{\c c}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Ç}{{\c C}}1}
+% SQL e tabelas de resultado vêm de src/pipeline/07_consultas.py (pasta consultas/)
+\newcommand{\sqlconsulta}[1]{\IfFileExists{consultas/#1.sql}{\lstinputlisting{consultas/#1.sql}}{\fbox{SQL não gerado: \texttt{consultas/#1.sql}}}}
+\newcommand{\tabelaconsulta}[3]{\begin{table}[H]\centering\footnotesize
+\IfFileExists{consultas/#1.tex}{\begin{adjustbox}{max width=\textwidth}\input{consultas/#1.tex}\end{adjustbox}}{\fbox{tabela não gerada: \texttt{consultas/#1.tex}}}
+\caption{#2}\label{#3}\end{table}}
 \newcommand{\grafico}[2]{\IfFileExists{#2}{\includegraphics[width=#1\textwidth]{#2}}{\fbox{\parbox{#1\textwidth}{\centering\vspace{2cm}figura não gerada: \texttt{\detokenize{#2}}\vspace{2cm}}}}}
 \usepackage[nottoc,numbib]{tocbibind}
 
@@ -198,11 +210,11 @@ Na carga atual, todas as verificações retornaram zero linhas com problema, e a
 
 % ======================== 5. PIPELINE ========================
 \section{Pipeline de implementação}\label{sec:pipeline}
-A Figura~\ref{fig:pipeline} (Apêndice~\ref{ap:pipeline}) mostra o pipeline no modelo C4 (\url{https://c4model.com/}), no nível de contêineres. O \textbf{Extrator} (Python, \texttt{requests}) executa E1 e grava na bronze do \emph{lakehouse}; como o servidor do INEP não envia o certificado intermediário da RNP, o extrator o soma ao repositório de certificados, sem desligar a verificação TLS. O \textbf{processamento} (Apache Spark, PySpark) executa E2 e T1 a T5, gravando bronze, silver e gold em Parquet; as planilhas XLSX passam pelo \texttt{pandas}, porque o Spark não lê Excel sem pacotes extras. O Spark roda em modo local e pode usar um \emph{cluster} sem mudança no código. O cliente \texttt{psql} carrega a gold no \textbf{data warehouse} (PostgreSQL) e roda a validação; a \textbf{análise} (Python, \texttt{pandas}, \texttt{matplotlib}) executa as consultas SQL e gera tabelas e gráficos. O \textbf{painel} (Python, Dash, Plotly) executa o mesmo SQL das consultas, com o município e o ano escolhidos (por padrão, o recorte da Seção~\ref{sec:consultas}), e o apresenta ao gestor como um painel interativo; ele roda em contêineres Docker, sobre uma cópia do data warehouse carregada pelos mesmos scripts de C1 e acessada só para leitura. Período, recorte, endereços e de-paras ficam em \texttt{config/pipeline.yaml}. Cada passo tem um script numerado (\texttt{01\_extrair} a \texttt{07\_consultas}), lê só a camada anterior e pode ser repetido; testes automatizados e dados sintéticos verificam o pipeline sem baixar as fontes.
+A Figura~\ref{fig:pipeline} (Apêndice~\ref{ap:pipeline}) mostra o pipeline no modelo C4 (\url{https://c4model.com/}), no nível de contêineres. O \textbf{Extrator} (Python, \texttt{requests}) executa E1 e grava na bronze do \emph{lakehouse}; como o servidor do INEP não envia o certificado intermediário da RNP, o extrator o soma ao repositório de certificados, sem desligar a verificação TLS. O \textbf{processamento} (Apache Spark, PySpark) executa E2 e T1 a T5, gravando bronze, silver e gold em Parquet; as planilhas XLSX passam pelo \texttt{pandas}, porque o Spark não lê Excel sem pacotes extras. O cliente \texttt{psql} carrega a gold no \textbf{data warehouse} (PostgreSQL) e roda a validação; a \textbf{análise} (Python, \texttt{pandas}, \texttt{matplotlib}) executa as consultas SQL e gera tabelas e gráficos. O \textbf{painel} (Python, Dash, Plotly) executa o mesmo SQL das consultas, com o município e o ano escolhidos (por padrão, o recorte da Seção~\ref{sec:consultas}), e o apresenta ao gestor como um painel interativo; ele roda em contêineres Docker, sobre uma cópia do data warehouse carregada pelos mesmos scripts de C1 e acessada só para leitura. Período, recorte, endereços e de-paras ficam em \texttt{config/pipeline.yaml}. Cada passo tem um script numerado (\texttt{01\_extrair} a \texttt{07\_consultas}), lê só a camada anterior e pode ser repetido; testes automatizados e dados sintéticos verificam o pipeline sem baixar as fontes.
 
 % ======================== 6. CONSULTAS ========================
 \section{Consultas}\label{sec:consultas}
-Foram implementadas as cinco estrelas e as oito consultas da primeira entrega, que cobrem as operações exigidas: \emph{drill-down} e \emph{roll-up} (Q1 e Q2), \emph{slice and dice} (Q3), \emph{pivot} (Q4) e \emph{drill-across} (Q5 a Q8). Q1, Q4a e Q7 mostram um retrato do último ano (2025); Q5 e Q8 usam a edição de 2025 do IDEB; Q6, 2022, ano do Censo Demográfico; Q2, Q3 e Q4b percorrem 2022 a 2025. Em relação à primeira entrega, a Q8 passou a ser classificada como \emph{drill-across}, porque compara medidas de duas tabelas de fatos, e a Q2, só como \emph{roll-up}; com \texttt{localizacao} como única hierarquia geográfica, Q1 e Q2 sobem do município ao total carregado e à UF. Os gráficos estão no Apêndice~\ref{ap:graficos}. O painel interativo (Seção~\ref{sec:pipeline}) reproduz as oito consultas para qualquer município e ano carregados; no recorte acima, devolve os mesmos números.
+Foram implementadas as cinco estrelas e as oito consultas da primeira entrega, que cobrem as operações exigidas: \emph{drill-down} e \emph{roll-up} (Q1 e Q2), \emph{slice and dice} (Q3), \emph{pivot} (Q4) e \emph{drill-across} (Q5 a Q8). Q1, Q4a e Q7 mostram um retrato do último ano (2025); Q5 e Q8 usam a edição de 2025 do IDEB; Q6, 2022, ano do Censo Demográfico; Q2, Q3 e Q4b percorrem 2022 a 2025. Em relação à primeira entrega, a Q8 passou a ser classificada como \emph{drill-across}, porque compara medidas de duas tabelas de fatos, e a Q2, só como \emph{roll-up}; com \texttt{localizacao} como única hierarquia geográfica, Q1 e Q2 sobem do município ao total carregado e à UF. SQL, tabela e gráfico de cada consulta estão no Apêndice~\ref{ap:graficos}. O painel interativo (Seção~\ref{sec:pipeline}) reproduz as oito consultas para qualquer município e ano carregados; no recorte acima, devolve os mesmos números.
 
 \paragraph{Q1: matrículas no território (\emph{drill-down} e \emph{roll-up}; Figuras~\ref{fig:q1a} e~\ref{fig:q1b}).} Apoia a decisão (i): quantas matrículas cada etapa tem e onde se concentram. É \emph{roll-up} porque sobe em \texttt{localizacao} do município à UF e ao total carregado (\texttt{ROLLUP}), e \emph{drill-down} porque desce em \texttt{etapa} de \texttt{nivel} a \texttt{etapaDetalhada}. \texttt{qtMatriculas} é aditiva e somada em cada nível.
 
@@ -223,18 +235,18 @@ Foram implementadas as cinco estrelas e as oito consultas da primeira entrega, q
 % ======================== 7. RESULTADOS ========================
 \section{Resultados e conclusões}\label{sec:resultados}
 O painel aberto em São Carlos (Figura~\ref{fig:painel}; 2025, e 2022 na Q6) responde as seis perguntas da Seção~\ref{sec:motivacao}; os títulos dos gráficos do Apêndice~\ref{ap:graficos} afirmam as mesmas conclusões.
-\textbf{Vagas (Q1 e Q6):} são 49.004 matrículas em 2025, 58\% no fundamental. Em 2022, as matrículas equivaliam a 57\% das crianças de 0 a 3 anos e a 91\% das de 4 e 5: a pré-escola, obrigatória, tem 553 matrículas a menos que crianças na idade, e a creche já passa da meta de 50\% do PNE 2014--2024.
+\textbf{Vagas (Q1 e Q6):} são 49.004 matrículas em 2025, 58\% no fundamental. Em 2022, as matrículas equivaliam a 57\% das crianças de 0 a 3 anos e a 91\% das de 4 e 5: a pré-escola, obrigatória, tem 553 matrículas a menos que crianças na idade, e a creche passa dos 50\% da Meta~1 do PNE 2014--2024~\cite{pne2014}, que a taxa bruta só aproxima.
 \textbf{Redes (Q4):} o município tem 64\% da creche e 79\% da pré-escola; o estado, 66\% dos anos finais e 70\% do médio.
-\textbf{Professores e salas (Q3 e Q7):} na rede estadual, de 2022 a 2025, os vínculos docentes caíram 24\% nos anos finais e no médio, com as turmas quase estáveis ($-1$\% e $-10$\%); a queda, concentrada em 2023, pode ser mudança de registro. As redes estadual e municipal usam 1,5 turma por sala.
+\textbf{Professores e salas (Q3 e Q7):} na rede estadual, de 2022 a 2025, os vínculos docentes caíram 24\% nos anos finais e no médio, e as turmas, 1\% e 10\%; a queda dos vínculos, concentrada em 2023, pode ser mudança de registro. As redes estadual e municipal usam 1,5 turma por sala.
 \textbf{Fluxo (Q2):} na rede municipal, a distorção dos anos finais caiu de 11,0\% (2023) para 7,7\% (2025), mas está acima da do estado (7,1\%) desde 2023, puxada pela EMEB Profa. Dalila Galli (12,1\%), uma das duas escolas da rede nessa etapa; na estadual, fica abaixo (5,5\% contra 7,0\%).
-\textbf{Escolas prioritárias (Q5):} cinco das 21 escolas de anos finais estão ao mesmo tempo na metade com IDEB mais baixo e na metade com mais abandono, todas estaduais (Profs. Marivaldo Carlos Degan, Gabriel Félix do Amaral, João Batista Gasparin, Ary Pinto das Neves e Bento da Silva César).
-\textbf{Infraestrutura (Q8):} em SP, nas redes municipais, escolas sem banda larga têm IDEB menor (4,84 a 4,94, contra 5,18 a 5,24); na estadual, o IDEB quase não muda entre os perfis. É associação, não causa.
+\textbf{Escolas prioritárias (Q5):} cinco das 21 escolas de anos finais com IDEB 2025 estão ao mesmo tempo na metade com IDEB mais baixo e na metade com mais abandono, todas estaduais (Figura~\ref{fig:q5}).
+\textbf{Infraestrutura (Q8):} em SP, nas redes municipais, escolas sem banda larga têm IDEB menor (4,84 a 4,94, contra 5,18 a 5,24); na estadual, quase não muda; é associação, não causa.
 
-\textbf{Conclusões.} Os dados sustentam três decisões: completar a pré-escola e ampliar a creche; acompanhar a EMEB Profa. Dalila Galli; e propor à rede estadual um plano conjunto para as cinco escolas prioritárias. Com o painel, que refaz as análises para qualquer município e ano, a mesma base permite comparar cidades parecidas, acompanhar as escolas prioritárias ano a ano, medir o caminho até as metas do PNE e antecipar a demanda da pré-escola. Os limites são a população por idade, só de 2022, e a falta de dados da prefeitura, como a fila da creche.
+\textbf{Conclusões.} Os dados sustentam três decisões: completar a pré-escola e ampliar a creche; acompanhar a EMEB Profa. Dalila Galli; e propor à rede estadual um plano conjunto para as cinco escolas prioritárias. A mesma base permite comparar cidades, acompanhar as escolas prioritárias ano a ano, medir as metas do PNE e antecipar a demanda da pré-escola. Os limites são a população por idade, só de 2022, e a falta de dados da prefeitura, como a fila da creche.
 
 % ======================== 8. DOCUMENTOS ========================
 \section{Documentos do trabalho}\label{sec:documentos}
-Os scripts SQL (\texttt{src/sql/01\_criar\_tabelas.sql}, \texttt{02\_carregar.sql} e \texttt{03\_consultas.sql}), o código do pipeline e do painel, os slides e este relatório estão em \url{https://github.com/phprestes/OLAP-Brazil-School-Census}.
+Os scripts SQL (\texttt{src/sql/01\_criar\_tabelas.sql}, \texttt{02\_carregar.sql}, \texttt{03\_consultas.sql} e \texttt{04\_validar.sql}), o código, os slides e este relatório estão em \url{https://github.com/phprestes/OLAP-Brazil-School-Census}.
 
 % ======================== REFERÊNCIAS ========================
 \clearpage
@@ -246,6 +258,7 @@ Os scripts SQL (\texttt{src/sql/01\_criar\_tabelas.sql}, \texttt{02\_carregar.sq
 \clearpage
 \appendix
 \counterwithin{figure}{section}
+\counterwithin{table}{section}
 
 \section{Esquemas estrela e constelação de fatos}\label{ap:esquemas}
 Constelação de fatos (Seção~\ref{sec:constelacao}) e esquemas estrela (Seção~\ref{sec:esquemas}).
@@ -406,7 +419,7 @@ Constelação de fatos (Seção~\ref{sec:constelacao}) e esquemas estrela (Seç�
 \draw[seta] (inep.east) -- node[rot,above,sloped]{arquivos [HTTPS]} ([yshift=3mm]ext1.west);
 \draw[seta] (ibge.east) -- node[rot,below,sloped]{dados [HTTPS/JSON]} ([yshift=-3mm]ext1.west);
 \draw[seta] (ext1) -- node[rot,above]{grava} (bru);
-\draw[seta] (bru) -- node[rot,above]{lê} (spk);
+\draw[seta,{Stealth}-{Stealth}] (bru) -- node[rot,above]{lê e grava (E2)} (spk);
 \draw[seta,{Stealth}-{Stealth}] (spk) -- node[rot,right]{grava e lê (T1--T3)} (stg);
 \draw[seta] (spk.south west) -- node[rot,above,sloped]{grava (T4--T5)} (trt.north east);
 \draw[seta] (trt) -- node[rot,right]{carga [psql, \texttt{\textbackslash copy}]} (dw);
@@ -419,73 +432,122 @@ Constelação de fatos (Seção~\ref{sec:constelacao}) e esquemas estrela (Seç�
 \end{figure}
 
 \clearpage
-\section{Gráficos das consultas}\label{ap:graficos}
-Resultados das consultas da Seção~\ref{sec:consultas}, gerados por \texttt{src/censo\_dw/c04\_serving/consultas.py} a partir da carga atual (estado de São Paulo, 2022 a 2025). Cada título afirma a conclusão que os dados sustentam, calculada a partir do resultado; em roxo, o que o título destaca, e em cinza, o contexto; as redes têm cores fixas. Para Q1 e Q4, há mais de uma visualização: os níveis do \emph{drill-down} e as duas orientações do \emph{pivot}.
+\section{Consultas: SQL, resultados e gráficos}\label{ap:graficos}
+O enunciado pede ao menos cinco consultas analíticas da primeira entrega, implementadas no mesmo software das estrelas, com ao menos duas de \emph{roll-up} ou \emph{drill-down}, uma de \emph{slice and dice}, uma de \emph{pivot} e uma de \emph{drill-across}; para cada uma, devem ser exibidos a consulta SQL, o resultado em forma tabular e o resultado em gráfico. Foram implementadas as oito consultas no PostgreSQL (Tabela~\ref{tab:cobertura}). Esta seção traz, para cada consulta, o SQL de \texttt{src/sql/03\_consultas.sql}, o resultado na carga atual (estado de São Paulo, 2022 a 2025), gravado em \texttt{resultados/<Qx>.csv}, e o gráfico. Os três são gerados pelo passo \texttt{07\_consultas} (\texttt{src/censo\_dw/c04\_serving/consultas.py}). Nos gráficos, o título afirma a conclusão que os dados sustentam, calculada a partir do resultado; em roxo, o que o título destaca, e em cinza, o contexto; as redes têm cores fixas.
 
-\begin{figure}[htbp]
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{lllll}
+\toprule
+Consulta & Operação OLAP & Estrelas & Tabela & Figura \\
+\midrule
+Q1 & \emph{drill-down} e \emph{roll-up} & Atendimento & \ref{tab:q1a}, \ref{tab:q1b} & \ref{fig:q1a}, \ref{fig:q1b} \\
+Q2 & \emph{roll-up} & Atendimento & \ref{tab:q2} & \ref{fig:q2} \\
+Q3 & \emph{slice and dice} & Atendimento & \ref{tab:q3} & \ref{fig:q3} \\
+Q4 & \emph{pivot} & Atendimento & \ref{tab:q4a}, \ref{tab:q4b} & \ref{fig:q4a}, \ref{fig:q4b} \\
+Q5 & \emph{drill-across} & Atendimento, Desempenho e Formação docente & \ref{tab:q5} & \ref{fig:q5} \\
+Q6 & \emph{drill-across} & Atendimento e População & \ref{tab:q6} & \ref{fig:q6} \\
+Q7 & \emph{drill-across} & Atendimento e Infraestrutura & \ref{tab:q7} & \ref{fig:q7} \\
+Q8 & \emph{drill-across} & Desempenho e Atendimento & \ref{tab:q8} & \ref{fig:q8} \\
+\bottomrule
+\end{tabular}
+\caption{Consultas implementadas e o que o enunciado pede: SQL, tabela e gráfico de cada uma. São 2 consultas de \emph{roll-up} ou \emph{drill-down} (Q1 e Q2), 1 de \emph{slice and dice} (Q3), 1 de \emph{pivot} (Q4) e 4 de \emph{drill-across} (Q5 a Q8).}\label{tab:cobertura}
+\end{table}
+
+O recorte fica em variáveis do \texttt{psql} no topo do arquivo; o padrão é São Carlos (código IBGE 3548906), SP e o último ano carregado. O painel executa os mesmos blocos, com as variáveis como parâmetros.
+\sqlconsulta{recorte}
+
+\subsection{Q1: matrículas no território (\emph{roll-up} e \emph{drill-down})}
+\sqlconsulta{Q1a}
+\tabelaconsulta{Q1a}{Resultado da Q1a (\emph{roll-up}): matrículas por nível no total carregado, em SP e em São Carlos, em 2025.}{tab:q1a}
+\begin{figure}[H]
 \centering
-\grafico{0.9}{figuras/Q1a.png}
-\caption{Q1, nível 1 (\emph{roll-up}): distribuição das matrículas por nível de ensino no total carregado, em SP e em São Carlos, em 2025. Como a carga cobre só SP, o total carregado coincide com a UF.}\label{fig:q1a}
+\grafico{0.85}{figuras/Q1a.png}
+\caption{Q1a (\emph{roll-up}): distribuição das matrículas por nível de ensino em SP e em São Carlos, em 2025. O total carregado, na tabela, coincide com SP, porque a carga cobre só esse estado.}\label{fig:q1a}
+\end{figure}
+\sqlconsulta{Q1b}
+\tabelaconsulta{Q1b}{Resultado da Q1b (\emph{drill-down}): matrículas de São Carlos por nível e etapa, em 2025; as linhas sem etapa são os subtotais do \texttt{ROLLUP}.}{tab:q1b}
+\begin{figure}[H]
+\centering
+\grafico{0.85}{figuras/Q1b.png}
+\caption{Q1b (\emph{drill-down}): matrículas de São Carlos por etapa detalhada, em 2025; em destaque, as etapas do ensino fundamental.}\label{fig:q1b}
 \end{figure}
 
-\begin{figure}[htbp]
-\centering
-\grafico{0.9}{figuras/Q1b.png}
-\caption{Q1, nível 2 (\emph{drill-down}): matrículas de São Carlos por etapa detalhada, em 2025.}\label{fig:q1b}
-\end{figure}
-
-\begin{figure}[htbp]
+\subsection{Q2: abandono e distorção por rede (\emph{roll-up})}
+\sqlconsulta{Q2}
+\tabelaconsulta{Q2}{Resultado da Q2: abandono e distorção idade-série (\%) nos anos finais, por rede e ano, em São Carlos (Município) e em SP (UF).}{tab:q2}
+\begin{figure}[H]
 \centering
 \grafico{0.9}{figuras/Q2.png}
 \caption{Q2 (\emph{roll-up}): distorção idade-série (em cima) e abandono (embaixo) nos anos finais, por ano, nas redes municipal e estadual; linha colorida, São Carlos; cinza, SP (média ponderada pelas matrículas).}\label{fig:q2}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Q3: turmas e docentes por rede e etapa (\emph{slice and dice})}
+\sqlconsulta{Q3}
+\tabelaconsulta{Q3}{Resultado da Q3: turmas e vínculos docentes por rede e etapa em São Carlos, de 2022 a 2025.}{tab:q3}
+\begin{figure}[H]
 \centering
 \grafico{0.9}{figuras/Q3.png}
-\caption{Q3 (\emph{slice and dice}): vínculos docentes da rede estadual de São Carlos nos anos finais e no médio, de 2022 a 2025, com as turmas sob cada ano; em destaque, o primeiro e o último ano. A rede municipal está na tabela da consulta.}\label{fig:q3}
+\caption{Q3 (\emph{slice and dice}): vínculos docentes da rede estadual de São Carlos nos anos finais e no médio, de 2022 a 2025, com as turmas sob cada ano; em destaque, o primeiro e o último ano. A rede municipal está na Tabela~\ref{tab:q3}.}\label{fig:q3}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Q4: participação das redes nas matrículas (\emph{pivot})}
+\sqlconsulta{Q4a}
+\tabelaconsulta{Q4a}{Resultado da Q4a: matrículas por etapa (linhas) e rede (colunas) em São Carlos, em 2025.}{tab:q4a}
+\begin{figure}[H]
 \centering
 \grafico{0.9}{figuras/Q4a.png}
 \caption{Q4, primeira visão (\emph{pivot}): participação de cada rede nas matrículas de cada etapa em São Carlos, em 2025.}\label{fig:q4a}
 \end{figure}
-
-\begin{figure}[htbp]
+\sqlconsulta{Q4b}
+\tabelaconsulta{Q4b}{Resultado da Q4b: matrículas dos anos finais por rede (linhas) e ano (colunas) em São Carlos; os anos sem carga ficam de fora.}{tab:q4b}
+\begin{figure}[H]
 \centering
 \grafico{0.9}{figuras/Q4b.png}
 \caption{Q4, visão girada (\emph{pivot}): matrículas dos anos finais por rede em São Carlos, de 2022 a 2025, uma linha por rede.}\label{fig:q4b}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Q5: priorização de escolas (\emph{drill-across})}
+\sqlconsulta{Q5}
+\tabelaconsulta{Q5}{Resultado da Q5: escolas de anos finais de São Carlos com IDEB 2025, abandono, distorção e formação docente (nomes como no cadastro do INEP).}{tab:q5}
+\begin{figure}[H]
 \centering
-\grafico{0.85}{figuras/Q5.png}
-\caption{Q5 (\emph{drill-across}): escolas de anos finais de São Carlos na edição de 2025 do IDEB. Cada ponto é uma escola; as tracejadas marcam as medianas de IDEB e abandono, e em destaque estão as escolas abaixo da primeira e acima da segunda, listadas à direita com a distorção. A formação docente está na tabela da consulta.}\label{fig:q5}
+\grafico{0.9}{figuras/Q5.png}
+\caption{Q5 (\emph{drill-across}): as 21 escolas de anos finais de São Carlos com IDEB 2025. As tracejadas marcam as medianas de IDEB e abandono; em destaque, as escolas abaixo da primeira e acima da segunda, listadas à direita com a distorção. A formação docente está na Tabela~\ref{tab:q5}.}\label{fig:q5}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Q6: taxa de escolarização bruta (\emph{drill-across})}
+\sqlconsulta{Q6}
+\tabelaconsulta{Q6}{Resultado da Q6: matrículas, população na idade e taxa de escolarização bruta (\%) por etapa em São Carlos, em 2022.}{tab:q6}
+\begin{figure}[H]
 \centering
 \grafico{0.9}{figuras/Q6.png}
-\caption{Q6 (\emph{drill-across}): taxa de escolarização bruta por etapa em São Carlos, em 2022, com linha de referência em 100\%.}\label{fig:q6}
+\caption{Q6 (\emph{drill-across}): taxa de escolarização bruta por etapa em São Carlos, em 2022, com linha de referência em 100\%; em destaque, as etapas abaixo dela.}\label{fig:q6}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Q7: salas e equipamentos (\emph{drill-across})}
+\sqlconsulta{Q7}
+\tabelaconsulta{Q7}{Resultado da Q7: turmas, matrículas, salas utilizadas e equipamentos multimídia por rede em São Carlos, em 2025, e as razões; a rede federal registrou zero equipamentos, e a razão fica indefinida.}{tab:q7}
+\begin{figure}[H]
 \centering
 \grafico{0.9}{figuras/Q7.png}
-\caption{Q7 (\emph{drill-across}): turmas e matrículas por sala utilizada, por rede, em São Carlos, em 2025. As matrículas por equipamento multimídia estão na tabela da consulta; a rede federal registrou zero equipamentos, e a razão fica indefinida.}\label{fig:q7}
+\caption{Q7 (\emph{drill-across}): turmas e matrículas por sala utilizada, por rede, em São Carlos, em 2025. As matrículas por equipamento multimídia estão na Tabela~\ref{tab:q7}.}\label{fig:q7}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Q8: resultados por perfil de infraestrutura (\emph{drill-across})}
+\sqlconsulta{Q8}
+\tabelaconsulta{Q8}{Resultado da Q8: escolas, IDEB médio e abandono (\%) nos anos finais por rede e perfil de infraestrutura, em SP, na edição de 2025 do IDEB.}{tab:q8}
+\begin{figure}[H]
 \centering
 \grafico{1}{figuras/Q8.png}
-\caption{Q8 (\emph{drill-across}): IDEB médio e taxa de abandono nos anos finais por perfil de infraestrutura (biblioteca e banda larga) e rede, em SP, na edição de 2025 do IDEB. Ficam de fora os perfis com menos de 10 escolas (banda larga não informada, rede federal e, na rede estadual, com biblioteca e sem banda larga).}\label{fig:q8}
+\caption{Q8 (\emph{drill-across}): IDEB médio e taxa de abandono nos anos finais por perfil de infraestrutura (biblioteca e banda larga), nas redes municipal e estadual, em SP, na edição de 2025 do IDEB. Ficam de fora os perfis com menos de 10 escolas, os de banda larga não informada e a rede federal.}\label{fig:q8}
 \end{figure}
 
-\begin{figure}[htbp]
+\subsection{Painel interativo}
+\begin{figure}[H]
 \centering
 \grafico{0.7}{figuras/painel.png}
-\caption{Painel interativo aberto em São Carlos, 2025: filtros de município e ano, capítulos na ordem das perguntas e, no primeiro, o retrato das matrículas (Q1), com o título que resume o gráfico.}\label{fig:painel}
+\caption{Painel interativo aberto em São Carlos, 2025: filtros de município e ano, capítulos na ordem das perguntas da Seção~\ref{sec:motivacao} e, no primeiro, o retrato das matrículas (Q1), com o título que resume o gráfico.}\label{fig:painel}
 \end{figure}
 
 \end{document}

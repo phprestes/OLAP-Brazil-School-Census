@@ -33,7 +33,7 @@ Legenda de verificação: **[V]** conferido nos arquivos oficiais; **[P]** ainda
 
 - **Matrícula, turmas e docentes por etapa** (`QT_MAT_*`, `QT_TUR_*`, `QT_DOC_*`) existem em todos os anos conferidos (2015, 2020, 2022, 2023, 2024 e 2025) [V].
 - **Matrícula por série** só existe nos arquivos de 2023 em diante: os de 2015, 2020 e 2022 têm 40 colunas `QT_MAT_*`, só por etapa; os de 2023 e 2024, 78 [V]. O dicionário indica coleta desde 2007, mas os arquivos publicados não trazem as séries.
-- **Infraestrutura:** as 10 flags `IN_*` da dimensão `infraestrutura` e as quantidades `QT_SALAS_UTILIZADAS` e `QT_EQUIP_*` existem de 2015 a 2025 [V]. `QT_TRANSP_PUBLICO` só existe de 2023 em diante e fica fora [V]. Desde 2019, valores extremos de equipamentos vêm com o código 88888 [V].
+- **Infraestrutura:** as 10 flags `IN_*` da dimensão `infraestrutura` e as quantidades `QT_SALAS_UTILIZADAS` e `QT_EQUIP_*` existem em todos os anos conferidos (2015, 2020 e 2022 a 2025) [V]. `QT_TRANSP_PUBLICO` só existe de 2023 em diante e fica fora [V]. Desde 2019, valores extremos de equipamentos vêm com o código 88888 [V].
 - **Cadastro:** `NO_DISTRITO` só existe de 2024 em diante; `DS_ENDERECO` e `NO_BAIRRO` não vêm em 2025 [V]. Por isso não entram na dimensão `escola`.
 - **Perfil:** sexo, cor/raça e faixa etária existem só sobre o total da escola, sem cruzamento com etapa ou rede [V].
 - **Docentes:** o INEP republicou em 2022 as contagens de docentes de 2007 a 2021, que tinham deslocamento de linhas; usa-se sempre a versão corrigida [V].

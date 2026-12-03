@@ -7,6 +7,12 @@ from censo_dw.config import carregar
 from censo_dw.log import log
 
 PASSOS = ["extrair", "bronze", "silver", "gold", "banco", "carregar", "validar", "consultas", "tudo"]
+# Como no Makefile: "tudo" não recria as tabelas; a carga as cria quando faltam.
+TUDO = [p for p in PASSOS if p not in ("banco", "tudo")]
+
+
+def passos_de(passo: str) -> list[str]:
+    return TUDO if passo == "tudo" else [passo]
 
 
 def main(argv=None) -> int:
@@ -19,13 +25,14 @@ def main(argv=None) -> int:
     p.add_argument("--forcar", action="store_true", help="bronze: reconverte tudo")
     p.add_argument("--resultados", help="consultas: pasta dos CSVs")
     p.add_argument("--figuras", help="consultas: pasta dos PNGs")
+    p.add_argument("--apendice", help="consultas: pasta do SQL e das tabelas do apêndice do relatório")
     a = p.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     cfg = carregar(anos=a.anos, dados=a.data)
     nome_banco = a.banco or cfg.banco
     fontes = [f.strip().lower() for f in a.fontes.split(",") if f.strip()]
-    passos = PASSOS[:-1] if a.passo == "tudo" else [a.passo]
+    passos = passos_de(a.passo)
 
     spark = None
     try:
@@ -67,7 +74,8 @@ def main(argv=None) -> int:
 
                 from censo_dw.c04_serving import consultas
                 consultas.executar(nome_banco, Path(a.resultados) if a.resultados else cfg.resultados,
-                                 Path(a.figuras) if a.figuras else cfg.figuras)
+                                 Path(a.figuras) if a.figuras else cfg.figuras,
+                                 Path(a.apendice) if a.apendice else cfg.apendice)
     finally:
         if spark is not None:
             spark.stop()

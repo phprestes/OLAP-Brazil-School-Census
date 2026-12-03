@@ -27,7 +27,7 @@ config/                pipeline.yaml (período, recorte, URLs, de-paras) e rnp.p
 src/pipeline/          um script por passo, na ordem: 01_extrair ... 07_consultas
 src/sql/               01_criar_tabelas, 02_carregar, 03_consultas, 04_validar
 src/censo_dw/          o pacote, com as camadas numeradas: c01_bronze, c02_silver,
-                       c03_gold, c04_serving, c05_qualidade; utils/ (http, psql)
+                       c03_gold, c04_serving, c05_qualidade; utils/ (http, banco)
 src/painel/            app separado: painel Dash das consultas, com compose próprio
 tests/                 unit/ (espelha src/censo_dw), integracao/ e dados sintéticos
 docs/                  documentação numerada, relatórios e apresentações

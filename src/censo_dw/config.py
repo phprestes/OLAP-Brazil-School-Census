@@ -77,6 +77,10 @@ class Config:
         return _caminho(self.bruto["pastas"]["figuras"])
 
     @property
+    def apendice(self) -> Path:
+        return _caminho(self.bruto["pastas"]["apendice"])
+
+    @property
     def banco(self) -> str:
         return self.bruto["banco"]["nome"]
 

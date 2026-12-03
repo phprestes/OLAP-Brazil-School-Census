@@ -11,6 +11,7 @@ pastas:
   dados: data                 # 01_bronze/, 02_silver/ e 03_gold/ ficam aqui
   resultados: resultados      # CSVs das consultas
   figuras: docs/relatorio/02/figuras
+  apendice: docs/relatorio/02/consultas   # SQL e tabela de cada consulta, para o apêndice
 
 banco:
   nome: censo_dw

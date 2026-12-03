@@ -105,3 +105,13 @@ def test_painel_e_um_app_separado_fora_do_pipeline():
 def test_certificado_intermediario_em_config(cfg):
     assert cfg.bruto["http"]["certificado_intermediario"] == "config/rnp.pem"
     assert (RAIZ / "config" / "rnp.pem").exists()
+
+
+def test_tudo_segue_o_makefile_e_nao_recria_as_tabelas():
+    from censo_dw import cli
+    assert "banco" not in cli.passos_de("tudo")
+    assert cli.passos_de("tudo") == ["extrair", "bronze", "silver", "gold", "carregar", "validar", "consultas"]
+
+
+def test_apendice_do_relatorio_em_config(cfg):
+    assert cfg.apendice == RAIZ / "docs" / "relatorio" / "02" / "consultas"

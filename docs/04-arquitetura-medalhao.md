@@ -1,6 +1,6 @@
 # Arquitetura: lakehouse medalhão e pipeline
 
-Este documento descreve como os dados vão das fontes até as consultas. Ele segue o relatório da segunda entrega (`docs/relatorio/02/main.tex`, Seções 3 e 4). Os passos E1 a C2 aqui são os mesmos do relatório.
+Este documento descreve como os dados vão das fontes até as consultas. Ele segue o relatório da segunda entrega (`docs/relatorio/02/main.tex`, Seções 4 e 5). Os passos E1 a C2 aqui são os mesmos do relatório.
 
 ## 1. Visão geral
 
@@ -65,7 +65,7 @@ Gestor: http://localhost:8050, Q1 a Q8 para o município e o ano escolhidos
 
 ## 3. Silver (T1–T3)
 
-Tabelas no recorte de `config/pipeline.yaml` (`recorte.ufs`, `recorte.municipios`), no grão da fonte:
+Tabelas no grão da fonte. F1 e a população ficam no recorte de `config/pipeline.yaml` (`recorte.ufs`, `recorte.municipios`); F2 e F3 cobrem o país inteiro e só são recortadas na gold, na ligação ao Censo (T5):
 
 | Tabela | Grão | Conteúdo | Passos |
 |---|---|---|---|
@@ -169,7 +169,7 @@ Tudo o que é executado fica em `src/`: os scripts de entrada, o pacote com a l�
 │       ├── sql/              anos.sql e municipios.sql (filtros); carga/: carregar.sh, papel_leitura.sql
 │       └── Dockerfile  compose.yaml  .env.exemplo
 ├── tests/                    espelha src/censo_dw
-│   ├── unit/                 test_config.py e uma pasta por subpacote (c01_bronze/, utils/, ..., painel/)
+│   ├── unit/                 test_config.py e uma pasta por subpacote testado (c01_bronze/ a c04_serving/, utils/, painel/)
 │   ├── integracao/           camadas sobre dados sintéticos; fluxo com PostgreSQL; SQL do painel
 │   └── sinteticos.py         gerador de arquivos falsos no formato das fontes
 ├── docs/                     documentação numerada, relatórios e apresentações por entrega

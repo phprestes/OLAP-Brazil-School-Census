@@ -10,6 +10,6 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src", "."]
-markers = ["banco: precisa de um PostgreSQL (pgserver ou PGDATABASE)"]
+markers = ["banco: precisa de um PostgreSQL local com permissão para criar o banco censo_dw_teste"]
 # o plugin de testes do Dash exige selenium e não é usado
 addopts = "-p no:dash"

@@ -29,13 +29,16 @@ Município,2024,Estadual,0.8,6.0
 UF,2024,Estadual,0.9,9.0
 Município,2025,Estadual,1.2,6.5
 UF,2025,Estadual,1.0,9.1
-Município,2025,Municipal,0.1,5.0
+Município,2024,Municipal,0.3,9.0
+UF,2024,Municipal,0.6,8.5
+Município,2025,Municipal,0.1,8.2
 UF,2025,Municipal,0.7,8.0
 """,
     "Q3": """ano,dependencia,etapadetalhada,turmas,vinculos_docentes
 2024,Estadual,Anos finais,260,800
 2025,Estadual,Anos finais,258,790
 2025,Municipal,Anos finais,30,60
+2024,Estadual,Ensino médio,220,720
 2025,Estadual,Ensino médio,218,700
 """,
     "Q4a": """ano,etapadetalhada,municipal,estadual,federal,privada
@@ -89,7 +92,7 @@ def _montar(resultados, ano=ANO):
 
 def test_capitulos_na_ordem_da_narrativa(resultados):
     assert [c["id"] for c in capitulos.montar(resultados, ANO)] == \
-        ["Q1", "Q6", "Q4", "Q2", "Q5", "Q3", "Q7", "Q8"]
+        ["Q1", "Q6", "Q4", "Q3", "Q7", "Q2", "Q5", "Q8"]
 
 
 def test_todo_capitulo_tem_titulo_decisao_grafico_e_tabela(resultados):
@@ -142,27 +145,38 @@ def test_vagas_avisa_que_fica_em_2022(resultados):
     assert "não se aplica" in _montar(resultados, 2024)["Q6"]["nota"]
 
 
-def test_titulo_do_fluxo_aponta_a_rede_acima_da_uf(resultados):
+def test_titulo_do_fluxo_compara_a_distorcao_municipal_com_a_uf(resultados):
     assert _montar(resultados)["Q2"]["titulo"] == (
-        "Na rede estadual, o abandono nos anos finais de São Carlos (1,2%) supera o de SP (1,0%) em 2025")
+        "Na rede municipal de São Carlos, a parcela de alunos atrasados nos anos finais cai, "
+        "mas fica acima da média de SP desde 2024")
 
 
-def test_fluxo_com_empate_nao_diz_que_fica_abaixo(resultados):
+def test_fluxo_abaixo_da_uf(resultados):
     q = resultados["Q2"]
-    q.loc[(q["nivel"] == "Município") & (q["ano"] == 2025) & (q["dependencia"] == "Estadual"), "abandono"] = 1.0
-    assert _montar(resultados)["Q2"]["titulo"] == \
-        "Em nenhuma rede o abandono nos anos finais de São Carlos supera o de SP em 2025"
+    q.loc[(q["nivel"] == "Município") & (q["ano"] == 2025) & (q["dependencia"] == "Municipal"), "distorcao"] = 7.0
+    assert _montar(resultados)["Q2"]["titulo"] == (
+        "Na rede municipal de São Carlos, a parcela de alunos atrasados nos anos finais cai "
+        "e fica abaixo da média de SP em 2025")
 
 
-def test_fluxo_com_todas_as_redes_abaixo(resultados):
+def test_fluxo_usa_so_os_anos_ate_o_escolhido(resultados):
+    assert _montar(resultados, 2024)["Q2"]["titulo"] == (
+        "Na rede municipal de São Carlos, a parcela de alunos atrasados nos anos finais "
+        "fica acima da média de SP em 2024")
+
+
+def test_fluxo_sem_rede_municipal(resultados):
     q = resultados["Q2"]
-    q.loc[(q["nivel"] == "Município") & (q["ano"] == 2025) & (q["dependencia"] == "Estadual"), "abandono"] = 0.5
+    resultados["Q2"] = q[q["dependencia"] != "Municipal"]
     assert _montar(resultados)["Q2"]["titulo"] == \
-        "Em todas as redes, o abandono nos anos finais de São Carlos fica abaixo do de SP em 2025"
+        "Alunos atrasados (distorção idade-série) e abandono nos anos finais de São Carlos, por rede"
 
 
-def test_fluxo_usa_o_ano_escolhido(resultados):
-    assert _montar(resultados, 2024)["Q2"]["titulo"].endswith("em 2024")
+def test_fluxo_mostra_distorcao_e_depois_abandono(resultados):
+    c = _montar(resultados)["Q2"]
+    assert [g["titulo"] for g in c["graficos"]] == [
+        "Alunos atrasados nos anos finais (%)", "Taxa de abandono nos anos finais (%)"]
+    assert c["graficos"][0]["paineis"][0]["titulo"] == "Municipal"
 
 
 def test_series_destacam_o_ano_escolhido(resultados):
@@ -223,7 +237,7 @@ def test_cor_fixa_por_rede(resultados):
     assert cores and all(v == {CORES_REDE[k]} for k, v in cores.items())
 
 
-def test_titulo_de_quem_atende_lista_as_etapas_de_cada_rede(resultados):
+def test_titulo_de_quem_atende_cita_a_rede_com_mais_da_metade_sem_a_eja(resultados):
     resultados["Q4a"] = pd.read_csv(io.StringIO("""ano,etapadetalhada,municipal,estadual,federal,privada
 2025,Creche,80,,,20
 2025,Pré-escola,70,,,30
@@ -231,7 +245,7 @@ def test_titulo_de_quem_atende_lista_as_etapas_de_cada_rede(resultados):
 2025,Anos finais,10,70,,20
 """))
     assert _montar(resultados)["Q4"]["titulo"] == \
-        "A rede municipal lidera em creche, pré-escola e EJA fundamental; a estadual, em anos finais"
+        "Rede com mais da metade das matrículas: a municipal em creche e pré-escola; a estadual em anos finais"
 
 
 def test_aviso_do_ideb_explica_a_falta_de_edicao(resultados):
@@ -239,36 +253,49 @@ def test_aviso_do_ideb_explica_a_falta_de_edicao(resultados):
     assert "IDEB" in _montar(resultados, 2022)["Q5"]["aviso"]
 
 
-def test_infraestrutura_diz_a_uf_e_descreve_as_duas_redes(resultados):
+def test_infraestrutura_compara_o_ideb_com_e_sem_banda_larga(resultados):
     c = _montar(resultados)["Q8"]
-    assert c["titulo"] == ("Em SP, na rede municipal, escolas com biblioteca e banda larga têm abandono menor: "
-                           "0,6%, contra 0,9% nas que não têm nenhum dos dois")
+    assert c["titulo"] == ("Nas redes municipais de SP, escolas sem banda larga têm IDEB menor; "
+                           "na estadual, o IDEB quase não muda entre os perfis")
+    assert c["graficos"][0]["titulo"] == "IDEB médio"
+
+
+def test_infraestrutura_so_grafica_redes_municipal_e_estadual(resultados):
     resultados["Q8"] = pd.concat([resultados["Q8"], pd.read_csv(io.StringIO(
         "ano,dependencia,perfil,escolas_ideb,ideb_medio,abandono\n"
-        "2025,Estadual,sem biblioteca / sem banda larga,144,5.21,1.27\n"))])
-    assert _montar(resultados)["Q8"]["titulo"] == (
-        "Em SP, escolas com biblioteca e banda larga têm abandono menor na rede municipal (0,6% contra 0,9%), "
-        "mas maior na estadual (1,8% contra 1,3%)")
+        "2025,Federal,com biblioteca / com banda larga,12,6.1,0.1\n"))])
+    c = _montar(resultados)["Q8"]
+    assert [s["nome"] for s in c["graficos"][0]["series"]] == ["Estadual", "Municipal"]
+    assert any("Federal" in linha for linha in c["tabela"]["linhas"])
 
 
 def test_salas_com_empate_destacam_as_duas_redes(resultados):
     c = _montar(resultados)["Q7"]
-    assert c["titulo"] == ("As redes estadual e municipal têm a maior ocupação das salas: "
-                           "1,46 e 1,45 turmas por sala em 2025")
+    assert c["titulo"] == "Nas redes estadual e municipal, há 1,5 turma por sala em uso em 2025; na federal, 0,6"
     assert c["graficos"][0]["categorias"] == ["Estadual", "Municipal", "Federal"]
     assert c["graficos"][0]["destaque"] == [True, True, False]
+
+
+def test_salas_mostram_matriculas_por_sala_e_nao_por_equipamento(resultados):
+    c = _montar(resultados)["Q7"]
+    assert [g["titulo"] for g in c["graficos"]] == ["Turmas por sala em uso", "Matrículas por sala em uso"]
     assert not any(c["graficos"][1]["destaque"])
 
 
-def test_salas_sem_equipamento_informado_omitem_o_segundo_grafico(resultados):
-    resultados["Q7"]["matriculas_por_multimidia"] = float("nan")
-    assert len(_montar(resultados)["Q7"]["graficos"]) == 1
+def test_turmas_focam_os_vinculos_da_rede_estadual(resultados):
+    c = _montar(resultados)["Q3"]
+    assert c["titulo"] == ("Na rede estadual de São Carlos, de 2024 a 2025, os vínculos de professores variaram "
+                           "−1% nos anos finais e −3% no médio; as turmas, −1% e −1%")
+    assert [g["titulo"] for g in c["graficos"]] == ["Vínculos de professores por rede", "Turmas por rede"]
 
 
-def test_turmas_deixam_claro_que_sao_so_as_redes_publicas(resultados):
+def test_turmas_com_um_ano_so(resultados):
+    assert _montar(resultados, 2023)["Q3"]["titulo"].startswith("Na rede estadual de São Carlos, de 2024 a 2025")
+    q = resultados["Q3"]
+    resultados["Q3"] = q[q["ano"] == 2025]
     assert _montar(resultados)["Q3"]["titulo"] == (
-        "A rede estadual mantém 476 das 506 turmas públicas (estaduais e municipais) "
-        "de anos finais e ensino médio em São Carlos, 2025")
+        "Na rede estadual de São Carlos, 790 vínculos de professores e 258 turmas nos anos finais; "
+        "700 e 218 no médio, em 2025")
 
 
 def test_cada_capitulo_diz_o_recorte(resultados):

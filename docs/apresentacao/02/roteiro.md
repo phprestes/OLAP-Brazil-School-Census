@@ -10,7 +10,7 @@ Os dois são gerados por [`gerar_slides.js`](gerar_slides.js), que lê os númer
 
 O slide do painel usa [`painel.png`](painel.png), uma captura do painel com São Carlos em 2025.
 
-Como nenhum número fica fixo no código, uma nova carga atualiza os slides. O PDF sai pelo LibreOffice, se estiver instalado; senão, exporte o `.pptx` pelo PowerPoint.
+Os números das consultas vêm dos CSVs, e uma nova carga os atualiza. Ficam fixos no código o volume e as conferências do pipeline (slide 17) e os nomes das escolas: revise-os a cada carga. O PDF sai pelo LibreOffice, se estiver instalado; senão, exporte o `.pptx` pelo PowerPoint.
 
 ## 1. Formato
 
@@ -34,7 +34,7 @@ O enunciado pede:
 - ao menos cinco consultas (2 *roll-up* ou *drill-down*, 1 *slice and dice*, 1 *pivot*, 1 *drill-across*), cada uma com o SQL, o resultado em tabela e o resultado em gráfico;
 - as correções do primeiro trabalho, ressaltadas.
 
-Os slides mostram os gráficos e mantêm as estrelas, a constelação e as correções, em linguagem simples. O SQL e as tabelas de resultado ficam no PDF único da entrega e no relatório, porque não cabem em 15 minutos nem interessam ao público.
+Os slides mostram os gráficos e mantêm as estrelas, a constelação e as correções, em linguagem simples. O SQL e as tabelas de resultado ficam no Apêndice C do relatório (e no PDF único da entrega), porque não cabem em 15 minutos nem interessam ao público.
 
 **Estrutura de *storytelling*:**
 - **Abertura:** o problema, o que construímos, as seis perguntas de gestão e as fontes.
@@ -120,7 +120,7 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As notas do `.p
 **7. Vagas (0:55)**
 - Compara as matrículas com as crianças na idade de cada etapa.
 - A pré-escola é obrigatória e tem 553 matrículas a menos que crianças de 4 e 5 anos.
-- A creche (57%) já passa da meta de 50% do PNE 2014–2024.
+- A creche (57%) passa dos 50% da Meta 1 do PNE 2014–2024; a meta mede crianças atendidas na idade, que a taxa bruta só aproxima.
 - Acima de 100% entram alunos atrasados e de outras cidades.
 
 **8. Quem atende (0:40)**
@@ -128,7 +128,7 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As notas do `.p
 - A rede privada tem cerca de um quarto das matrículas.
 
 **9. Professores (0:45)**
-- Na rede estadual, os vínculos de professores caíram 24% desde 2022, com as turmas quase estáveis.
+- Na rede estadual, os vínculos de professores caíram 24% desde 2022; as turmas caíram 1% nos anos finais e 10% no médio.
 - Antes de concluir que faltam professores, conferir com a Diretoria de Ensino se o registro mudou.
 
 ### Bloco 3: o que os dados mostram (slides 10 a 13, 3:10)
@@ -194,7 +194,7 @@ Os tópicos são o que precisa ser dito, não um texto para ler. As notas do `.p
 | O que é cada consulta, em termos de OLAP? | Q1 *drill-down* e *roll-up*; Q2 *roll-up*; Q3 *slice and dice*; Q4 *pivot*; Q5, Q6, Q7 e Q8 *drill-across*. Está nas notas de cada slide. | 2 e 3 |
 | Por que a Q8 usa o estado inteiro? | São Carlos tem poucas escolas em cada perfil de infraestrutura; perfis com menos de 10 escolas ficam de fora para não parecerem tendência. | 3 |
 | Como fazem a média das taxas? | Média ponderada pelas matrículas da mesma escola, etapa e ano, na estrela Atendimento. | 3 |
-| Onde estão o SQL e as tabelas? | No PDF da entrega e no relatório; o repositório tem `src/sql/03_consultas.sql`, que o painel interativo também executa. | 4 |
+| Onde estão o SQL e as tabelas? | No Apêndice C do relatório (SQL, tabela e gráfico de cada consulta) e no PDF da entrega; o repositório tem `src/sql/03_consultas.sql`, que o painel interativo também executa. | 4 |
 | Os números batem com os oficiais? | Sim: a validação compara as matrículas com os totais do Censo e a população com os grupos de idade do IBGE (6 de 6 verificações sem erro). | 4 |
 
 ## 5. Antes da apresentação
